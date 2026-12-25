@@ -2,8 +2,9 @@ baseURL = "https://npodlozhniy.github.io/"
 title = "Nikita Podlozhniy"
 theme = "PaperMod"
 publishDir = "docs"
-[pagination]
-pagerSize = 5
+
+# NOTE: keep all top-level keys ABOVE the first [table] header —
+# in TOML every key after a header belongs to that table.
 
 # English is the main language and rendered at the root (default settings)
 # not under subdirectories like other languages (currently RU only)
@@ -12,10 +13,17 @@ defaultContentLanguageInSubdir = false
 
 # for proper website indexing
 enableRobotsTXT = true
-googleAnalytics = "G-ESWD18X008"
 
 # configure Hugo’s markdown renderer to allow raw HTML
 ignoreFiles = ["\\.ipynb$", "\\.csv$", "\\.html$"]
+
+[pagination]
+pagerSize = 5
+
+# Google Analytics (GA4); the old top-level `googleAnalytics` key is deprecated.
+# Search Console ownership is verified through this tag — if it disappears, ownership is lost.
+[services.googleAnalytics]
+ID = "G-ESWD18X008"
 
 [module]
   [[module.mounts]]
