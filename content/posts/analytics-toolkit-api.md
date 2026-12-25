@@ -33,8 +33,6 @@ categories:
 -->
 
 
----title: "Automating AGILE A/B Tests with the Analytics Toolkit API"author: "Nikita Podlozhniy"summary: "Pushing experiment data to Analytics Toolkit from a warehouse takes twenty lines of Python. The response tells you whether to stop, but not why. What the Data API is good for, where it falls short, and how to get the numbers yourself."date: "2026-06-16"draft: falseformat: hugo-md: output-file: "analytics-toolkit-api.md" html-math-method: katex code-fold: truejupyter: python3execute: enabled: false cache: truetags: - ab-testing - sequential-testing - experimentation-platformcategories: - posts---
-
 ## Background
 
 [Analytics Toolkit](https://www.analytics-toolkit.com/) is a statistical platform for A/B testing, best known for **AGILE**, its implementation of group sequential testing.

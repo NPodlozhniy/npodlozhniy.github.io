@@ -32,8 +32,6 @@ categories:
 -->
 
 
----title: "Ranking Small Segments: Why Your Top 10 Towns Have a Handful of Users"author: "Nikita Podlozhniy"summary: "Sort segments by conversion rate and the leaderboard fills up with tiny ones. A funnel plot shows why, and a simulation compares three fixes: a size cutoff, the Wilson bound and empirical Bayes shrinkage."date: "2026-10-13"draft: falseformat: hugo-md: output-file: "small-segments.md" html-math-method: katex code-fold: truejupyter: python3execute: enabled: false cache: truetags: - statistics - bayesian-inference - small-samplescategories: - posts---
-
 ## Background
 
 A request every analyst has seen in some form: *"Which towns convert best? We want to use them as a seed for lookalike audiences."*

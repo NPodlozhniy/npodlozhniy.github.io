@@ -32,8 +32,6 @@ categories:
 -->
 
 
----title: "A/B Test Significance in a BI Tool That Has No Normal CDF"author: "Nikita Podlozhniy"summary: "Tableau, ThoughtSpot, Looker Studio and BigQuery can't turn a z-score into a p-value out of the box. A one-line approximation of the normal CDF can, here is how accurate it is, plus ready-to-paste formulas."date: "2026-02-24"draft: falseformat: hugo-md: output-file: "bi-significance.md" html-math-method: katex code-fold: truejupyter: python3execute: enabled: false cache: truetags: - ab-testing - hypothesis-testing - bicategories: - posts---
-
 ## Background
 
 Sooner or later every analyst gets this request: *"Can we just see on the dashboard whether the test is significant?"*
