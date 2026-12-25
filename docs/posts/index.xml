@@ -91,7 +91,8 @@
       <link>https://npodlozhniy.github.io/posts/timeseries-analysis/</link>
       <pubDate>Sat, 02 Sep 2023 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/posts/timeseries-analysis/</guid>
-      <description>&lt;script src=&#34;https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js&#34; integrity=&#34;sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==&#34; crossorigin=&#34;anonymous&#34;&gt;&lt;/script&gt;
+      <description>&lt;!-- comment it out
+&lt;script src=&#34;https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js&#34; integrity=&#34;sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==&#34; crossorigin=&#34;anonymous&#34;&gt;&lt;/script&gt;
 &lt;script src=&#34;https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js&#34; integrity=&#34;sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==&#34; crossorigin=&#34;anonymous&#34;&gt;&lt;/script&gt;
 &lt;script type=&#34;application/javascript&#34;&gt;define(&#39;jquery&#39;, [],function() {return window.jQuery;})&lt;/script&gt;
 &lt;script type=&#34;text/javascript&#34;&gt;
@@ -109,80 +110,10 @@ require([&#39;plotly&#39;], function(Plotly) {
 });
 }
 &lt;/script&gt;
+--&gt;
 &lt;h1 id=&#34;intro&#34;&gt;Intro&lt;/h1&gt;
 &lt;p&gt;It&amp;rsquo;s a short yet handy guide on how to analyze time series data in a few clicks using modern Python libraries.&lt;/p&gt;
-&lt;p&gt;Tech stack for this guide consists of&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;code&gt;duckdb&lt;/code&gt; and &lt;code&gt;pandas&lt;/code&gt; packages for data processing&lt;/li&gt;
-&lt;li&gt;Facebook&amp;rsquo;s &lt;code&gt;prophet&lt;/code&gt; for data exploration and forecasting&lt;/li&gt;
-&lt;li&gt;&lt;code&gt;plotly&lt;/code&gt; for data visualization&lt;/li&gt;
-&lt;/ul&gt;
-&lt;details&gt;
-&lt;summary&gt;Code&lt;/summary&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none&#34;&gt;&lt;code class=&#34;language-python&#34; data-lang=&#34;python&#34;&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#f92672&#34;&gt;import&lt;/span&gt; duckdb &lt;span style=&#34;color:#66d9ef&#34;&gt;as&lt;/span&gt; db
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#f92672&#34;&gt;import&lt;/span&gt; pandas &lt;span style=&#34;color:#66d9ef&#34;&gt;as&lt;/span&gt; pd
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#f92672&#34;&gt;import&lt;/span&gt; numpy &lt;span style=&#34;color:#66d9ef&#34;&gt;as&lt;/span&gt; np
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;orders &lt;span style=&#34;color:#f92672&#34;&gt;=&lt;/span&gt; pd&lt;span style=&#34;color:#f92672&#34;&gt;.&lt;/span&gt;read_csv(&lt;span style=&#34;color:#e6db74&#34;&gt;&amp;#39;orders_data.csv&amp;#39;&lt;/span&gt;)
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;orders&lt;span style=&#34;color:#f92672&#34;&gt;.&lt;/span&gt;sample()
-&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/details&gt;
-&lt;div&gt;
-&lt;style scoped&gt;
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-&lt;pre&gt;&lt;code&gt;.dataframe tbody tr th {
-    vertical-align: top;
-}
-
-.dataframe thead th {
-    text-align: right;
-}
-&lt;/code&gt;&lt;/pre&gt;
-&lt;/style&gt;
-&lt;table&gt;
-	&lt;thead&gt;
-			&lt;tr&gt;
-					&lt;th&gt;&lt;/th&gt;
-					&lt;th&gt;Created Date&lt;/th&gt;
-					&lt;th&gt;Country&lt;/th&gt;
-					&lt;th&gt;City&lt;/th&gt;
-					&lt;th&gt;Restaurant ID&lt;/th&gt;
-					&lt;th&gt;Restaurant Name&lt;/th&gt;
-					&lt;th&gt;Order State&lt;/th&gt;
-					&lt;th&gt;Cancel Reason&lt;/th&gt;
-					&lt;th&gt;Cuisine&lt;/th&gt;
-					&lt;th&gt;Platform&lt;/th&gt;
-					&lt;th&gt;Products in Order&lt;/th&gt;
-					&lt;th&gt;Order Value € (Gross)&lt;/th&gt;
-					&lt;th&gt;Delivery Fee&lt;/th&gt;
-					&lt;th&gt;Delivery Time&lt;/th&gt;
-					&lt;th&gt;Order ID&lt;/th&gt;
-			&lt;/tr&gt;
-	&lt;/thead&gt;
-	&lt;tbody&gt;
-			&lt;tr&gt;
-					&lt;td&gt;44255&lt;/td&gt;
-					&lt;td&gt;10.01.2020&lt;/td&gt;
-					&lt;td&gt;Portugal&lt;/td&gt;
-					&lt;td&gt;Lisbon&lt;/td&gt;
-					&lt;td&gt;6167&lt;/td&gt;
-					&lt;td&gt;H3 Armazéns do Chiado&lt;/td&gt;
-					&lt;td&gt;delivered&lt;/td&gt;
-					&lt;td&gt;NaN&lt;/td&gt;
-					&lt;td&gt;Mediterranean&lt;/td&gt;
-					&lt;td&gt;ios&lt;/td&gt;
-					&lt;td&gt;1&lt;/td&gt;
-					&lt;td&gt;€9.55&lt;/td&gt;
-					&lt;td&gt;0.0&lt;/td&gt;
-					&lt;td&gt;14.7&lt;/td&gt;
-					&lt;td&gt;379143844&lt;/td&gt;
-			&lt;/tr&gt;
-	&lt;/tbody&gt;
-&lt;/table&gt;
-&lt;/div&gt;
-&lt;h2 id=&#34;are-there-any-discernible-patterns-or-seasonality-present&#34;&gt;Are there any discernible patterns or seasonality present?&lt;/h2&gt;
-&lt;p&gt;Usually it&amp;rsquo;s good to start any time series analysis with tackling four key questions:&lt;/p&gt;</description>
+&lt;p&gt;Tech stack for this guide consists of&lt;/p&gt;</description>
     </item>
     <item>
       <title>Salts and Layers: Running Multiple AB Tests Simultaneously</title>

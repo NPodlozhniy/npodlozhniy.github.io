@@ -6,71 +6,9 @@
 <meta name="robots" content="index, follow">
 <title>Time Series Analysis in Python | Nikita Podlozhniy</title>
 <meta name="description" content="
-
-
-
 Intro
 It&rsquo;s a short yet handy guide on how to analyze time series data in a few clicks using modern Python libraries.
-Tech stack for this guide consists of
-
-duckdb and pandas packages for data processing
-Facebook&rsquo;s prophet for data exploration and forecasting
-plotly for data visualization
-
-
-Code
-import duckdb as db
-import pandas as pd
-import numpy as np
-
-orders = pd.read_csv(&#39;orders_data.csv&#39;)
-orders.sample()
-
-
-
-
-	
-			
-					
-					Created Date
-					Country
-					City
-					Restaurant ID
-					Restaurant Name
-					Order State
-					Cancel Reason
-					Cuisine
-					Platform
-					Products in Order
-					Order Value € (Gross)
-					Delivery Fee
-					Delivery Time
-					Order ID
-			
-	
-	
-			
-					44255
-					10.01.2020
-					Portugal
-					Lisbon
-					6167
-					H3 Armazéns do Chiado
-					delivered
-					NaN
-					Mediterranean
-					ios
-					1
-					€9.55
-					0.0
-					14.7
-					379143844
-			
-	
-
-
-Are there any discernible patterns or seasonality present?
-Usually it&rsquo;s good to start any time series analysis with tackling four key questions:">
+Tech stack for this guide consists of">
 <meta name="author" content="Nikita Podlozhniy">
 <link rel="canonical" href="https://npodlozhniy.github.io/posts/timeseries-analysis/">
 <link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
@@ -111,7 +49,7 @@ Usually it&rsquo;s good to start any time series analysis with tackling four key
 
 
 
-<script src="https://cdn.plot.ly/plotly-2.11.1.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-3.5.0.min.js"></script>
 
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-ESWD18X008"></script>
       <script>
@@ -130,8 +68,7 @@ Usually it&rsquo;s good to start any time series analysis with tackling four key
   <meta property="og:site_name" content="Nikita Podlozhniy">
   <meta property="og:title" content="Time Series Analysis in Python">
   <meta property="og:description" content="Intro It’s a short yet handy guide on how to analyze time series data in a few clicks using modern Python libraries.
-Tech stack for this guide consists of
-duckdb and pandas packages for data processing Facebook’s prophet for data exploration and forecasting plotly for data visualization Codeimport duckdb as db import pandas as pd import numpy as np orders = pd.read_csv(&#39;orders_data.csv&#39;) orders.sample() Created Date Country City Restaurant ID Restaurant Name Order State Cancel Reason Cuisine Platform Products in Order Order Value € (Gross) Delivery Fee Delivery Time Order ID 44255 10.01.2020 Portugal Lisbon 6167 H3 Armazéns do Chiado delivered NaN Mediterranean ios 1 €9.55 0.0 14.7 379143844 Are there any discernible patterns or seasonality present? Usually it’s good to start any time series analysis with tackling four key questions:">
+Tech stack for this guide consists of">
   <meta property="og:locale" content="en_GB">
   <meta property="og:type" content="article">
     <meta property="article:section" content="posts">
@@ -141,8 +78,7 @@ duckdb and pandas packages for data processing Facebook’s prophet for data exp
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Time Series Analysis in Python">
   <meta name="twitter:description" content="Intro It’s a short yet handy guide on how to analyze time series data in a few clicks using modern Python libraries.
-Tech stack for this guide consists of
-duckdb and pandas packages for data processing Facebook’s prophet for data exploration and forecasting plotly for data visualization Codeimport duckdb as db import pandas as pd import numpy as np orders = pd.read_csv(&#39;orders_data.csv&#39;) orders.sample() Created Date Country City Restaurant ID Restaurant Name Order State Cancel Reason Cuisine Platform Products in Order Order Value € (Gross) Delivery Fee Delivery Time Order ID 44255 10.01.2020 Portugal Lisbon 6167 H3 Armazéns do Chiado delivered NaN Mediterranean ios 1 €9.55 0.0 14.7 379143844 Are there any discernible patterns or seasonality present? Usually it’s good to start any time series analysis with tackling four key questions:">
+Tech stack for this guide consists of">
 
 
 <script type="application/ld+json">
@@ -171,7 +107,7 @@ duckdb and pandas packages for data processing Facebook’s prophet for data exp
   "@type": "BlogPosting",
   "headline": "Time Series Analysis in Python",
   "name": "Time Series Analysis in Python",
-  "description": "\rIntro It\u0026rsquo;s a short yet handy guide on how to analyze time series data in a few clicks using modern Python libraries.\nTech stack for this guide consists of\nduckdb and pandas packages for data processing Facebook\u0026rsquo;s prophet for data exploration and forecasting plotly for data visualization Code\rimport duckdb as db import pandas as pd import numpy as np orders = pd.read_csv(\u0026#39;orders_data.csv\u0026#39;) orders.sample() Created Date Country City Restaurant ID Restaurant Name Order State Cancel Reason Cuisine Platform Products in Order Order Value € (Gross) Delivery Fee Delivery Time Order ID 44255 10.01.2020 Portugal Lisbon 6167 H3 Armazéns do Chiado delivered NaN Mediterranean ios 1 €9.55 0.0 14.7 379143844 Are there any discernible patterns or seasonality present? Usually it\u0026rsquo;s good to start any time series analysis with tackling four key questions:\n",
+  "description": "\rIntro It\u0026rsquo;s a short yet handy guide on how to analyze time series data in a few clicks using modern Python libraries.\nTech stack for this guide consists of\n",
   "keywords": [
     
   ],
@@ -336,7 +272,8 @@ duckdb and pandas packages for data processing Facebook’s prophet for data exp
     </div>
 </details>
 
-  <div class="post-content md-content"><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
+  <div class="post-content md-content"><!-- comment it out
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script>
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 <script type="text/javascript">
@@ -354,6 +291,7 @@ require(['plotly'], function(Plotly) {
 });
 }
 </script>
+-->
 <h1 id="intro">Intro<a hidden class="anchor" aria-hidden="true" href="#intro">#</a></h1>
 <p>It&rsquo;s a short yet handy guide on how to analyze time series data in a few clicks using modern Python libraries.</p>
 <p>Tech stack for this guide consists of</p>
