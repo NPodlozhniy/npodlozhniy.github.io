@@ -182,8 +182,8 @@ from scipy.stats import norm, binom
 def min_sample_size(mde: float, var: float, alpha: float=0.05, power: float=0.8):
     """
     General-purpose calculator for T-test sample size.
-    As long as a variance is supplied as a prameter, 
-    it can be accountant for different variations of a classical test.
+    As long as a variance is supplied as a parameter, 
+    it can be accounted for different variations of a classical test.
 
     Args:
         mde: absolute value of a minimal detectable effect

@@ -23,7 +23,7 @@ execute:
 
 ## Background
 
-Hey, some time passed since the last post, where I described why it's must to apply Dunnett's correction for multivariate testing.
+Hey, some time passed since the last post, where I described why it's a must to apply Dunnett's correction for multivariate testing.
 This time I'm eager to open the topic of maturing metrics, particularly conversions, how to properly analyse the experiment with such a target, what are the options and which one is applied at HomeBuddy where we strive to squeeze maximum from every experiment.
 
 ### Prerequisites
@@ -44,7 +44,7 @@ pip install --quiet --upgrade numpy==1.25.2 pandas==2.0.3 scipy==1.11.2 statsmod
 ### Data
 
 We need more data!
-This time the data simulation process is a little tricky than in case of a plain conversion as soon as we need to specify the maturation curve.
+This time the data simulation process is a little trickier than in case of a plain conversion as soon as we need to specify the maturation curve.
 
 If you are not familiar with the concept of a maturation let me provide you with an example: imagine as a target in an AB experiment you have a deep conversion from a visit to a final goal, it may be an order for an arbitrary e-commerce web-site or the first payment in a mobile game.
 
@@ -54,7 +54,7 @@ In the context of HomeBuddy this might be an appointment or a deal that is our n
 
 In order to avoid revealing the cards, I suggest we use an arbitrary maturation curve that is not inherited from our data, however it's a pretty true-to-life example of how metric adds up to the final value.
 
-Maturation curves are usually might be described to a very high extent with [Pareto](https://en.wikipedia.org/wiki/Pareto_distribution) distribution, which was initially developed to define a wealth's distribution in the society, however the theory underneath is going way beyond widely known Pareto 80-20 principle as in essence it's a parametric distribution that is good to define highly skewed data samples with a long heavy tail.
+Maturation curves usually might be described to a very high extent with [Pareto](https://en.wikipedia.org/wiki/Pareto_distribution) distribution, which was initially developed to define a wealth's distribution in the society, however the theory underneath is going way beyond widely known Pareto 80-20 principle as in essence it's a parametric distribution that is good to define highly skewed data samples with a long heavy tail.
 
 If you're interested in challenging your metric using the materials from the post, I suggest you give a shot to [ParetoApprox](https://github.com/NPodlozhniy/podlozhnyy-module/blob/d01847c676180537cc2f0a3279f2ae2748d1fecf/podlozhnyy_module/pareto.py#L7) function from my module that basically finds the best Pareto distribution parameters to fit the supplied array of the data, and voila you have a random variable that describes your metric and therefore you can do an infinite sampling and verify hypotheses about the applied techniques.
 
@@ -92,7 +92,7 @@ f = pm.pareto.ParetoExtended(
 
 </details>
 
-As an example here is the metric where the ultimate conversion is a half of the users (and the other half is never converted) and their conversions happen accordingly to a textbook Pareto principle 80-20
+As an example here is the metric where the ultimate conversion is a half of the users (and the other half is never converted) and their conversions happen according to a textbook Pareto principle 80-20
 
 <details>
 <summary>Code</summary>
@@ -132,7 +132,7 @@ plot_maturating_curve(f, xmin=1)
 
 ![](MaturityResearch_files/figure-markdown_strict/cell-5-output-1.png)
 
-The line start from 0.5 because it's defined with `default_proba` that only a half of users will have a conversion after all, for the half of them there will be no conversion at all, so they reach the maturatity on the first day.
+The line starts from 0.5 because it's defined with `default_proba` that only a half of users will have a conversion after all, for the half of them there will be no conversion at all, so they reach the maturity on the first day.
 
 <details>
 <summary>Code</summary>
@@ -182,8 +182,8 @@ from scipy.stats import norm, binom
 def min_sample_size(mde: float, var: float, alpha: float=0.05, power: float=0.8):
     """
     General-purpose calculator for T-test sample size.
-    As long as a variance is supplied as a prameter, 
-    it can be accountant for different variations of a classical test.
+    As long as a variance is supplied as a parameter, 
+    it can be accounted for different variations of a classical test.
 
     Args:
         mde: absolute value of a minimal detectable effect
@@ -235,11 +235,11 @@ min_sample_size(mde=EFFECT_SIZE * CONVERSION, var=test.variance, alpha=0.1, powe
 
     207983
 
-Of course there is some variance in this variance calculation, although it's essentially enough to carry an experiment for 21 day with 10K users per day to get 80% power, given the rest of input parameters and if you wait an infinite amount of time after the sampling is finished and consequently take into account every single conversion that happens sooner or later.
+Of course there is some variance in this variance calculation, although it's essentially enough to carry an experiment for 21 days with 10K users per day to get 80% power, given the rest of input parameters and if you wait an infinite amount of time after the sampling is finished and consequently take into account every single conversion that happens sooner or later.
 
 ### Monte-Carlo
 
-Let's design a procedure to look at the power in case of early stopping for different time frames and as a good habit it's always better to ensure the correctness of the criterion beforehand - so will measure that FWER is controlled accordingly as well.
+Let's design a procedure to look at the power in case of early stopping for different time frames and as a good habit it's always better to ensure the correctness of the criterion beforehand - so we will measure that FWER is controlled accordingly as well.
 
 <details>
 <summary>Code</summary>
@@ -295,7 +295,7 @@ for idx, val in enumerate([f.cdf(x) for x in range(6, 22, 7)]):
 
 In addition we need a sample generator that would count the conversions that happen only before we draw a conclusion. Method `generate_sample` would vary throughout the notebook: the first implementation reflects the idea of drawing a conclusion right after we stopped the experiment.
 
-As usual Monte-Carlo process comes handy when you want to carry some "meta" experiments.
+As usual Monte-Carlo process comes in handy when you want to carry some "meta" experiments.
 Simplifying the code, Monte Carlo procedure is wrapped into a function with all the necessary parameters supplied as arguments.
 
 <details>
@@ -428,7 +428,7 @@ Alpha is way between the bounds for Type I error rate, so we're free to go ahead
 
 ### Power
 
-In case of no pause after the latest visitor exposure - the power falls off to 60%, just a reminder that it supposed to be 80%, insane!
+In case of no pause after the latest visitor exposure - the power falls off to 60%, just a reminder that it's supposed to be 80%, insane!
 
 <details>
 <summary>Code</summary>
@@ -478,7 +478,7 @@ def generate_sample(
 
 </details>
 
-A new way to generate a sample provides and extra opportunity to select how many days we're ready to wait until the experiment is finished.
+A new way to generate a sample provides an extra opportunity to select how many days we're ready to wait until the experiment is finished.
 Be careful as the code below takes time!
 
 <details>
@@ -661,7 +661,7 @@ def generate_sample(
 </details>
 
 As a rule of thumb the experiments are run during the working week only and are analyzed during the working week, usually if one was run on the night from Monday to Tuesday it will be stopped on the corresponding night a few weeks later and analyzed on the next day.
-I suggest we reproducing this set up and assume we draw a conclusion at the next day after stopping (for simplicity you can imagine that we run all experiments at midnight).
+I suggest we reproduce this set up and assume we draw a conclusion at the next day after stopping (for simplicity you can imagine that we run all experiments at midnight).
 How the power of an experiment depends on a day of the week when it was run?
 
 <details>
@@ -822,7 +822,7 @@ _ = monte_carlo(aa_test=False, baking_window=7)
     where 10,000 users are exposed per day:
      0.594 ± 0.026
 
-If no more days provided - then the power is rather low, although for more extensive experiment it's mush higher.
+If no more days provided - then the power is rather low, although for more extensive experiment it's much higher.
 
 <details>
 <summary>Code</summary>
@@ -957,12 +957,12 @@ figure.show()
 
 So, two observations:
 - it seems that no matter what is the experiment's duration the strategy where all events are counted works better in case of a short baking window
-- waiting at least for a week after the experiment is over for more conversions to happen is must for short experiments only
+- waiting at least for a week after the experiment is over for more conversions to happen is a must for short experiments only
 
 ## Conclusion
 
-Now you know, how important it's to give your metric time to mature and don't rush with the conclusions for "gray" experiments, even if you didn't reach statistically significant result immediately after you stopped the exposure to the experiment, it doesn't mean that you would finally get it a little later.
+Now you know, how important it is to give your metric time to mature and don't rush with the conclusions for "gray" experiments, even if you didn't reach statistically significant result immediately after you stopped the exposure to the experiment, it doesn't mean that you wouldn't get it a little later.
 
 The effect is especially great for the shorter experiments, within your data specific the time frames may strongly vary although this rule is an invariant, the longer you run it the less power you lose when drawing a conclusion right after the experiment's finish. However it totally makes sense to give some time to the recent users to have their conversions if you want to take them into account in the same way as those who came earlier, otherwise the latest users performance is neglected and the conclusion relies on those who came earlier mostly.
 
-The final thought is that not every time well-known techniques fits your personal set up, in our case it was easy to show that movement to a baking window can only either (or even both simultaneously) drop the power down or push the experiment duration up, so the simpler default approach works uniformly better.
+The final thought is that not every time well-known techniques fit your personal set up, in our case it was easy to show that movement to a baking window can only either (or even both simultaneously) drop the power down or push the experiment duration up, so the simpler default approach works uniformly better.

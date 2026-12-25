@@ -126,7 +126,7 @@ from scipy.stats import norm
 
 </details>
 
-`seabpy` выносит групповое последовательное тестирование в отдельный модуль — `gatsby`, название которого — анаграмма **G**roup **S**equential **AB T**esting in **PY**thon, а ниже станет понятно, почему `gatsby` часто называют «Великим Гэтсби»
+`seqabpy` выносит групповое последовательное тестирование в отдельный модуль — `gatsby`, название которого — анаграмма **G**roup **S**equential **AB T**esting in **PY**thon, а ниже станет понятно, почему `gatsby` часто называют «Великим Гэтсби»
 
 ``` python
 #!pip install seqabpy
@@ -637,8 +637,8 @@ def monte_carlo(
 
         test = gavi.AlwaysValidInference(size=size, sigma2=sigma**2, estimate=diff, alpha=alpha)
 
-        itermittent_analyses = np.linspace(N/10, N, 10).astype(int) - 1
-        z_score = diff[itermittent_analyses] / np.sqrt(2 * sigma ** 2 / size[itermittent_analyses])
+        interim_analyses = np.linspace(N/10, N, 10).astype(int) - 1
+        z_score = diff[interim_analyses] / np.sqrt(2 * sigma ** 2 / size[interim_analyses])
 
         result['No_Seq'].append(N if z_score[-1] > norm.ppf(1 - alpha) else None)
 
@@ -649,9 +649,9 @@ def monte_carlo(
             result['StatSig_SPRT'].append(stops_at(test.StatSig_SPRT(), size))
             result['StatSig_v1'].append(stops_at(test.statsig_alpha_corrected_v1(), size))
 
-            result['GST_linear'].append(stops_at(z_score > gst_linear, size[itermittent_analyses]))
-            result['GST_quadratic'].append(stops_at(z_score > gst_quadratic, size[itermittent_analyses]))
-            result['GST_cubic'].append(stops_at(z_score > gst_cubic, size[itermittent_analyses]))
+            result['GST_linear'].append(stops_at(z_score > gst_linear, size[interim_analyses]))
+            result['GST_quadratic'].append(stops_at(z_score > gst_quadratic, size[interim_analyses]))
+            result['GST_cubic'].append(stops_at(z_score > gst_cubic, size[interim_analyses]))
 
         elif sampling == "undersampled":
 
@@ -662,22 +662,22 @@ def monte_carlo(
             result['StatSig_SPRT'].append(stops_at(test.StatSig_SPRT(), size))
             result['StatSig_v1'].append(stops_at(test.statsig_alpha_corrected_v1(N=N*7/5), size))
 
-            result['GST_linear'].append(stops_at(z_score > gst_linear_undersampled, size[itermittent_analyses]))
-            result['GST_quadratic'].append(stops_at(z_score > gst_quadratic_undersampled, size[itermittent_analyses]))
-            result['GST_cubic'].append(stops_at(z_score > gst_cubic_undersampled, size[itermittent_analyses]))
+            result['GST_linear'].append(stops_at(z_score > gst_linear_undersampled, size[interim_analyses]))
+            result['GST_quadratic'].append(stops_at(z_score > gst_quadratic_undersampled, size[interim_analyses]))
+            result['GST_cubic'].append(stops_at(z_score > gst_cubic_undersampled, size[interim_analyses]))
 
         elif sampling == "oversampled":
 
             result['GAVI'].append(stops_at(test.GAVI(phi=N*7/10), size))
-            # oversmapling is the case, when the effect is lower than expected
+            # oversampling is the case, when the effect is lower than expected
             # so let's say effect ~ 7/10 times lower, 4 * (7/10)^2 ~ 8
             result['mSPRT'].append(stops_at(test.mSPRT(phi=8 * sigma**2 / diff**2), size))
             result['StatSig_SPRT'].append(stops_at(test.StatSig_SPRT(), size))
             result['StatSig_v1'].append(stops_at(test.statsig_alpha_corrected_v1(N=N*7/10), size))
 
-            result['GST_linear'].append(stops_at(z_score > gst_linear_oversampled, size[itermittent_analyses]))
-            result['GST_quadratic'].append(stops_at(z_score > gst_quadratic_oversampled, size[itermittent_analyses]))
-            result['GST_cubic'].append(stops_at(z_score > gst_cubic_oversampled, size[itermittent_analyses]))
+            result['GST_linear'].append(stops_at(z_score > gst_linear_oversampled, size[interim_analyses]))
+            result['GST_quadratic'].append(stops_at(z_score > gst_quadratic_oversampled, size[interim_analyses]))
+            result['GST_cubic'].append(stops_at(z_score > gst_cubic_oversampled, size[interim_analyses]))
 
         else:
             raise ValueError("Unknown sampling method")
@@ -1102,7 +1102,7 @@ plot_positive_rate(df, aa_test=True, sampling="ratio")
 expected_probs = [0.5, 0.5]
 
 # it's an asymptotic algorithm, so only numerators are compared
-# assuming the denominators of convesrion are similar like in fair A/B test
+# assuming the denominators of conversion are similar like in fair A/B test
 actual_counts = [156, 212]
 
 print(f"AVI p-value for Conversion: {gavi.sequential_p_value(actual_counts, expected_probs):.3f}")

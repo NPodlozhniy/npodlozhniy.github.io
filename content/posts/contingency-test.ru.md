@@ -130,7 +130,7 @@ def NxM_Fisher_exact_test(table: list[list]) -> float:
     Parameters
     ----------
     table: list[list]
-        contigency matrix M x N
+        contingency matrix M x N
 
     Returns
     -------
@@ -181,7 +181,7 @@ def NxM_Fisher_exact_test(table: list[list]) -> float:
 
     def dfs(matrix: list[list], row_id, col_id, tol=1e-10):
         """
-        Recursive deep-first search function
+        Recursive depth-first search function
 
         Generates all possible contingency tables and calculates their
         log-probability adding up those, that are at least as extreme as
@@ -277,7 +277,7 @@ def R_fisher_exact_test(table: list[list]) -> float:
     Parameters
     ----------
     table: list[list]
-        contigency matrix M x N
+        contingency matrix M x N
 
     Returns
     -------

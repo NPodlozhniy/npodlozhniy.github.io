@@ -16,7 +16,7 @@ execute:
 
 ## Background
 
-We at HomeBuddy run a various number of AB tests to improve customer journey.
+We at HomeBuddy run a varying number of AB tests to improve customer journey.
 A big part of efforts is allocated to onboarding funnel, hence the main metrics are conversions throughout this funnel.
 Usually we design multivariate tests with a few testing groups reflecting slightly different variations (often in terms of actual design) of the business hypothesis behind.
 No matter how you run the experiments you want to get an accurate and powerful procedure, that's why we use Dunnett's correction for all of the experiments where we have to maximize the power of AB engine.
@@ -62,7 +62,7 @@ from statsmodels.stats.proportion import proportions_ztest, proportion_confint
 
 </details>
 
-There are multiple versions of classical Z-test in Python and even though those have its unique selling points this time I apply my own implementation to stay consistent across this article using the same interface for all criteria.
+There are multiple versions of classical Z-test in Python and even though those have their unique selling points this time I apply my own implementation to stay consistent across this article using the same interface for all criteria.
 
 <details>
 <summary>Code</summary>
@@ -83,7 +83,7 @@ As a brief check that the method is working as expected and to make you acquaint
 -   `target` is the goal event - conversion numerator
 -   `groups` are names of the experiment variants
 
-In addition `variant` is specified to explicitly define which group we're focus on (it makes sense in case of multivariate testing)
+In addition `variant` is specified to explicitly define which group we're focusing on (it makes sense in case of multivariate testing)
 
 <details>
 <summary>Code</summary>
@@ -123,7 +123,7 @@ print(f"p-value: {test.variant_pvalue(alternative='less'):.3f}, Z-statistic: {te
 
     p-value: 0.151, Z-statistic: -1.032
 
-For an on fly verification, the results might be compared to the output of a well known `statsmodels` package.
+For an on-the-fly verification, the results might be compared to the output of a well known `statsmodels` package.
 
 <details>
 <summary>Code</summary>
@@ -144,21 +144,21 @@ The numbers coincide and now we're ready to move to the main topic.
 ## Theory
 
 While often basic Z-test procedure is the appropriate option for AB analysis, it doesn't satisfy the genuine requirements for the statistical method when it comes to multiple hypothesis testing.
-I hope you understand what is the problem in case of having $n$ independent metrics in your test: if you set up acceptable Type I error rate $\alpha$ for each of them then the total probability to get at least one significant difference (dubbed as FWER) under the conditions of the truth of the null hypothesis (which means no difference between the groups by design) would be not $\alpha$ but $1 - (1 - \alpha)^n$ what totally invalidates the procedure.
+I hope you understand what is the problem in case of having $n$ independent metrics in your test: if you set up acceptable Type I error rate $\alpha$ for each of them then the total probability to get at least one significant difference (dubbed as FWER) under the conditions of the truth of the null hypothesis (which means no difference between the groups by design) would be not $\alpha$ but $1 - (1 - \alpha)^n$ which totally invalidates the procedure.
 
 There are two possible scenarios: either we have multiple metrics that we want to compare across the test and control group or we have several testing groups that apply different treatment to customers.
 Whilst the first problem is more popular by a wide margin and has lots of solutions, the second one is often neglected in the business industry and generally the same procedures are used to solve it.
 If you apply any type of corrections for multiple testing you're already ahead of 80% of teams that don't, although what I want to show you is that the second scenario must be treated differently to extract more insights from your experiments.
 
-[Dunnet's test](https://en.wikipedia.org/wiki/Dunnett%27s_test) is a multiple comparison procedure developed specifically to compare each of a number of treatment groups to a control one, extended original [paper](https://www.jstor.org/stable/2528490?origin=crossref) was released in 1964. Dunnett's test is not a set aside procedure but more like an extension of monumental Student's T-test, for a specific design where every treatment group is compared to a single control one, which is leveraged to take into account the dependencies between comparisons. In case of proportions it's a Z-test, as long as we don't need to estimate variance for binomial distribution in addition to the probability of success.
+[Dunnett's test](https://en.wikipedia.org/wiki/Dunnett%27s_test) is a multiple comparison procedure developed specifically to compare each of a number of treatment groups to a control one, extended original [paper](https://www.jstor.org/stable/2528490?origin=crossref) was released in 1964. Dunnett's test is not a set aside procedure but more like an extension of monumental Student's T-test, for a specific design where every treatment group is compared to a single control one, which is leveraged to take into account the dependencies between comparisons. In case of proportions it's a Z-test, as long as we don't need to estimate variance for binomial distribution in addition to the probability of success.
 
 The main trick is to calculate variance in a different way, just to remind you in case of a standard procedure statistic looks like
 
 $$ Z = \frac{\hat{p}_1 - \hat{p}_2}{S\sqrt{\frac{1}{n_1} + \frac{1}{n_2}}} $$
 
-where $S$ is a standard error estimate comprises the squared root of variance of a combined sample $\sigma^2 = P(1 - P)$
+where $S$ is a standard error estimate that comprises the square root of variance of a combined sample $\sigma^2 = P(1 - P)$
 
-Dunnett's test statistic looks exactly the same for every treatment group with the only difference laying under how variance is calculated.
+Dunnett's test statistic looks exactly the same for every treatment group with the only difference lying under how variance is calculated.
 In general in case of $n$ treatment groups and one control group $i=0$ of observations $(X_0, .. X_{N_i})$ with $N_i$ size of each, the formula is the following:
 
 $$ S^{2} = \frac{\sum_{i=0}^{n}S_i^2}{df} = \frac{\sum_{i=0}^{n}\sum_{j=1}^{N_i}(X_{ij} - \bar{X_i})^2}{df} = \frac{\sum_{i=0}^{n}\sum_{j=1}^{N_i}X_{ij}^2 - n\bar{X_i}^2}{df} $$
@@ -530,7 +530,7 @@ for effect_size in [0.1, 0.2, 0.3]:
      - Dunnett: 0.927 ± 0.014
      - Z-Test: 0.914 ± 0.015
 
-It's exciting, the result remains the same, and if we know that Sidak-Holm is the most powerful method that controls FWER for the general use case, we see now that Dunnett's at least not worse. Finally, the most appealing variable is the number of treatment groups, let's vary it too.
+It's exciting, the result remains the same, and if we know that Sidak-Holm is the most powerful method that controls FWER for the general use case, we see now that Dunnett's is at least not worse. Finally, the most appealing variable is the number of treatment groups, let's vary it too.
 
 <details>
 <summary>Code</summary>
@@ -648,7 +648,7 @@ def add_chart(figure, data, title):
 
 figure = go.Figure()
 
-add_chart(figure, dunnett_values, "Dunnnett's Correction")
+add_chart(figure, dunnett_values, "Dunnett's Correction")
 add_chart(figure, ztest_values, 'Z-Test with Sidak-Holm')
 
 figure.update_xaxes(
@@ -674,9 +674,9 @@ figure.show()
 
 ## Conclusion
 
-It was shown that when the experiment design satisfies the premises of Dunnett's Test applicability (only $n$ comparisons of $n$ test groups against a single control) at least in a specific case of conversion metrics, Dunnett's correction is more powerful that the standard step-down procedures like Sidak-Holm.
+It was shown that when the experiment design satisfies the premises of Dunnett's Test applicability (only $n$ comparisons of $n$ test groups against a single control) at least in a specific case of conversion metrics, Dunnett's correction is more powerful than the standard step-down procedures like Sidak-Holm.
 
-While Dunnet's correction is a definite winner it doesn't mean that Sidak-Holm is abandoned from now on in our team, the proper design would be to use Dunnett's correction first for multivariate testing and Sidak-Holm procedure must be applied on top if there are multiple metrics to compare between the groups, which is often the case.
+While Dunnett's correction is a definite winner it doesn't mean that Sidak-Holm is abandoned from now on in our team, the proper design would be to use Dunnett's correction first for multivariate testing and Sidak-Holm procedure must be applied on top if there are multiple metrics to compare between the groups, which is often the case.
 
 ## Additional Information
 

@@ -47,7 +47,7 @@ This post checks how accurate the popular approximations are and gives formulas 
 
 ### Which tools need it
 
-I checked the official function references (December 2026):
+I checked the official function references (February 2026):
 
 | Tool | Normal CDF built in | What is available instead |
 |:-----------------------|:-----------------------|:-----------------------|

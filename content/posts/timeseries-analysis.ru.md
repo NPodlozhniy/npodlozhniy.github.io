@@ -179,7 +179,7 @@ class ModelWrapper:
 
     Parameters
     ----------
-    df: DataFrame containg target variable with `y` name and time frame variable with `date` name
+    df: DataFrame containing target variable with `y` name and time frame variable with `date` name
     start_date: the start date of experiment with the format YYYY-MM-DD
     test_days: the number of last days in which the experiment was run
     end_date: the end date of experiment with the format YYYY-MM-DD
@@ -617,8 +617,8 @@ class Prophet(ModelWrapper):
         seasonality_mode: 'additive' (default) or 'multiplicative'.
         country_holidays: country code (e.g. 'RU') of the country whose holiday are to be considered
         outliers: list of time intervals (start date, end date) with the format YYYY-MM-DD where there are outliers
-        floor: minimum allowed value for the target variable. It's particulary useful with "logistic" growth type
-        cap: maximum allowed value for the target variable. It's particulary useful with "logistic" growth type
+        floor: minimum allowed value for the target variable. It's particularly useful with "logistic" growth type
+        cap: maximum allowed value for the target variable. It's particularly useful with "logistic" growth type
         alpha: 1 - width of the uncertainty intervals provided for the forecast.
 
         Other Parameters

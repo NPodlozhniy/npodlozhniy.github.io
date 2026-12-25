@@ -45,7 +45,7 @@ That's error-prone and it doesn't scale, so I looked into the API.
 
 ## Three APIs, three plans
 
-According to the documentation (checked in December 2026) there are three APIs:
+According to the documentation (checked in June 2026) there are three APIs:
 
 | API | What it does | Plan |
 |:-----------------------|:-----------------------|:-----------------------|

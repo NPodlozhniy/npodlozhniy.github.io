@@ -648,7 +648,7 @@ def add_chart(figure, data, title):
 
 figure = go.Figure()
 
-add_chart(figure, dunnett_values, "Dunnnett's Correction")
+add_chart(figure, dunnett_values, "Dunnett's Correction")
 add_chart(figure, ztest_values, 'Z-Test with Sidak-Holm')
 
 figure.update_xaxes(

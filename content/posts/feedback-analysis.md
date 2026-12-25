@@ -22,15 +22,15 @@ jupyter: python3
 
 Every company has always taken pride in providing excellent customer service, therefore it's crucial as part of ongoing improvements for product to collect and analyse feedback after each customer interaction on support channels
 
-A top-notch analyst in Hi-Tech industry should be in capable of handle at least base feedback analysis quickly and efficiently and going through this article you will be introduced with the necessary concepts and eventually given the base guide on how to unlock the true power of text data
+A top-notch analyst in Hi-Tech industry should be capable of handling at least base feedback analysis quickly and efficiently and going through this article you will be introduced to the necessary concepts and eventually given the base guide on how to unlock the true power of text data
 
-Well, no more words, let's have a look on how
+Well, no more words, let's have a look at how
 
-*Disclaimer:* I'm not pretending on having this article as an exhaustive everything you need notebook for analyzing customer feedback, but it's the steps I usually follow while working on customers text data and on the basis of my previous experience - 80% of your needs is covered here
+*Disclaimer:* I'm not pretending on having this article as an exhaustive everything you need notebook for analyzing customer feedback, but it's the steps I usually follow while working on customers text data and on the basis of my previous experience - 80% of your needs are covered here
 
 ### Prerequisites
 
-It's expected that the reader has an experience with Python and it's main Data Analysis libraries
+It's expected that the reader has an experience with Python and its main Data Analysis libraries
 
 The actual notebook was written on Python 3.7.9 and to keep the results reproducible here is the list of particular packages that are being used in the article specified with their versions
 
@@ -120,8 +120,8 @@ profile.to_file("data-profile.html")
 </script>
 
 Well, what are the main data patterns
-- the dataset constitutes 1276 tickets with customer feedback consisted of `csat_score` and `comment`
-- `ticket_id` - is a primary key, given that we don't have timestamp column and it's looks like bigint not a random hash, it's better to sort by it beforehand, to be sure we are not predicting the past on the future features
+- the dataset constitutes 1276 tickets with customer feedback consisting of `csat_score` and `comment`
+- `ticket_id` - is a primary key, given that we don't have timestamp column and it looks like bigint not a random hash, it's better to sort by it beforehand, to be sure we are not predicting the past on the future features
 - all the reviews are in English `language`, good for us, we can forget about additional translators and this column in general
 - `csat_score` has only two different values 0 and 4 stars, and the majority of reviews are positive, well not much, but it's even easier to transform it into a bool target and work with it further
 - `comment` has a few NULL values, let's keep it in mind
@@ -148,7 +148,7 @@ df['sentiment'] = df['csat_score'].apply(define_sentiment)
 
 #### Text cleaning
 
-Barely the role of data cleaning might be underestimated, it's an incredibly important step, if this is skipped the rest of analysis doesn't make any sense then.
+The role of data cleaning can hardly be overestimated, it's an incredibly important step, if this is skipped the rest of analysis doesn't make any sense then.
 
 Main cleaning that should be applied:
 - remove all the symbols and keep only words
@@ -157,13 +157,13 @@ Main cleaning that should be applied:
 - transliterate unicode symbols to ascii
 - lowercase
 
-The next step is tokenization: the are two main approaches here:
+The next step is tokenization: there are two main approaches here:
 - stemming - fast process of removing prefixes and suffixes to give a word a short form, that might not be a dictionary word though
 - lemmatization - finds meaningful word representation from dictionary and depends on the part-of-speech
 
 To summarize, the stemming is just searching for a common ground between words and cutting ends then and therefore it takes less time whereas lemmatization provides better results by performing a specific morphological analysis and produces a real word which is extremely important for some human-interactive applications
 
-Sounds like if the resources are not a problem it's better to use lemmatization by default, but there is an opinion that Stemming works efficiently for some specific tasks like: spam classification and feedback sentiment classification, given that it's the case, let's apply both and take a choice in the end
+Sounds like if the resources are not a problem it's better to use lemmatization by default, but there is an opinion that Stemming works efficiently for some specific tasks like: spam classification and feedback sentiment classification, given that it's the case, let's apply both and make a choice in the end
 
 <details>
 <summary>Code</summary>
@@ -401,7 +401,7 @@ make_word_cloud(frequent_ngrams(X_train.loc[y_train > 0, "lemma_text"], 1))
 
 ![](PleoText_files/figure-markdown_strict/cell-14-output-1.png)
 
-Good news, they are very different in essence, in positive reviews customers use gratitude words more like `thank` and `helpful` on the other hand in negative sentences customer highlight that the `issue` `still` `not` `resolved`. In addition it might be useful to take a look at popular collocations
+Good news, they are very different in essence, in positive reviews customers use gratitude words more like `thank` and `helpful` on the other hand in negative sentences customers highlight that the `issue` `still` `not` `resolved`. In addition it might be useful to take a look at popular collocations
 
 <details>
 <summary>Code</summary>
@@ -427,7 +427,7 @@ make_word_cloud(frequent_ngrams(X_train.loc[y_train < 0, "lemma_text"], 3))
 
 N-grams appear to be very informative:
 - in positive sentences, based on bigrams, customers say that the `response` was `quick`, `problem` was `solved` and the support was `very helpful`
-- in negative sentences, on the basis of trigrams, customers claim that the `issue`/`problem` `not` `resolved` sometimes the add `yet` or `still` to fully express their dissatisfaction
+- in negative sentences, on the basis of trigrams, customers claim that the `issue`/`problem` `not` `resolved` sometimes they add `yet` or `still` to fully express their dissatisfaction
 
 To summarize, the basic approach has already given some meaningful insights and the hope that the reviews might be classified automatically quite well and themes can be modelled then
 
@@ -479,7 +479,7 @@ plt.show()
 
 ![](PleoText_files/figure-markdown_strict/cell-17-output-1.png)
 
-From the chart is clear that the larger number of features doesn't lead to the Accuracy increase, from the principal of maximum Accuracy the optimal number of features might be 69 for example, let's fix it and track which features the model decided to consider
+From the chart it is clear that the larger number of features doesn't lead to the Accuracy increase, from the principle of maximum Accuracy the optimal number of features might be 69 for example, let's fix it and track which features the model decided to consider
 
 <details>
 <summary>Code</summary>
@@ -562,11 +562,11 @@ Splendid, this toy example gives a clue that it's pretty good approach when you 
 
 The goal of this part of the article is to enhance the unsupervised model and build a powerful classifier to eventually understand key drivers for review to be positive or negative from features extraction
 
-There are 2 main ways of doing Semantic Analysis:
+There are 2 main ways of doing Sentiment Analysis:
 - train your own model using the available data
 - use pre-trained deep learning models and fine-tune them if needed for this particular text specific
 
-Both approaches is considered below
+Both approaches are considered below
 
 #### Custom Regression Model
 
@@ -575,11 +575,11 @@ Training of the custom model will be held in 3 steps (again?)
 - Selected model training and cross-validation
 - Feature analysis and general evaluation
 
-Well, by the `model` term stands combination of Vectorizer, which transform text data into a vector representation and Classifier that is training on these vectors to predict sentiment
+Well, by the `model` term stands combination of Vectorizer, which transforms text data into a vector representation and Classifier that is training on these vectors to predict sentiment
 
-Out of vectorizers we are going to try both most popular options: Classic Counter and TF-iDF, for classificators let's search among classic linear, tree-based and in addition naive bias method, which might be extremely useful for text classification
+Out of vectorizers we are going to try both most popular options: Classic Counter and TF-IDF, for classifiers let's search among classic linear, tree-based and in addition naive Bayes method, which might be extremely useful for text classification
 
-In addition as it was shown during unsupervised analysis, barely all the words should be taken into account to build a substantial model and it alleviates the learning process also, therefore SVD application for feature space reduction will be considered
+In addition as it was shown during unsupervised analysis, not all the words should be taken into account to build a substantial model and it alleviates the learning process also, therefore SVD application for feature space reduction will be considered
 
 <details>
 <summary>Code</summary>
@@ -691,7 +691,7 @@ Winners:
 - TfidfVectorizer & LogisticRegression
 
 On the basis of above analysis, the better approach will be to go with the first option because:
-1. there is a clear rationale to apply tf-idf over usual counter for the majority of text analysis task
+1. there is a clear rationale to apply tf-idf over usual counter for the majority of text analysis tasks
 2. regression is more flexible model than Naive Bayes and highly likely that after cross-validation it can accomplish even higher accuracy
 3. reducing the feature space makes sense as it was for unsupervised learning
 
@@ -802,7 +802,7 @@ print(classification_report(y_test, clf.predict(X_test["lemma_text"])))
        macro avg       0.89      0.88      0.89       276
     weighted avg       0.89      0.89      0.89       276
 
-Well, regression works a bit better and it's a pretty powerful classificator, but what is really needed is feature exploration, which words have been determined by the model sentiment and what do customers really appreciate or complain about. In order to evaluate features easily SVD step is skipped here, it doesn't inflict tangible damage on model quality but simplifies analysis a lot
+Well, regression works a bit better and it's a pretty powerful classifier, but what is really needed is feature exploration, which words have been determined by the model sentiment and what do customers really appreciate or complain about. In order to evaluate features easily SVD step is skipped here, it doesn't inflict tangible damage on model quality but simplifies analysis a lot
 
 <details>
 <summary>Code</summary>
@@ -828,7 +828,7 @@ shap.plots.beeswarm(shap_values, max_display=30, plot_size=(12, 8))
 
 ![](PleoText_files/figure-markdown_strict/cell-28-output-1.png)
 
-Well, the results almost don't reveal any new pattens:
+Well, the results almost don't reveal any new patterns:
 - clients like quick and clear answered questions, they are thankful for fast and friendly support and of course solved problem is everything
 - clients dislike: if have no response (reply) and if the problem still not resolved (yet), in general they don't like to wait for getting a solution
 
@@ -923,7 +923,7 @@ From several examples it comes that:
 
 #### Pretrained neural network
 
-Well, we got some new insights using custom model approach, let's see whether the modern NN architecture will be able to unlock even more meaningful take-away's without additional training
+Well, we got some new insights using custom model approach, let's see whether the modern NN architecture will be able to unlock even more meaningful take-aways without additional training
 
 <details>
 <summary>Code</summary>
@@ -949,7 +949,7 @@ scoring_results = sentiment_transformer_model(X_test["lemma_text"].to_list())
     You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
 -->
 
-The drawback of this approach becomes obvious as soon as you start applying it, even inference is taking a lot of time, fingers crossed it's worths it, let's look at the classification quality
+The drawback of this approach becomes obvious as soon as you start applying it, even inference is taking a lot of time, fingers crossed it's worth it, let's look at the classification quality
 
 <details>
 <summary>Code</summary>
@@ -981,9 +981,9 @@ print( classification_report(y_test, sentiment_transformer_predictions) )
        macro avg       0.29      0.28      0.28       276
     weighted avg       0.31      0.29      0.29       276
 
-It's kind of expected, given that we use the model which was trained and fine tuned on the texts which have a bit different nature (tweets). To unlock the true power of neural network approach it should be fine tuned to reflect the particular data specific and if you don't have the sufficient amount of data - it should be a red flag not to wasting time with too comprehensive models
+It's kind of expected, given that we use the model which was trained and fine tuned on the texts which have a bit different nature (tweets). To unlock the true power of neural network approach it should be fine tuned to reflect the particular data specific and if you don't have the sufficient amount of data - it should be a red flag not to waste time with too comprehensive models
 
-Anyway, let's take a look on how the language model works before pigeonholing it, here we are just some examples, to get a better summary a larger portion of the dataset is needed
+Anyway, let's take a look at how the language model works before pigeonholing it, here we are just some examples, to get a better summary a larger portion of the dataset is needed
 
 <details>
 <summary>Code</summary>
@@ -5888,7 +5888,7 @@ The final section is devoted to the topic modelling problem. It's a family of al
 
 The idea is to analyze positive and negative feedback separately and retrieve the things that customers appreciate in the support and the improvement focuses respectively. For now the focus will be on negative feedback, because it's more critical to identify the potential process problem whereas the positive feedback isn't as informative, apparently it should be modeled too if time permits
 
-Here for topic modelling is used one of the well-known model - LDA
+Here for topic modelling is used one of the well-known models - LDA
 
 <details>
 <summary>Code</summary>
@@ -5972,7 +5972,7 @@ ldamodel.show_topics(num_topics=ldamodel.num_topics, num_words=5, formatted=True
      (2,
       '0.036*"not" + 0.030*"still" + 0.018*"problem" + 0.017*"work" + 0.014*"solve"')]
 
-Methods to get $\Phi$ and $\Theta$ matrices from the LDA model which are represent $P(word|topic)$ and $P(topic|document)$ respectively from LDA model
+Methods to get $\Phi$ and $\Theta$ matrices from the LDA model which represent $P(word|topic)$ and $P(topic|document)$ respectively from LDA model
 
 <details>
 <summary>Code</summary>
@@ -6065,7 +6065,7 @@ plt.show()
 
 ![](PleoText_files/figure-markdown_strict/cell-43-output-1.png)
 
-The three extracted theme makes sense at first glance:
+The three extracted themes make sense at first glance:
 
 -   <span style="color: #FFFF00">Yellow</span> general one with the feedback from customers whose issue was not solved
 -   <span style="color: #008000">Green</span> more formal feedback with a direct pretension to Pleo on the field of too long waiting for a solution
@@ -6115,7 +6115,7 @@ topic_prior.assign(
 
 </div>
 
-Here are examples of review for each of the topic which quite good reflect their naming
+Here are examples of reviews for each of the topics which quite well reflect their naming
 
 <details>
 <summary>Code</summary>
@@ -6145,9 +6145,9 @@ for i, nm in enumerate(topic_labels):
 
 Using the excerpt of the data that is provided, it is barely possible to draw conclusions for the whole feedback population, like the positive reviews prevail over negative, but other in a way even more fruitful insight might be highlighted
 
-1.  The primitive one which permeates the entire analysis is that general customer satisfaction highly depend on whether their problem was finally resolved and especially the speed of this solution makes difference
+1.  The primitive one which permeates the entire analysis is that general customer satisfaction highly depends on whether their problem was finally resolved and especially the speed of this solution makes difference
 
-2.  In addition from sentiment analysis it comes that the majority of reviews where the customer writes about chatbot `sonja` is positive, of course it doesn't necessarily mean that this bot is very helpful, it might be that clients just don't mention its name within the negative reviews, for example because of the ask to leave a comment is formulated in a different way after customer rate the support as 0 starts. Here more domain and business field knowledge are required to have an ultimate judgment, without such an expertise the bot looks useful at first glance
+2.  In addition from sentiment analysis it comes that the majority of reviews where the customer writes about chatbot `sonja` is positive, of course it doesn't necessarily mean that this bot is very helpful, it might be that clients just don't mention its name within the negative reviews, for example because of the ask to leave a comment is formulated in a different way after customer rate the support as 0 stars. Here more domain and business field knowledge are required to have an ultimate judgment, without such an expertise the bot looks useful at first glance
 
 3.  When it comes to improvement focuses on the basis of topic modelling approach it might be concluded that the negative feedback has 3 main categories (with examples):
 
@@ -6159,9 +6159,9 @@ Using the excerpt of the data that is provided, it is barely possible to draw co
     \> Figured it out myself before anyone got back to me
 
 While the first type of negative is totally reasonable its share among negative reviews is only about a quarter, it looks like the company should take an effort towards their customer support process enhancement, particular initiatives may consist of but are not limited to:
-- FAQ documentation provisioning with an automatic answer right after review was submitted to provide customer with a potential solution quickly, not every complaint need an operator presence to be resolved
+- FAQ documentation provisioning with an automatic answer right after review was submitted to provide customer with a potential solution quickly, not every complaint needs an operator presence to be resolved
 - chatbot rolling out to provide answers to basic questions quickly and automatically
-- the simple system using just the keywords might be released to catch reviews where the client used company name for example as it most likely means some formal claim and it's risky from the perspective of losing such a customer after all or another example if customer within the review use wording like `months` or `weeks` probably it means that this case takes too much time and should be prioritized among others to mitigate client's discontent
+- the simple system using just the keywords might be released to catch reviews where the client used company name for example as it most likely means some formal claim and it's risky from the perspective of losing such a customer after all or another example if customer within the review uses wording like `months` or `weeks` probably it means that this case takes too much time and should be prioritized among others to mitigate client's discontent
 - finally if none of the above is applicable - increase in support staff, as a straightforward solution
 
 ## Additional Information
