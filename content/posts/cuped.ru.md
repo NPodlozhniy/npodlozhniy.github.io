@@ -84,7 +84,7 @@ def generate_samples(distribution, n_users=100, n_days=1, seed=0):
 
     def encoder(x):
         uid = hashlib.md5(str(x).encode()).hexdigest()
-        test_flg = hash(str(x).encode()) % 2
+        test_flg = int(uid, 16) % 2  # deterministic split by user id
         return (uid, 'test' if test_flg else 'control')
 
     df = pd.DataFrame(
@@ -118,6 +118,14 @@ user_level.sample(3)
 ```
 
 </details>
+
+    Shape: (400, 5), EV ≈ 101.65
+
+|     | group   | history | user_id                          | metric     |
+|-----|---------|---------|----------------------------------|------------|
+| 383 | test    | past    | cfecdb276f634854f3ef915e2e980c31 | 100.277948 |
+| 39  | control | future  | 54229abfcfa5649e7003b83dd4755294 | 100.195891 |
+| 324 | test    | past    | 43ec517d68b6edd3015b3edc9a11367b | 101.306146 |
 
 ## Функции для T-теста
 
@@ -201,6 +209,10 @@ print(f'Reduction factor:   {orig_var / cuped_var:.1f}×')
 
 </details>
 
+    Original variance:  4.01
+    CUPED variance:     0.69
+    Reduction factor:   5.8×
+
 ## Корректность: AA-тест
 
 Прежде чем измерять прирост мощности, убедимся, что критерий правильно откалиброван: в AA-тесте (реального эффекта нет) доля ложноположительных результатов (FPR) должна оставаться на уровне $\alpha$.
@@ -257,8 +269,12 @@ print('AA FPR — incorrect (per-group):  ', simulate(two_samples_cuped_incorrec
 
 </details>
 
+    AA FPR — correct (pooled mean):   0.058  95% CI [0.041, 0.082]
+    AA FPR — correct (no demeaning):  0.058  95% CI [0.041, 0.082]
+    AA FPR — incorrect (per-group):   0.406  95% CI [0.364, 0.450]
+
 Неправильное центрирование по группам раздувает FPR до ~40% — катастрофический провал, который без подобной симуляции было бы трудно заметить.
-Оба варианта — без центрирования и с центрированием на общее среднее — держат FPR ≈ 5%.
+Оба варианта — без центрирования и с центрированием на общее среднее — держат FPR на уровне 5.8% с 95% доверительным интервалом [4.1%, 8.2%], который накрывает номинальные 5%.
 
 ## Прирост мощности
 
@@ -277,6 +293,11 @@ print('Power (1% effect) — CUPED:    ', simulate(two_samples_cuped, mode='AB')
 ```
 
 </details>
+
+    Power (1% effect) — no CUPED:  0.932  95% CI [0.906, 0.951]
+    Power (1% effect) — CUPED:     1.000  95% CI [0.992, 1.000]
+
+CUPED поднимает мощность с 93% до 100% на тех же ~100 пользователях в группе: эффект в 1%, который обычный T-тест пропускает в 7% запусков, с CUPED не пропускается ни разу.
 
 ## Заключение
 

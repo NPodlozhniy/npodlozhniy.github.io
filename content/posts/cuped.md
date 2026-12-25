@@ -84,7 +84,7 @@ def generate_samples(distribution, n_users=100, n_days=1, seed=0):
 
     def encoder(x):
         uid = hashlib.md5(str(x).encode()).hexdigest()
-        test_flg = hash(str(x).encode()) % 2
+        test_flg = int(uid, 16) % 2  # deterministic split by user id
         return (uid, 'test' if test_flg else 'control')
 
     df = pd.DataFrame(
@@ -118,6 +118,14 @@ user_level.sample(3)
 ```
 
 </details>
+
+    Shape: (400, 5), EV ≈ 101.65
+
+|     | group   | history | user_id                          | metric     |
+|-----|---------|---------|----------------------------------|------------|
+| 383 | test    | past    | cfecdb276f634854f3ef915e2e980c31 | 100.277948 |
+| 39  | control | future  | 54229abfcfa5649e7003b83dd4755294 | 100.195891 |
+| 324 | test    | past    | 43ec517d68b6edd3015b3edc9a11367b | 101.306146 |
 
 ## T-Test Utilities
 
@@ -201,6 +209,10 @@ print(f'Reduction factor:   {orig_var / cuped_var:.1f}×')
 
 </details>
 
+    Original variance:  4.01
+    CUPED variance:     0.69
+    Reduction factor:   5.8×
+
 ## Correctness: AA Test
 
 Before measuring power gains, we verify the criterion is properly calibrated: in an AA test (no real effect), the false-positive rate should stay at $\alpha$.
@@ -257,8 +269,12 @@ print('AA FPR — incorrect (per-group):  ', simulate(two_samples_cuped_incorrec
 
 </details>
 
+    AA FPR — correct (pooled mean):   0.058  95% CI [0.041, 0.082]
+    AA FPR — correct (no demeaning):  0.058  95% CI [0.041, 0.082]
+    AA FPR — incorrect (per-group):   0.406  95% CI [0.364, 0.450]
+
 The incorrect per-group demeaning blows up the FPR to ~40% --- a catastrophic failure that would be hard to detect without a simulation like this.
-Both the no-demeaning and pooled-demeaning variants maintain FPR ≈ 5%.
+Both the no-demeaning and pooled-demeaning variants keep the FPR at 5.8% with a 95% CI of [4.1%, 8.2%], which covers the nominal 5%.
 
 ## Power Improvement
 
@@ -277,6 +293,11 @@ print('Power (1% effect) — CUPED:    ', simulate(two_samples_cuped, mode='AB')
 ```
 
 </details>
+
+    Power (1% effect) — no CUPED:  0.932  95% CI [0.906, 0.951]
+    Power (1% effect) — CUPED:     1.000  95% CI [0.992, 1.000]
+
+CUPED lifts the power from 93% to 100% on the same ~100 users per group: the 1% effect that a plain T-test still misses in 7% of the runs is never missed with CUPED.
 
 ## Conclusion
 

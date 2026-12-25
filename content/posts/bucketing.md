@@ -46,7 +46,7 @@ Python 3.11.4 with NumPy, SciPy, pandas, and Plotly.
 
 ## Synthetic Data
 
-We reuse the same lognormal simulation from the [Delta Method](../delta-method) post: 1 000 unique users, 10 000 rows per group, metric sampled from $100 + e^{3Z}$ with $Z \sim N(0, 1)$ (`lognorm(3, loc=100)` in scipy).
+We use a lognormal simulation in the spirit of the [Delta Method](../delta-method) post: 1 000 unique users, 10 000 rows per group, metric sampled from $100 + e^{3Z}$ with $Z \sim N(0, 1)$ (`lognorm(3, loc=100)` in scipy).
 
 <details class="code-fold">
 <summary>Data generation</summary>

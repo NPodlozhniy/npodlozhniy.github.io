@@ -138,6 +138,11 @@ class RatioXY:
 
 Симулируем датасет, в котором у каждого пользователя разное число сессий, а метрика в каждой сессии распределена логнормально.
 Логнормальное распределение похоже на реальные данные о выручке: тяжёлый правый хвост, все значения положительные.
+Но пользователи не взаимозаменяемы: у каждого своё типичное значение $u_i$, а более активные пользователи ещё и чаще возвращаются, поэтому сессии одного пользователя коррелированы:
+
+$$ m_{ij} = 100 + u_i \cdot e^{Z_{ij}}, \quad u_i \sim \mathrm{LogNormal}(0, 0.3^2), \quad Z_{ij} \sim \mathbb{N}(0, 1) $$
+
+где вероятность того, что сессия принадлежит пользователю $i$, пропорциональна $u_i$.
 
 <details class="code-fold">
 <summary>Генерация синтетических данных</summary>
@@ -148,23 +153,22 @@ import hashlib
 
 
 def generate_samples(n_users, n_samples, seed=2023):
-    np.random.seed(seed)
+    rng = np.random.default_rng(seed)
+    # every user has their own typical value, and heavier users have more sessions
+    user_effect = rng.lognormal(mean=0, sigma=0.3, size=n_users)
+    sessions = rng.choice(n_users, size=2 * n_samples, p=user_effect / user_effect.sum())
 
     def encoder(x):
         uid = hashlib.md5(str(x).encode()).hexdigest()
-        test_flg = hash(str(x).encode()) % 2
-        return (uid, 'test' if test_flg else 'control')
+        return (uid, 'test' if int(uid, 16) % 2 else 'control')
 
-    df = pd.DataFrame(
-        list(map(encoder, np.random.randint(0, n_users, 2 * n_samples))),
-        columns=['user_id', 'group'],
-    )
-    return df.assign(metric=sts.lognorm.rvs(3, loc=100, size=2 * n_samples))
+    df = pd.DataFrame(list(map(encoder, sessions)), columns=['user_id', 'group'])
+    return df.assign(metric=100 + user_effect[sessions] * rng.lognormal(mean=0, sigma=1, size=2 * n_samples))
 
 
 df = generate_samples(1000, 10000)
 print(f'Rows: {df.shape[0]},  unique users: {df.user_id.nunique()}')
-df.sample(3)
+df.sample(3, random_state=1)
 ```
 
 </details>
@@ -188,16 +192,16 @@ df.sample(3)
 
 |       | user_id                          | group   | metric     |
 |-------|----------------------------------|---------|------------|
-| 8225  | 274ad4786c3abca69fa097b85867d9a4 | test    | 108.472413 |
-| 775   | bea5955b308361a1b07bc55042e25e54 | control | 114.576327 |
-| 14845 | 389bc7bb1e1c2a5e7e147703232a88f6 | test    | 106.192022 |
+| 11456 | 98f13708210194c475687be6106a3b84 | control | 101.382151 |
+| 16528 | 539fd53b59e3bb12d203f45a912eeaf2 | control | 101.209583 |
+| 3253  | 934815ad542a4a7c5e8a2dfa04fea9f5 | test    | 102.710108 |
 
 </div>
 
 ## Оценка дисперсии: три подхода
 
-Каждый подход оценивает 95% доверительный интервал для **среднего в контрольной группе**.
-Истинное среднее генеральной совокупности — $100 + e^{4.5} \approx 190$ (логнормальное распределение с `s=3, loc=100`, у которого среднее равно $100 + e^{s^2/2}$).
+Каждый подход оценивает 95% доверительный интервал для **среднего на сессию в контрольной группе**, то есть отношения $\sum X_i / \sum Y_i$.
+Поскольку сессии распределяются пропорционально $u_i$, истинное значение равно $100 + e^{1.5 \sigma^2 + 0.5} \approx 101.89$ при $\sigma = 0.3$.
 Сравним, насколько широк — и насколько корректен — каждый интервал.
 
 <details class="code-fold">
@@ -209,15 +213,15 @@ report(
     'A. Row-level',
     row_level.loc['control', 'mean'],
     row_level.loc['control', 'var'],
-    df.shape[0],
+    (df.group == 'control').sum(),
 )
 ```
 
 </details>
 
-    A. Row-level:  mean=193.92,  95% CI = [164.56, 223.27],  width=58.71
+    A. Row-level:  mean=101.94,  95% CI = [101.89, 102.0],  width=0.11
 
-Подход по строкам считает 20 000 строк независимыми наблюдениями. Выборочное среднее несмещённое, но дисперсия сильно занижена, потому что многие строки принадлежат одному и тому же пользователю.
+Подход по строкам считает каждую сессию контрольной группы независимым наблюдением. Его точечная оценка — ровно отношение сумм, но дисперсия сильно занижена, потому что многие строки принадлежат одному и тому же пользователю.
 
 <details class="code-fold">
 <summary>B. Наивное среднее по пользователям (некорректно)</summary>
@@ -235,13 +239,13 @@ report(
     'B. User avg',
     user_level.loc['control', 'mean'],
     user_level.loc['control', 'var'],
-    temp.shape[0],
+    temp.loc['control'].shape[0],
 )
 ```
 
 </details>
 
-    B. User avg:  mean=196.76,  95% CI = [167.11, 226.41],  width=59.30
+    B. User avg:  mean=101.76,  95% CI = [101.69, 101.82],  width=0.13
 
 Усреднение пользовательских средних не даёт ни правильной точечной оценки (среднее средних $\neq$ отношение сумм), ни правильной дисперсии, потому что знаменатель $Y_i$ у пользователей разный.
 
@@ -262,9 +266,50 @@ print(
 
 </details>
 
-    C. Delta Method:  mean=193.92,  95% CI = [152.50, 235.34],  width=82.84
+    C. Delta Method:  mean=101.94,  95% CI = [101.85, 102.03],  width=0.18
 
 Дельта-метод даёт **более широкий** доверительный интервал — не потому, что он менее точен, а потому, что правильно учитывает дополнительную неопределённость из знаменателя. Более узкие интервалы подходов A и B излишне самоуверенны и в A/B-тесте завысили бы долю ложноположительных результатов.
+
+### Как часто интервал накрывает истинное значение?
+
+Одному набору данных может просто повезти, поэтому повторим эксперимент 1 000 раз и посчитаем, как часто каждый 95% доверительный интервал содержит истинное значение.
+
+<details class="code-fold">
+<summary>Покрытие на 1 000 симуляциях</summary>
+
+``` python
+TRUE_MEAN = 100 + np.exp(1.5 * 0.3**2 + 0.5)
+
+
+def control_cis(df):
+    control = df[df.group == 'control']
+    users = control.groupby('user_id')['metric'].agg(['sum', 'count'])
+    avg = users['sum'] / users['count']
+    return {
+        'A. Row-level': control['metric'].mean() + np.array([-1, 1]) * z * np.sqrt(control['metric'].var() / len(control)),
+        'B. User avg': avg.mean() + np.array([-1, 1]) * z * np.sqrt(avg.var() / len(avg)),
+        'C. Delta Method': RatioXY(users['sum'].values, users['count'].values).deltaci(),
+    }
+
+
+hits = pd.DataFrame([
+    {name: lo <= TRUE_MEAN <= hi for name, (lo, hi) in control_cis(generate_samples(1000, 10000, seed=s)).items()}
+    for s in range(1000)
+])
+print(f'True value: {TRUE_MEAN:.2f}')
+print('Coverage of the 95% CI:')
+print(hits.mean().map('{:.1%}'.format).to_string())
+```
+
+</details>
+
+    True value: 101.89
+    Coverage of the 95% CI:
+    A. Row-level       80.1%
+    B. User avg         0.2%
+    C. Delta Method    96.4%
+
+Обещание выполняет только дельта-метод: его интервал накрывает истинное значение в 96.4% случаев, близко к номинальным 95%. Интервал по строкам накрывает его лишь в 80.1% случаев, потому что игнорирует корреляцию сессий одного пользователя, а среднее по пользователям — почти никогда: оно оценивает совсем другую величину, среднее из средних по пользователям, где пользователь с одной сессией весит столько же, сколько самый активный.
 
 <details class="code-fold">
 <summary>График сравнения доверительных интервалов</summary>
@@ -283,11 +328,13 @@ def find_git_repo(path=None):
 
 row_mean = row_level.loc['control', 'mean']
 row_var = row_level.loc['control', 'var']
-row_lo, row_hi = row_mean - z * np.sqrt(row_var / df.shape[0]), row_mean + z * np.sqrt(row_var / df.shape[0])
+n_rows = (df.group == 'control').sum()
+row_lo, row_hi = row_mean - z * np.sqrt(row_var / n_rows), row_mean + z * np.sqrt(row_var / n_rows)
 
 usr_mean = user_level.loc['control', 'mean']
 usr_var = user_level.loc['control', 'var']
-usr_lo, usr_hi = usr_mean - z * np.sqrt(usr_var / temp.shape[0]), usr_mean + z * np.sqrt(usr_var / temp.shape[0])
+n_users = temp.loc['control'].shape[0]
+usr_lo, usr_hi = usr_mean - z * np.sqrt(usr_var / n_users), usr_mean + z * np.sqrt(usr_var / n_users)
 
 dlt_lo, dlt_hi = ctrl.deltaci()
 dlt_mean = ctrl.point_estimate()
@@ -309,6 +356,7 @@ figure.add_trace(go.Scatter(
     marker=dict(size=12),
     name='95% CI',
 ))
+figure.add_hline(y=TRUE_MEAN, line=dict(color='gray', dash='dot'), annotation_text='true value')
 figure.update_layout(
     title={'text': '95% Confidence Intervals — Three Approaches', 'x': 0.5},
     yaxis_title='Estimated Mean',
@@ -325,7 +373,7 @@ figure.show()
 Если метрика A/B-теста — отношение (выручка на визит, события на пользователя, средний чек), правильный инструмент для оценки дисперсии — дельта-метод.
 Ему нужны всего три агрегата на пользователя ($\sum X_i$, $\sum Y_i$, $\sum X_i Y_i$), он без труда записывается на SQL и готов к продакшену без всякой дополнительной инфраструктуры.
 
-Наивные альтернативы систематически занижают дисперсию: доверительные интервалы получаются слишком узкими, а тесты слишком часто отвергают нулевую гипотезу.
+Наивные альтернативы либо занижают дисперсию, либо вообще оценивают другую величину, поэтому их доверительные интервалы промахиваются мимо истинного значения намного чаще обещанных 5%, а тесты слишком часто отвергают нулевую гипотезу.
 
 ## Источники
 
