@@ -178,12 +178,14 @@ url = "https://github.com/NPodlozhniy"
 
   [languages.ru.params]
   languageAltTitle = "Russian"
+  # Russian dates read "13 октября 2026"
+  DateFormat = "2 January 2006"
 
   [languages.ru.params.profileMode]
   enabled = true
   title = "Подложный Никита"
   imageUrl = "https://avatars.githubusercontent.com/NPodlozhniy"
-  subtitle = "Опытный аналитик данных"
+  subtitle = "Senior Data Scientist"
 
     [[languages.ru.params.profileMode.buttons]]
     name = "Скачать Резюме"

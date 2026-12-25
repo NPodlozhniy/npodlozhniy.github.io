@@ -28,17 +28,17 @@ In this article, we shift our focus away from the theoretical intricacies of the
 
 # Approach
 
-Among the variety of sequential testing designs, there are basically two broad families of algorithms: Group Sequential Testing (GST) and Always Valid Inference (AVI). These methods represent distinct philosophies in their handling of interim analyses and experiment stopping criteria..
+Among the variety of sequential testing designs, there are basically two broad families of algorithms: Group Sequential Testing (GST) and Always Valid Inference (AVI). These methods represent distinct philosophies in their handling of interim analyses and experiment stopping criteria.
 
 -   GST works with predefined interim analysis points and utilizes predetermined stopping boundaries to decide whether to stop the experiment at each stage.
 
--   AVI allows continuous monitoring and providing valid confident intervals at any point, making it adaptable for uncertain experiment duration or analysis frequencies.
+-   AVI allows continuous monitoring and provides valid confidence intervals at any point, making it adaptable for uncertain experiment duration or analysis frequencies.
 
 This article primarily focuses on these two techniques, providing an overview of their methodologies and practical implications.
 
 # Group Sequential Testing
 
-For group sequential testing there is a handy [package in R](https://github.com/cran/ldbounds/blob/master/R/ldBounds.R) and I will show below how to use it, although for those, who prefers Python due to any reason, whether it is the absence of an interpreter, infrastructure limitations or just personal preferences, there is no direct and popular alternative package, so I had to write it on my own and now ready to share with you after careful testing and benchmarking.
+For group sequential testing there is a handy [package in R](https://github.com/cran/ldbounds/blob/master/R/ldBounds.R) and I will show below how to use it, although for those, who prefer Python due to any reason, whether it is the absence of an interpreter, infrastructure limitations or just personal preferences, there is no direct and popular alternative package, so I had to write it on my own and now ready to share with you after careful testing and benchmarking.
 
 ## GST in R
 
@@ -108,8 +108,8 @@ If R is not your cup of tea, or simply there is no option to run it within the s
 ## GST in Python
 
 There is quite popular yet inaccurate implementation powered by Zalando [`expan`](https://github.com/zalando/expan/blob/master/expan/core/early_stopping.py).
-It works without probability integration and mistakenly leverage alpha spending function as a critical value at each step, it's common misunderstanding about alpha-spending function approach, there are number of implementations that do it in exact same way, and even world's leading publication for data science, according to their own definition, sometimes makes the same mistake, for instance: [Understanding of Group Sequential Testing published in Towards Data Science](https://towardsdatascience.com/understanding-group-sequential-testing-befb35cec07a) is good post for beginners, though alpha spending function's application is misleading.
-As it will shown below that approach is statistically incorrect and so it's highly recommended to avoid it.
+It works without probability integration and mistakenly leverages alpha spending function as a critical value at each step, it's common misunderstanding about alpha-spending function approach, there are a number of implementations that do it in exact same way, and even world's leading publication for data science, according to their own definition, sometimes makes the same mistake, for instance: [Understanding of Group Sequential Testing published in Towards Data Science](https://towardsdatascience.com/understanding-group-sequential-testing-befb35cec07a) is good post for beginners, though alpha spending function's application is misleading.
+As it will be shown below that approach is statistically incorrect and so it's highly recommended to avoid it.
 
 Instead I propose you to apply the new library [`seqabpy`](https://github.com/NPodlozhniy/seqabpy) that is powerful and accurate and what is more important implemented according to the original papers [Interim analysis:
 The alpha spending function approach by K. K. Gordon Lan and David L. DeMets (1983)](https://eclass.uoa.gr/modules/document/file.php/MATH301/PracticalSession3/LanDeMets.pdf) and further related publications, you may find them all mentioned in Reference lines of the methods' docstrings, let's take a look at the functionality
@@ -126,7 +126,7 @@ from scipy.stats import norm
 
 </details>
 
-`seabpy` provides Group Sequential Testing in a separate module - `gatsby` which name is an anagram of **G**roup **S**equential **AB T**esting in **PY**thon and below it's shown why `gatsby` is often referred as «The Great Gatsby»
+`seqabpy` provides Group Sequential Testing in a separate module - `gatsby` which name is an anagram of **G**roup **S**equential **AB T**esting in **PY**thon and below it's shown why `gatsby` is often referred to as «The Great Gatsby»
 
 ``` python
 #!pip install seqabpy
@@ -204,7 +204,7 @@ In particular it's perfect to handle a few changed peeking points when the total
 
 The idea of implementation is taken from [Group Sequential and Confirmatory Adaptive Designs in Clinical Trials by G. Wassmer and W. Brannath (2016)](https://link.springer.com/book/10.1007/978-3-319-32562-0)
 
-Here are a few examples, that shows how different peeking strategy affects the bounds:
+Here are a few examples, that show how different peeking strategy affects the bounds:
 
 ``` python
 gatsby.ldBounds(t=np.array([0.3, 0.6, 1.0]), alpha=0.025)
@@ -255,7 +255,7 @@ gatsby.GST(actual=np.array([0.3, 0.6, 1, 1.2]), expected=np.array([0.3, 0.6, 1])
 
     array([3.92857254, 2.669972  , 1.98102292, 2.0375539 ])
 
-`GST` also supports `int` as an input, if peeking point are distributed uniformly it's what you should use in sake of convenience
+`GST` also supports `int` as an input, if peeking points are distributed uniformly it's what you should use for the sake of convenience
 
 ``` python
 gatsby.GST(7, 7)
@@ -264,7 +264,7 @@ gatsby.GST(7, 7)
     array([5.05481268, 3.48557771, 2.78550934, 2.38021304, 2.1113425 ,
            1.9168349 , 1.76778516])
 
-While the method comes handy in most of scenarios, it doesn't support all the possible deviations: the beginning of the expected and actual peeking strategies must be the same: so it's either over- or under- sampling or the change in peeking points when their number remains equal
+While the method comes in handy in most of scenarios, it doesn't support all the possible deviations: the beginning of the expected and actual peeking strategies must be the same: so it's either over- or under- sampling or the change in peeking points when their number remains equal
 
 Needless to say that the application of `GST` and other functions mentioned above apparently is not limited to one-sided hypotheses, in order to test two-sided alternative: just set $\alpha$ to half of the value, like `0.025` if you want to challenge two-sided hypothesis at `0.95` confidence level, and define lower bounds symmetrically about zero, so they would be the same in absolute values, but negative.
 
@@ -285,7 +285,7 @@ gatsby.GST(actual=np.array([0.3, 0.6, 0.9, 1.2]), expected=np.array([0.3, 0.6, 0
 
 While AVI is becoming increasingly popular in the field, bypassing GST, it's worth noting that there are currently no widely adopted, comprehensive Python or R packages that focus solely on this approach.
 
-There is one recent package `savvi` appeared this year, but it's still in `v0..` version and have not been yet fully acknowledged by the community. What is more it focuses only on the publications of Lindon et al. from [2022](https://openreview.net/pdf?id=a4zg0jiuVi) and [2024](https://arxiv.org/pdf/2210.08589), while there are other notable authors like [Zhao et al.](https://arxiv.org/pdf/1905.10493) and [Howard et al.](https://arxiv.org/abs/1810.08240) whose approach will be challenged in addition to Lindon's work
+There is one recent package `savvi` appeared this year, but it's still in `v0..` version and has not been yet fully acknowledged by the community. What is more it focuses only on the publications of Lindon et al. from [2022](https://openreview.net/pdf?id=a4zg0jiuVi) and [2024](https://arxiv.org/pdf/2210.08589), while there are other notable authors like [Zhao et al.](https://arxiv.org/pdf/1905.10493) and [Howard et al.](https://arxiv.org/abs/1810.08240) whose approach will be challenged in addition to Lindon's work
 
 ``` python
 from seqabpy import gavi
@@ -294,8 +294,8 @@ from seqabpy import gavi
 `seqabpy` provides Always Valid Inference functionality in `gavi` module where as of now, `AlwaysValidInference` is a main class that implements confidence intervals valid at any point.
 While intervals and namely their continuous comparison to the current z-score provides the apparatus that is just enough for practical decisions, `p-values` are to be released later as well, to complete experiment analysis picture.
 
-`AlwaysValidInference` an array of sample sizes when the peeking happens along with the metric variance and the result point difference.
-Multiple supported properties comprise different algorithms (the detailed description may be found in each docsrting) that return a boolean array indicating whether the null hypothesis is rejected in favour of one- or two- sided alternative for each size.
+`AlwaysValidInference` takes an array of sample sizes when the peeking happens along with the metric variance and the result point difference.
+Multiple supported properties comprise different algorithms (the detailed description may be found in each docstring) that return a boolean array indicating whether the null hypothesis is rejected in favour of one- or two- sided alternative for each size.
 
 ``` python
 avi = gavi.AlwaysValidInference(size=np.arange(10, 100, 10), sigma2=1, estimate=1)
@@ -325,7 +325,7 @@ avi.StatSig_SPRT()
 
     array([False,  True,  True,  True,  True,  True,  True,  True,  True])
 
-The last and, this time, indeed least heavily criticized `statsig_alpha_corrected_v1` approach, which was their first attempt to furnish their platform with a sequential testing framework. It's mainly added for the reference to show how sequential testing must not work like
+The last, and this time indeed the most heavily criticized, approach is `statsig_alpha_corrected_v1`, which was their first attempt to furnish their platform with a sequential testing framework. It's mainly added for the reference to show how sequential testing must not work like
 
 ``` python
 avi.statsig_alpha_corrected_v1(100)
@@ -335,7 +335,7 @@ avi.statsig_alpha_corrected_v1(100)
 
 # Simulations
 
-For those who have visited my blog before, there is nothing new in how we will conduct testing, it is good old Monte Carlo. For more details checkout my previous posts like [Dunnett's Correction for ABC testing](https://npodlozhniy.github.io/posts/dunnett-correction/#canonical-ab-test)
+For those who have visited my blog before, there is nothing new in how we will conduct testing, it is good old Monte Carlo. For more details check out my previous posts like [Dunnett's Correction for ABC testing](https://npodlozhniy.github.io/posts/dunnett-correction/#canonical-ab-test)
 
 We will measure False and True positive rates for two kinds of the target metric: a continuous variable and a conversion. Furthermore we will learn how tolerant are different methods to under- and over- sampling.
 
@@ -389,7 +389,7 @@ gst_cubic = gatsby.GST(actual=10, expected=10, iuse=3, phi=3, alpha=alpha)
 
 </details>
 
-You can play around the trade-off: would you like to spend more $\alpha$ at the start, detecting faster if there are greater uplifts in you experiment group or to preserve the major part of alpha until the end keeping maximum power to reject the hypothesis when the expected sample size is reached.
+You can play around the trade-off: would you like to spend more $\alpha$ at the start, detecting faster if there are greater uplifts in your experiment group or to preserve the major part of alpha until the end keeping maximum power to reject the hypothesis when the expected sample size is reached.
 
 <details>
 <summary>Code</summary>
@@ -589,7 +589,7 @@ print(f"false positives: {fpr/n_iterations:.3f} ± {(r - l) / 2:.3f} is signific
 
 	false positives: 0.070 ± 0.001 is significantly higher than 0.05
 
-So, as it was said above, it doesn't control FPR as it should according to Group Sequential Testing problem design and hence this myth of the direct application of alpha spending function have to be dispelled: it doesn't work this way and further you will see that it's not way better than custom ad-hoc corrections.
+So, as it was said above, it doesn't control FPR as it should according to Group Sequential Testing problem design and hence this myth of the direct application of alpha spending function has to be dispelled: it doesn't work this way and further you will see that it's not way better than custom ad-hoc corrections.
 
 > **⚠️ Warning**
 >
@@ -637,8 +637,8 @@ def monte_carlo(
 
         test = gavi.AlwaysValidInference(size=size, sigma2=sigma**2, estimate=diff, alpha=alpha)
 
-        itermittent_analyses = np.linspace(N/10, N, 10).astype(int) - 1
-        z_score = diff[itermittent_analyses] / np.sqrt(2 * sigma ** 2 / size[itermittent_analyses])
+        interim_analyses = np.linspace(N/10, N, 10).astype(int) - 1
+        z_score = diff[interim_analyses] / np.sqrt(2 * sigma ** 2 / size[interim_analyses])
 
         result['No_Seq'].append(N if z_score[-1] > norm.ppf(1 - alpha) else None)
 
@@ -649,9 +649,9 @@ def monte_carlo(
             result['StatSig_SPRT'].append(stops_at(test.StatSig_SPRT(), size))
             result['StatSig_v1'].append(stops_at(test.statsig_alpha_corrected_v1(), size))
 
-            result['GST_linear'].append(stops_at(z_score > gst_linear, size[itermittent_analyses]))
-            result['GST_quadratic'].append(stops_at(z_score > gst_quadratic, size[itermittent_analyses]))
-            result['GST_cubic'].append(stops_at(z_score > gst_cubic, size[itermittent_analyses]))
+            result['GST_linear'].append(stops_at(z_score > gst_linear, size[interim_analyses]))
+            result['GST_quadratic'].append(stops_at(z_score > gst_quadratic, size[interim_analyses]))
+            result['GST_cubic'].append(stops_at(z_score > gst_cubic, size[interim_analyses]))
 
         elif sampling == "undersampled":
 
@@ -662,22 +662,22 @@ def monte_carlo(
             result['StatSig_SPRT'].append(stops_at(test.StatSig_SPRT(), size))
             result['StatSig_v1'].append(stops_at(test.statsig_alpha_corrected_v1(N=N*7/5), size))
 
-            result['GST_linear'].append(stops_at(z_score > gst_linear_undersampled, size[itermittent_analyses]))
-            result['GST_quadratic'].append(stops_at(z_score > gst_quadratic_undersampled, size[itermittent_analyses]))
-            result['GST_cubic'].append(stops_at(z_score > gst_cubic_undersampled, size[itermittent_analyses]))
+            result['GST_linear'].append(stops_at(z_score > gst_linear_undersampled, size[interim_analyses]))
+            result['GST_quadratic'].append(stops_at(z_score > gst_quadratic_undersampled, size[interim_analyses]))
+            result['GST_cubic'].append(stops_at(z_score > gst_cubic_undersampled, size[interim_analyses]))
 
         elif sampling == "oversampled":
 
             result['GAVI'].append(stops_at(test.GAVI(phi=N*7/10), size))
-            # oversmapling is the case, when the effect is lower than expected
+            # oversampling is the case, when the effect is lower than expected
             # so let's say effect ~ 7/10 times lower, 4 * (7/10)^2 ~ 8
             result['mSPRT'].append(stops_at(test.mSPRT(phi=8 * sigma**2 / diff**2), size))
             result['StatSig_SPRT'].append(stops_at(test.StatSig_SPRT(), size))
             result['StatSig_v1'].append(stops_at(test.statsig_alpha_corrected_v1(N=N*7/10), size))
 
-            result['GST_linear'].append(stops_at(z_score > gst_linear_oversampled, size[itermittent_analyses]))
-            result['GST_quadratic'].append(stops_at(z_score > gst_quadratic_oversampled, size[itermittent_analyses]))
-            result['GST_cubic'].append(stops_at(z_score > gst_cubic_oversampled, size[itermittent_analyses]))
+            result['GST_linear'].append(stops_at(z_score > gst_linear_oversampled, size[interim_analyses]))
+            result['GST_quadratic'].append(stops_at(z_score > gst_quadratic_oversampled, size[interim_analyses]))
+            result['GST_cubic'].append(stops_at(z_score > gst_cubic_oversampled, size[interim_analyses]))
 
         else:
             raise ValueError("Unknown sampling method")
@@ -747,8 +747,8 @@ def plot_positive_rate(
 
 ### Continuous Variable
 
-As you can see for GST bounds are pre-calculated for the necessary intermittent analyses number that were expected to and in fact take place.
-We calculate bounds for 10 intermittent analyses scenario, in addition considering over- and under- sampling designs.
+As you can see for GST bounds are pre-calculated for the necessary interim analyses number that were expected to and in fact take place.
+We calculate bounds for 10 interim analyses scenario, in addition considering over- and under- sampling designs.
 
 <details>
 <summary>Code</summary>
@@ -899,7 +899,7 @@ plot_positive_rate(df, aa_test=True, sampling="oversampled")
 {{< plotly obj=correctness-of-oversampled-sequential-testing-design >}}
 
 1.  Over-sampling is a tough cookie for `GST`, in such a case GST doesn't work correctly, it inflates Type I error, so it's important to note the difference here between `AVI` and `GST`, the latter one is not designed to handle over-sampling
-2.  StatSig distinguished itself: their v1 version suffers more than any other method form both under- and over- sampling, while on the other flip their SPRT implementation is totally resistant to under- and over- sampling and if identifies the positive, it does it quickly, most likely it will be underpowered though.
+2.  StatSig distinguished itself: their v1 version suffers more than any other method from both under- and over- sampling, while on the other flip their SPRT implementation is totally resistant to under- and over- sampling and if identifies the positive, it does it quickly, most likely it will be underpowered though.
 3.  As of now mSPRT seems to be the best choice as it identifies the differences so fast and just a little less often than it should.
 
 #### True Positives
@@ -1092,7 +1092,7 @@ plot_positive_rate(df, aa_test=True, sampling="ratio")
 
 {{< plotly obj=correctness-of-ratio-sequential-testing-design >}}
 
-As you see, in addition to StatSig v1 Alpha Correction which is again an outsider, mSPRT approximation is not good enough for Bernoulli random variable, for conversions it's another approach that shall be applied, `savvi` package might come handy here as it the main purpose the that library - to work with inhomogeneous Bernoulli or Poisson process.
+As you see, in addition to StatSig v1 Alpha Correction which is again an outsider, mSPRT approximation is not good enough for Bernoulli random variable, for conversions it's another approach that shall be applied, `savvi` package might come in handy here as it is the main purpose of that library - to work with inhomogeneous Bernoulli or Poisson process.
 Alternatively, you may use `sequential_p_value` function from `gavi` module of `seqabpy`, it's a valid procedure following the algorithm defined by M. Lindon and A. Malek in [Anytime-Valid Inference For Multinomial Count Data (2022)](https://openreview.net/pdf?id=a4zg0jiuVi), could be a little less powerful though than `savvi` implementation that follows even more recent articles.
 
 <details>
@@ -1102,7 +1102,7 @@ Alternatively, you may use `sequential_p_value` function from `gavi` module of `
 expected_probs = [0.5, 0.5]
 
 # it's an asymptotic algorithm, so only numerators are compared
-# assuming the denominators of convesrion are similar like in fair A/B test
+# assuming the denominators of conversion are similar like in fair A/B test
 actual_counts = [156, 212]
 
 print(f"AVI p-value for Conversion: {gavi.sequential_p_value(actual_counts, expected_probs):.3f}")
@@ -1159,7 +1159,7 @@ plot_positive_rate(df, aa_test=True, sampling="oversampled ratio")
 
 {{< plotly obj=correctness-of-oversampled-ratio-sequential-testing-design >}}
 
-This chart above is just to assure you, that for conversions over-sampled `GST` doesn't work neither, I can't help but prove that `GST` in oversampling design is a flaw, while yet much better than Statsig v1 Alpha Corrections.
+This chart above is just to assure you, that for conversions over-sampled `GST` doesn't work either, I can't help but prove that `GST` in oversampling design is a flaw, while yet much better than Statsig v1 Alpha Corrections.
 
 #### True Positives
 
@@ -1263,7 +1263,7 @@ With the growing effect size the relative difference in power is getting lower, 
 
 Generally speaking, I'd rather say that `GST` is yet the best framework for sequential testing, despite all the recent publications on cutting-edge `AVI` variations.
 
-However, I have to make a clause: while `AVI` is noticeably less powerful, it's perfect to work in a streaming manner for guardrail metrics, while GST is better for target metrics within you AB test.
+However, I have to make a clause: while `AVI` is noticeably less powerful, it's perfect to work in a streaming manner for guardrail metrics, while GST is better for target metrics within your AB test.
 
 > **💡 Practical Tip**
 >
@@ -1271,7 +1271,7 @@ However, I have to make a clause: while `AVI` is noticeably less powerful, it's 
 
 Another important point is to be conscious about the choice of the specific version of the algorithms that you will use.
 
-For instance running an under-sampled experiments where `GST` with strict alpha spending functions, like Cubic, applied is less preferable, under-sampling works better with permissive spending functions, as well as over-sampling with Cubic spending is worse as it inflates $\alpha$ more.
+For instance running an under-sampled experiment where `GST` with strict alpha spending functions, like Cubic, applied is less preferable, under-sampling works better with permissive spending functions, as well as over-sampling with Cubic spending is worse as it inflates $\alpha$ more.
 
 > **💡 General Rule**
 >

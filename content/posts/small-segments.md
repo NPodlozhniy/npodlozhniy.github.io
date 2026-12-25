@@ -120,7 +120,7 @@ naive_top.style.format({"rate": "{:.1%}", "true_rate": "{:.1%}"})
 | 414 | 61    | 14          | 11.6%     | 23.0% |
 | 71  | 14    | 3           | 9.0%      | 21.4% |
 
-Seven of the top 10 towns have fewer than 20 users, and their true conversion rates average about 11%, nowhere near the observed 21-33%.
+Eight of the top 10 towns have fewer than 20 users, and their true conversion rates average about 10%, nowhere near the observed 21-33%.
 Some of them are genuinely good towns, but the leaderboard can't tell them apart from the lucky ones.
 The leaderboard ranks noise, not towns.
 

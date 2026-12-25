@@ -96,7 +96,7 @@ Quick sanity check: plug-in estimates (observed proportions). These will be comp
 
 ### Define the Bayesian model
 
-We treat success probabilities as independent random variables. Since we don't know much yet, we use a uniform prior (weakly informative - go to for proportions). The observed data (Bernoulli trials) are the likelihood. We also track *deterministic* difference \$= A - B \$ , - because that's what we actually care about!
+We treat success probabilities as independent random variables. Since we don't know much yet, we use a uniform prior (weakly informative - go to for proportions). The observed data (Bernoulli trials) are the likelihood. We also track *deterministic* difference $\Delta = A - B$ , - because that's what we actually care about!
 
 ``` python
 with pm.Model() as my_model:
@@ -208,13 +208,13 @@ When you run many related experiments or compare several variants in the same do
 
 This pattern is useful for dashboarding many A/B results together or for pooling information when sample sizes vary across tests.
 
-### What is hierarchical models
+### What are hierarchical models
 
 In a hierarchical (or multilevel) model, you assume that the parameters for each group are related and drawn from a common, overarching distribution. This shared distribution is governed by hyper-parameters.
 
 All group-level parameters are drawn from a single, shared distribution defined by hyper-parameters a and b. For example each test's probability is drawn from a shared Beta(a,b), where a and b are themselves parameters to be estimated.
 
-The estimate for any single group is influenced both by its own data and the data from all other groups (via the shared a and b). This is called partial pooling, Say a and b are estimated to best fit all test data, and then every test's probability is pulled slightly toward the overall average defined by a and b.
+The estimate for any single group is influenced both by its own data and the data from all other groups (via the shared a and b). This is called partial pooling. Say a and b are estimated to best fit all test data, and then every test's probability is pulled slightly toward the overall average defined by a and b.
 
 Estimates for small groups are pulled toward the average (a process called shrinkage), leading to more stable, less extreme estimates
 
@@ -388,17 +388,17 @@ MCMC is great, but sometimes you need speed. For the math nerds among us, the Be
 
 If you have a Beta prior and Binomial data, the posterior is ... drumroll ... just another Beta distribution! No complex sampling required - just simple arithmetic. Say there is $Beta(\alpha, \beta)$ prior and $k$ successes in $n$ trials, the posterior is $Beta(\alpha + k, \beta + n - k)$. This gives us closed-form solutions for the Probability of Superiority (PoS) instantly.
 
-Say we have 10 heads from ten coin flips, what is the probability to get get a head in the next flip?
+Say we have 10 heads from ten coin flips, what is the probability to get a head in the next flip?
 
 Using Bayesian approach, where
 
-\$ \$ - hypothesis, $\mathcal{D}$ - data
+$\mathcal{H}$ - hypothesis, $\mathcal{D}$ - data
 
-$P(\mathcal{H}) - prior$
+$P(\mathcal{H})$ - prior
 
-\$P( \| ) - likelihood \$
+$P(\mathcal{D} | \mathcal{H})$ - likelihood
 
-\$P( \| ) - posterior \$
+$P(\mathcal{H} | \mathcal{D})$ - posterior
 
 $$ P(\mathcal{H} | \mathcal{D}) \propto P(\mathcal{D} | \mathcal{H}) P(\mathcal{H}) $$
 
@@ -410,6 +410,8 @@ $$ P(\mathcal{D} | \mathcal{H}) = {Binom}(p; k, n) = C_{n}^{k} p^{k} (1-p)^{n-k}
 
 Then
 
+$$ P(\mathcal{H} | \mathcal{D}) = P(p | k, n) = {Beta}(p; \alpha + k, \beta + n - k) $$
+
 Proof
 $$ P(\mathcal{H} | \mathcal{D}) = \frac{P(\mathcal{D} | \mathcal{H}) P(\mathcal{H})}{P(\mathcal{D})} $$
 
@@ -417,23 +419,23 @@ $$ P(\mathcal{D} | \mathcal{H}) P(\mathcal{H}) = \biggl ( C_{n}^{k} \cdot p^{k} 
 
 $$ P(\mathcal{D}) = \int_{0}^{1} P(\mathcal{D} | \mathcal{H}) P(\mathcal{H}) dp = C \cdot \int_{0}^{1} p^{\alpha+k-1} (1-p)^{\beta+n-k-1} dp = C \cdot B(\alpha+k, \beta+n-k)$$
 
-Consequently combining those two equations, The Binomial Constant and the Prior Beta Constant are completely canceled out
+Consequently combining those two equations, the Binomial Constant and the Prior Beta Constant are completely canceled out
 
 $$ P(\mathcal{H} | \mathcal{D}) = \frac{1}{B(\alpha+k, \beta+n-k)} p^{\alpha+k-1}(1-p)^{\beta+n-k-1} = {Beta}(p; \alpha + k, \beta + n - k) $$
 
 End of Proof
 
-In case of non-informative prior \$Beta(p; 1, 1) \$ what basically given Uniform distribution of the prior - Beta function may be presented with a short binomial coefficient formula
+In case of non-informative prior $Beta(p; 1, 1)$ which is basically a uniform prior, the Beta function may be presented with a short binomial coefficient formula
 
 $$ B(k+1, n-k+1) = \frac{\Gamma(k+1)\Gamma(n-k+1)}{\Gamma(n+2)} = \frac{k!(n-k)!}{(n+1)!} = \frac{1}{(n+1) C_{n}^{k}} $$
 
-In our case the posterior distribution is \$ {Beta}(p; k + 1, n - k + 1) \$
+In our case the posterior distribution is ${Beta}(p; k + 1, n - k + 1)$
 
 Hence we can build the predictive interval using this Beta distribution moments:
 
 $$ \mu = \frac{\alpha}{\alpha + \beta} = \frac{k+1}{n+2} $$
 
-This formula for \$ \$ is also used as the Laplace sequence rule, which requires adding one positive and one negative observation to estimate the posterior probability distribution for a random sample.
+This formula for $\mu$ is also used as Laplace's rule of succession, which requires adding one positive and one negative observation to estimate the posterior probability distribution for a random sample.
 
 Adding second moment
 
@@ -459,7 +461,7 @@ print(f"Beta predictive interval {l:.2%} - {r:.2%}")
 
     Beta predictive interval 76.16% - 100.00%
 
-Another way is get that number analytically from the integral equation that fully coincides with the value from stats package.
+Another way is to get that number analytically from the integral equation that fully coincides with the value from stats package.
 
 $$ \int_{p_{crit}}^{1} (n+1) \cdot C_n^n \cdot p^n (1-p)^0 dp = 0.95 $$
 
@@ -479,7 +481,7 @@ The formula is the result of applying a well-known mathematical identity that al
 
 ### Rule of three: when no successes are observed 💡
 
-The rule of three is used to provide a simple way of stating an approximate 95% confidence interval in the special case that no successes have been observed - $(0, 3/n)$, alternatively by symmetry, in case of only successes \$(1 - 3/n, 1) \$.
+The rule of three is used to provide a simple way of stating an approximate 95% confidence interval in the special case that no successes have been observed - $(0, 3/n)$, alternatively by symmetry, in case of only successes $(1 - 3/n, 1)$.
 
 On the other hand mathematically, if all conversions are zero, then we simply may build an equation for upper bound
 
@@ -499,7 +501,7 @@ print("Exact N:", 1 + int((np.log(0.05) / np.log(0.95))))
 
 ## 😱 Part 4: The Plot Twist (Peeking)
 
-Here is the controversial bit: Bayesian A/B testing is NOT immune to peeking. The Myth: "I can check my Bayesian results whenever I want, and it's always valid!" The Reality: Mathematically, the posterior is valid. BUT, if you use a fixed rule like "Stop when Probability \> 95%," you will inflate your False Positive Rate over time. You are essentially fishing for significance. If you stop early just because you crossed a line, you are falling into the same trap as frequentists, but but first things first.
+Here is the controversial bit: Bayesian A/B testing is NOT immune to peeking. The Myth: "I can check my Bayesian results whenever I want, and it's always valid!" The Reality: Mathematically, the posterior is valid. BUT, if you use a fixed rule like "Stop when Probability \> 95%," you will inflate your False Positive Rate over time. You are essentially fishing for significance. If you stop early just because you crossed a line, you are falling into the same trap as frequentists, but first things first.
 
 To compare stopping rules and power, the notebook includes a Monte Carlo harness. It simulates repeated experiments, applies frequentist sequential z-tests and several Bayesian stopping rules (naive PoS threshold, expected-loss stopping (OLF), and HDI & PoS combinations), and compares false positive rates and average stopping sample sizes.
 
@@ -679,7 +681,7 @@ The Myth: The common claim that "Bayesian testing is immune to peeking" is overs
 To safely peek and stop early in a Bayesian framework, you need to base your decision on a metric that incorporates the cost of a wrong decision, not just the probability of a difference.
 
 The correct Bayesian decision procedure is to stop when:
-- Expected Loss (EL) is Minimized: You stop the test when the Expected Loss of choosing the suboptimal variant falls below a commercially acceptable threshold $\epsilon$. This naturally accounts for uncertainty.13 If the posterior distributions are still wide (high uncertainty), the loss will be high, and you won't stop.
+- Expected Loss (EL) is Minimized: You stop the test when the Expected Loss of choosing the suboptimal variant falls below a commercially acceptable threshold $\epsilon$. This naturally accounts for uncertainty. If the posterior distributions are still wide (high uncertainty), the loss will be high, and you won't stop.
 
 $$ E[L](p_a > p_b) = \int_0^1\int_0^1L(p_a,p_b, p_a > p_b)P(p_a|a,b,n_a,k_a)P(p_b|a,b,n_b,k_b)dp_adp_b $$
 
@@ -687,7 +689,7 @@ $$ E[L](p_a > p_b) = \int_0^1\int_0^1L(p_a,p_b, p_a > p_b)P(p_a|a,b,n_a,k_a)P(p_
 
 ### Example of Loss function applied
 
-Define the Opportunity Loss Function $L(p_A, p_B)$, which is the regret you incur by choosing a variant that is not the best.If we Choose B, the loss only happens if $p_A > p_B$: $$L(\text{Choose B}) = \max(0, p_A - p_B)$$ If we Choose A, the loss only happens if $p_B > p_A$: $$L(\text{Choose A}) = \max(0, p_B - p_A)$$
+Define the Opportunity Loss Function $L(p_A, p_B)$, which is the regret you incur by choosing a variant that is not the best. If we Choose B, the loss only happens if $p_A > p_B$: $$L(\text{Choose B}) = \max(0, p_A - p_B)$$ If we Choose A, the loss only happens if $p_B > p_A$: $$L(\text{Choose A}) = \max(0, p_B - p_A)$$
 
 Using known properties and identities related to the Beta function, this complex double integral for Opportunity Loss function can be transformed into a closed-form summation:
 
@@ -833,7 +835,7 @@ def calculate_beta_hdi_width(alpha: float, beta: float, hdi_prob=0.95, num_sampl
 
 </details>
 
-Let's update Monte Carlo once again with a combination of PoS and HDI stopping what represent business and statistical robustness respectively, shall we? - Note that HDI density affects the inference vastly and you'd better experiment to pick up a good for for the data.
+Let's update Monte Carlo once again with a combination of PoS and HDI stopping which represent business and statistical robustness respectively, shall we? - Note that HDI density affects the inference vastly and you'd better experiment to pick up a good fit for the data.
 
 <details>
 <summary>Code</summary>
@@ -925,7 +927,7 @@ This table breaks down three common criteria used in Bayesian A/B testing, highl
 ## 📝 Conclusions & Practical Recommendations
 
 -   Use the posterior (and PoS) to *interpret* results, but prefer decision-theoretic stopping when making business choices: stop when the expected loss of choosing the sub-optimal variant is below a tolerated threshold.
--   . Combine HDI (precision) with PoS (direction) for a conservative, safe stopping rule - but higher density HDI thresholds require larger samples.
+-   Combine HDI (precision) with PoS (direction) for a conservative, safe stopping rule - but higher density HDI thresholds require larger samples.
 -   When many variants or small groups are present, hierarchical models provide safer estimates via partial pooling.
 -   If your goal is to guarantee frequentist properties (e.g., Type I control under peeking), design the sequential procedure explicitly: group sequential testing with alpha-spending function or always valid inference approach - [Sequential Testing Guide](https://npodlozhniy.github.io/posts/sequential-testing/) will let you know all you need
 

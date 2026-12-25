@@ -82,7 +82,7 @@ Usually it's good to start any time series analysis with tackling four key quest
 
 -   Is there any trend?
 -   Is there seasonality, if so which type: additive or multiplicative?
--   Is there any explicit change points, which we should consider?
+-   Are there any explicit change points, which we should consider?
 -   Are there outliers? - Get rid of them!
 
 ### Data
@@ -179,7 +179,7 @@ class ModelWrapper:
 
     Parameters
     ----------
-    df: DataFrame containg target variable with `y` name and time frame variable with `date` name
+    df: DataFrame containing target variable with `y` name and time frame variable with `date` name
     start_date: the start date of experiment with the format YYYY-MM-DD
     test_days: the number of last days in which the experiment was run
     end_date: the end date of experiment with the format YYYY-MM-DD
@@ -617,8 +617,8 @@ class Prophet(ModelWrapper):
         seasonality_mode: 'additive' (default) or 'multiplicative'.
         country_holidays: country code (e.g. 'RU') of the country whose holiday are to be considered
         outliers: list of time intervals (start date, end date) with the format YYYY-MM-DD where there are outliers
-        floor: minimum allowed value for the target variable. It's particulary useful with "logistic" growth type
-        cap: maximum allowed value for the target variable. It's particulary useful with "logistic" growth type
+        floor: minimum allowed value for the target variable. It's particularly useful with "logistic" growth type
+        cap: maximum allowed value for the target variable. It's particularly useful with "logistic" growth type
         alpha: 1 - width of the uncertainty intervals provided for the forecast.
 
         Other Parameters
@@ -829,15 +829,15 @@ Key findings:
 -   There is a steadily growing trend for both cities
 -   There is different seasonality for cities:
     -   additive weekly seasonality for Lisbon (Thursday, Friday - max, Sunday - min)
-    -   for Accra it's no so explicit, and the pattern is different (the maximum is often reached on weekends, and Friday is min)
+    -   for Accra it's not so explicit, and the pattern is different (the maximum is often reached on weekends, and Friday is min)
 -   There are different change points for cities:
-    -   For Lisbon since the beginning of February the increasing trend was replaced by flatten one
-    -   For Accra the trend is more subtle, but given the difference in absolute number the confidence is such a trend much lower
+    -   For Lisbon since the beginning of February the increasing trend was replaced by flat one
+    -   For Accra the trend is more subtle, but given the difference in absolute number the confidence in such a trend is much lower
 -   There are outliers:
     -   For Lisbon Feb 26 is enormously higher, the reason could be the national holiday - carnival on Feb 25
     -   In addition Feb 14 - not a public holiday but a nice time to have a romantic dinner at home by candlelight
     -   For Accra Feb 7 is enormously lower, could be the object for detailed analysis (a bit covered below)
-    -   Moreover for Accra Feb 26 is the maximum for Ghana as well, may be some promo took place for both cities
+    -   Moreover for Accra Feb 26 is the maximum for Ghana as well, maybe some promo took place for both cities
     -   And the last point of data should be the minimum for Accra, but anyway looks too low, might be the dataset doesn't include all the orders until the end of the day
 
 ### Outliers Investigation
@@ -972,7 +972,7 @@ temp.join(
 
 </details>
 
-**Insight**: Quick analysis for Feb 7 and for Feb 28 shows that the percentage of delivered orders in Accra is lower than usual while for Lisbon there is no such a drop, that is one of the potential reason of outliers
+**Insight**: Quick analysis for Feb 7 and for Feb 28 shows that the percentage of delivered orders in Accra is lower than usual while for Lisbon there is no such drop, that is one of the potential reasons of outliers
 
 ## Make a forecast of the number of orders expected in the following 4 weeks
 
@@ -994,7 +994,7 @@ model = Prophet(pivot["Lisbon"].reset_index(), y="Lisbon", date="date", test_day
 Incorporate all the logic described within the previous point:
 - linear trend
 - weekly additive seasonality
-- Carnival, Valentine Day as outliers
+- Carnival, Valentine's Day as outliers
 
 Last week as a validation time frame
 
@@ -1099,7 +1099,7 @@ model.show(
 
 {{< plotly obj=accra >}}
 
-**Summary**: model fits well, but the last week exceeds the lower bounds of CI, as it was explored below one of the reason is the drop in the delivery success rate, anyway let's take into account this week for the forecast for March.
+**Summary**: model fits well, but the last week exceeds the lower bounds of CI, as it was explored above one of the reasons is the drop in the delivery success rate, anyway let's take into account this week for the forecast for March.
 
 #### Predict
 
@@ -1133,12 +1133,12 @@ model.show(
 Several Notes:
 
 1.  Lisbon:
-    1.  **Valentine Day**: Feb 14 was unusual day, my initial idea seems to be right based upon the cuisine which was specific to this date. The burgers which is the main cuisine were not so popular this day, but there were spikes for the meals for the group of people and "romantic" food, namely Japanese (Sushi) & Italian (Pizza) as well as Breakfast, Ice Cream, Desserts
-    2.  **Average Check**: During the top weekdays in addition to orders number the average order values grows, not only more people order, but each person order more
+    1.  **Valentine's Day**: Feb 14 was unusual day, my initial idea seems to be right based upon the cuisine which was specific to this date. The burgers which is the main cuisine were not so popular this day, but there were spikes for the meals for the group of people and "romantic" food, namely Japanese (Sushi) & Italian (Pizza) as well as Breakfast, Ice Cream, Desserts
+    2.  **Average Check**: During the top weekdays in addition to orders number the average order value grows, not only more people order, but each person orders more
 2.  Accra:
-    1.  **Delivered Percentage**: first of all the delivered percentage for Accra is less than for Lisbon in general (statistical significance is checked below) and the second point is more accurate look at the dynamic, indeed there were some problems on Feb 7 (driver: ios failed) & Feb 28 (driver: android rejected)
+    1.  **Delivered Percentage**: first of all the delivered percentage for Accra is less than for Lisbon in general (I didn't test the gap for significance here) and the second point is more accurate look at the dynamic, indeed there were some problems on Feb 7 (driver: ios failed) & Feb 28 (driver: android rejected)
     2.  **Delivery Time**: there is a positive trend in delivery time, one of the reasons can be the launch of the new suppliers, but it's impossible to check precisely using the given time frame only
 
 ### Conclusion
 
-**Instead of Summary**: If you don't have enough time, to go too much in detail (it doesn't mean that one can solve only well formulated problems, sometimes it only means that a person indeed doesn't have much time) use this high-level approach to explore you data and get immediate insights about your data structure; because after all arbitrarily amount of time can be spent on researching the data, but business never wants to wait.
+**Instead of Summary**: If you don't have enough time, to go too much in detail (it doesn't mean that one can solve only well formulated problems, sometimes it only means that a person indeed doesn't have much time) use this high-level approach to explore your data and get immediate insights about your data structure; because after all an arbitrary amount of time can be spent on researching the data, but business never wants to wait.

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>traffic-splitting on Подложный Никита</title>
+    <link>https://npodlozhniy.github.io/ru/tags/traffic-splitting/</link>
+    <description>Recent content in traffic-splitting on Подложный Никита</description>
+    <generator>Hugo</generator>
+    <language>ru-RU</language>
+    <lastBuildDate>Tue, 13 Sep 2022 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://npodlozhniy.github.io/ru/tags/traffic-splitting/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Соли и слои: как запускать несколько A/B-тестов одновременно</title>
+      <link>https://npodlozhniy.github.io/ru/posts/ab-salts/</link>
+      <pubDate>Tue, 13 Sep 2022 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/ab-salts/</guid>
+      <description>Как разбиение трафика через MD5 с солями и системой слоёв позволяет запускать десятки ортогональных экспериментов без конфликтов</description>
+    </item>
+  </channel>
+</rss>

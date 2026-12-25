@@ -84,7 +84,7 @@ The calculated chi-squared statistic is then compared to the chi-squared distrib
 
 **Assumptions and Limitations**
 
-Both of these procedures, like any statistical test, operates under certain assumptions which are crucial for ensuring the validity of the test's results.
+Both of these procedures, like any statistical test, operate under certain assumptions which are crucial for ensuring the validity of the test's results.
 Their common requirements are:
 
 1.  **Categorical Data:** The variables being analyzed must be categorical, meaning they can be divided into distinct categories or groups.
@@ -130,7 +130,7 @@ def NxM_Fisher_exact_test(table: list[list]) -> float:
     Parameters
     ----------
     table: list[list]
-        contigency matrix M x N
+        contingency matrix M x N
 
     Returns
     -------
@@ -181,7 +181,7 @@ def NxM_Fisher_exact_test(table: list[list]) -> float:
 
     def dfs(matrix: list[list], row_id, col_id, tol=1e-10):
         """
-        Recursive deep-first search function
+        Recursive depth-first search function
 
         Generates all possible contingency tables and calculates their
         log-probability adding up those, that are at least as extreme as
@@ -258,7 +258,7 @@ _pvalue(NxM_Fisher_exact_test, shape=(3, 2))
 
 ### R Fisher NxM
 
-Another option that is to use `rpy` bridge from Python to R, this function works for an arbitrary shape of contingency table and unfortunately doesn't have alternatives in Python.
+Another option is to use `rpy` bridge from Python to R, this function works for an arbitrary shape of contingency table and unfortunately doesn't have alternatives in Python.
 
 <details>
 <summary>Code</summary>
@@ -277,7 +277,7 @@ def R_fisher_exact_test(table: list[list]) -> float:
     Parameters
     ----------
     table: list[list]
-        contigency matrix M x N
+        contingency matrix M x N
 
     Returns
     -------
@@ -301,7 +301,7 @@ def R_fisher_exact_test(table: list[list]) -> float:
 
 </details>
 
-Note that the `rpy2` package has native dependencies, what in particular means that, installed R accompanied by the corresponding libraries is required.
+Note that the `rpy2` package has native dependencies, which in particular means that, installed R accompanied by the corresponding libraries is required.
 
 ``` python
 _pvalue(R_fisher_exact_test, shape=(3, 2))
@@ -446,11 +446,11 @@ for shape in [(2, 2), (2, 4), (3, 3)]:
     shape: (2, 4), false positives: 0.030 ± 0.030
     shape: (3, 3), false positives: 0.030 ± 0.030
 
-So, it's clear from multiple iterations for different tables and sizes that there is no a single case of different p-values, so the equivalence is practically evident. In addition I've checked Type I error level, it's well below the bound of 5%, which means that ideologically the criterions are valid.
+So, it's clear from multiple iterations for different tables and sizes that there is not a single case of different p-values, so the equivalence is practically evident. In addition I've checked Type I error level, it's well below the bound of 5%, which means that ideologically the criteria are valid.
 
 ### Performance Analysis: A Comparative Benchmark
 
-As the textbooks say, Fisher's Exact Test stands out as a particularly versatile option when dealing with small sample sizes or sparse contingency tables. It provides accurate p-values, even when the assumptions of other commonly used test, such as the chi-squared test, might be violated. This benefit makes Fisher's Exact test an invaluable method when working with limited data or situations where the chi-squared test's approximation is not applicable.
+As the textbooks say, Fisher's Exact Test stands out as a particularly versatile option when dealing with small sample sizes or sparse contingency tables. It provides accurate p-values, even when the assumptions of other commonly used tests, such as the chi-squared test, might be violated. This benefit makes Fisher's Exact test an invaluable method when working with limited data or situations where the chi-squared test's approximation is not applicable.
 
 I offer you a procedure to challenge these statements, namely to call the power of the exact test out, when chi-squared assumptions are not satisfied. First we will check the correctness of these two methods and then the power.
 
@@ -530,7 +530,7 @@ def chi_squared_challenge(
 
 </details>
 
-According to frequently encountered requirements in the literature regarding expected cell counts for chi-squared test application, a common rule is at least 5 (some requires 10) in all cells of 2x2 table, and 5 or more in 80% of cells in larger tables, but no cells with zero expected count. Furthermore, when the assumption for 2x2 table is not met, Yates's correction is applied.
+According to frequently encountered requirements in the literature regarding expected cell counts for chi-squared test application, a common rule is at least 5 (some require 10) in all cells of 2x2 table, and 5 or more in 80% of cells in larger tables, but no cells with zero expected count. Furthermore, when the assumption for 2x2 table is not met, Yates's correction is applied.
 
 Now, we will check the feasibility of these conditions for 2x2 tables first.
 
@@ -626,11 +626,11 @@ chi_squared_challenge(aa_test=False)
     Chi2 positives: 0.387 ± 0.025
     Chi2 Yates positives: 0.327 ± 0.024
 
-Surprise! In this example it's shown there is no need for Yates nor for Fisher's exact test at all! Chi-squared test doesn't inflate the number of Type I errors and keep the power at least as high as it's for the exact test regardless of the number of cells with low frequencies.
+Surprise! In this example it's shown there is no need for Yates nor for Fisher's exact test at all! Chi-squared test doesn't inflate the number of Type I errors and keeps the power at least as high as it's for the exact test regardless of the number of cells with low frequencies.
 
 JFYI: Some other exact tests might be applied instead of Fisher's test, e.g. Boschloo's test provides higher power but it's a) much slower and b) yet worse than a plain chi-squared, you may prove it on your own as an exercise. Hint: there is a function `boschloo_exact` in `scipy`
 
-Okay, it' clear with 2x2, but what if the table is getting bigger?
+Okay, it's clear with 2x2, but what if the table is getting bigger?
 
 <details>
 <summary>Code</summary>
@@ -904,7 +904,7 @@ _contingency_test(t, 'textbook', 5)
 
 #### Input validation
 
-Adding a validation is an important step to prevent end-users from inference the function in the wrong way
+Adding a validation is an important step to prevent end-users from inferring the function in the wrong way
 
 <details>
 <summary>Code</summary>
@@ -1007,7 +1007,7 @@ general_contingency_test([[1, 2, 3, 5, 6, 100, 2000], [4, 5, 6, 7, 8, 150, 1000]
 
 ## The logic wrapped into the library
 
-Good news for you, you don't need to repeat all the code that was shared above as it's already a part of the public Python package `podlozhnyy_module` that comes hande every time you have data analysis assignments at work.
+Good news for you, you don't need to repeat all the code that was shared above as it's already a part of the public Python package `podlozhnyy_module` that comes in handy every time you have data analysis assignments at work.
 
 **Key Features of the Library:**
 

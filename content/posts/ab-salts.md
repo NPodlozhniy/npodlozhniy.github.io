@@ -30,7 +30,7 @@ Every user may participate in multiple experiments at the same time --- differen
 Left unmanaged, experiments can interact with each other in ways that corrupt results: a user in the test arm of experiment A and the test arm of experiment B will experience both changes at once, making it impossible to attribute any observed effect cleanly.
 
 The standard solution is a **layer system** with **salt-based hashing** for traffic allocation.
-This post walks through how it works --- from a basic single-experiment split to a three-salt architecture supporting exclusive traffic, re-usable slots, and conflict-free concurrency.
+This post walks through how it works --- from a basic single-experiment split to a three-salt architecture supporting exclusive traffic, reusable slots, and conflict-free concurrency.
 
 ## Basic Traffic Split
 

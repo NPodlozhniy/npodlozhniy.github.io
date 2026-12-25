@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>sample-size on Подложный Никита</title>
+    <link>https://npodlozhniy.github.io/ru/tags/sample-size/</link>
+    <description>Recent content in sample-size on Подложный Никита</description>
+    <generator>Hugo</generator>
+    <language>ru-RU</language>
+    <lastBuildDate>Thu, 11 Dec 2025 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://npodlozhniy.github.io/ru/tags/sample-size/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Тесты на превосходство и на не меньшую эффективность в A/B-тестировании</title>
+      <link>https://npodlozhniy.github.io/ru/posts/non-inferiority-test/</link>
+      <pubDate>Thu, 11 Dec 2025 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/non-inferiority-test/</guid>
+      <description>Не каждый эксперимент должен показать улучшение — иногда достаточно доказать, что вы ничего не испортили. Практическое руководство по дизайну тестов на не меньшую эффективность (non-inferiority).</description>
+    </item>
+  </channel>
+</rss>

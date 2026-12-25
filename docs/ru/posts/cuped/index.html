@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ru" dir="auto" data-theme="dark">
+
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<title>CUPED: снижаем дисперсию метрики с помощью данных до эксперимента | Подложный Никита</title>
+<meta name="description" content="Как CUPED использует ковариаты из периода до эксперимента, чтобы срезать дисперсию метрики и повысить чувствительность A/B-тестов, — со строгим доказательством того, что работает, а что незаметно ломается">
+<meta name="author" content="Никита Подложный">
+<link rel="canonical" href="https://npodlozhniy.github.io/ru/posts/cuped/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://npodlozhniy.github.io/favicons/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://npodlozhniy.github.io/favicons/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://npodlozhniy.github.io/favicons/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://npodlozhniy.github.io/favicons/apple-touch-icon.png">
+<meta name="theme-color" content="#2e2e33">
+<link rel="alternate" hreflang="ru" href="https://npodlozhniy.github.io/ru/posts/cuped/">
+<link rel="alternate" hreflang="en" href="https://npodlozhniy.github.io/posts/cuped/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "light") {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, 
+    {
+              delimiters: [
+                  {left: '$$', right: '$$', display: true},
+                  {left: '\\[', right: '\\]', display: true},
+                  {left: '$', right: '$', display: false},
+                  {left: '\\(', right: '\\)', display: false}
+              ]
+          }
+    );"></script>
+
+
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-ESWD18X008"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-ESWD18X008');
+        }
+      </script><meta property="og:url" content="https://npodlozhniy.github.io/ru/posts/cuped/">
+  <meta property="og:site_name" content="Подложный Никита">
+  <meta property="og:title" content="CUPED: снижаем дисперсию метрики с помощью данных до эксперимента">
+  <meta property="og:description" content="Как CUPED использует ковариаты из периода до эксперимента, чтобы срезать дисперсию метрики и повысить чувствительность A/B-тестов, — со строгим доказательством того, что работает, а что незаметно ломается">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2024-04-18T00:00:00+00:00">
+    <meta property="article:modified_time" content="2024-04-18T00:00:00+00:00">
+    <meta property="article:tag" content="ab-testing">
+    <meta property="article:tag" content="cuped">
+    <meta property="article:tag" content="variance-reduction">
+    <meta property="article:tag" content="statistics">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="CUPED: снижаем дисперсию метрики с помощью данных до эксперимента">
+  <meta name="twitter:description" content="Как CUPED использует ковариаты из периода до эксперимента, чтобы срезать дисперсию метрики и повысить чувствительность A/B-тестов, — со строгим доказательством того, что работает, а что незаметно ломается">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Статьи",
+      "item": "https://npodlozhniy.github.io/ru/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "CUPED: снижаем дисперсию метрики с помощью данных до эксперимента",
+      "item": "https://npodlozhniy.github.io/ru/posts/cuped/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "CUPED: снижаем дисперсию метрики с помощью данных до эксперимента",
+  "name": "CUPED: снижаем дисперсию метрики с помощью данных до эксперимента",
+  "description": "Как CUPED использует ковариаты из периода до эксперимента, чтобы срезать дисперсию метрики и повысить чувствительность A/B-тестов, — со строгим доказательством того, что работает, а что незаметно ломается",
+  "keywords": [
+    "ab-testing", "cuped", "variance-reduction", "statistics"
+  ],
+  "articleBody": "Введение В HomeBuddy мы проводим A/B-тесты на метриках конверсии и вовлечённости, у которых высокая естественная дисперсия. Высокая дисперсия означает, что для обнаружения того же эффекта нужно больше пользователей — или, что то же самое, мы можем пропустить реальное улучшение, потому что его заглушит шум.\nCUPED (Controlled-experiment Using Pre-Experiment Data) — метод снижения дисперсии, предложенный в Microsoft Research. Он использует корреляцию между поведением пользователя до эксперимента и его метрикой во время эксперимента. Вычитая из метрики отмасштабированную ковариату из периода до эксперимента, CUPED может срезать дисперсию на 50–90%, то есть фактически удвоить или утроить чувствительность теста без дополнительного трафика.\nЧто понадобится Python 3.11.4 с NumPy, SciPy, pandas и statsmodels.\nТеория Пусть $Y$ — метрика в эксперименте, а $X$ — ковариата, на которую воздействие не влияет (например, та же метрика, измеренная до начала эксперимента). Определим метрику с поправкой CUPED:\n$$ Y_{\\text{CUPED}} = Y - \\theta(X - \\mathbb{E}X) $$ Посчитаем моменты:\n$$ \\mathbb{E}[Y_{\\text{CUPED}}] = \\mathbb{E}[Y] - \\theta \\underbrace{\\mathbb{E}[X - \\mathbb{E}X]}_{=0} = \\mathbb{E}[Y] $$$$ \\mathbb{D}[Y_{\\text{CUPED}}] = \\mathbb{D}[Y] + \\theta^2 \\mathbb{D}[X] - 2\\theta \\operatorname{cov}(Y, X) $$ Матожидание сохраняется. А дисперсию можно уменьшить, подобрав $\\theta$ так, чтобы минимизировать $\\mathbb{D}[Y_{\\text{CUPED}}]$:\n$$ \\frac{\\partial}{\\partial \\theta}\\mathbb{D}[Y_{\\text{CUPED}}] = 2\\theta\\mathbb{D}[X] - 2\\operatorname{cov}(Y, X) = 0 \\implies \\theta^* = \\frac{\\operatorname{cov}(Y, X)}{\\mathbb{D}[X]} $$ Подставляем обратно:\n$$ \\mathbb{D}[Y_{\\text{CUPED}}] = \\mathbb{D}[Y]\\left(1 - \\rho^2_{XY}\\right) $$ где $\\rho_{XY}$ — корреляция Пирсона между $X$ и $Y$. При $\\rho = 0.9$ дисперсия падает на 81%. При $\\rho = 0$ CUPED ничего не даёт (и применять его не стоит).\nКлючевые ограничения:\nВоздействие не должно влиять на ковариату $X$ — идеально подходят данные до эксперимента. $\\theta$ нужно оценивать на объединённой выборке (тест + контроль), а не на каждой группе отдельно. В двухвыборочном тесте $\\mathbb{E}X$ — это общее среднее по обеим группам, а не среднее по каждой группе. Генерация синтетических данных с коррелированными метриками «до» и «после» def lognorm(): return sts.lognorm(s=1, loc=100) def generate_samples(distribution, n_users=100, n_days=1, seed=0): \"\"\" Generate a dataset with historical (past) and experimental (future) periods. Past and future metrics are correlated: future = past + small noise. \"\"\" np.random.seed(seed) def encoder(x): uid = hashlib.md5(str(x).encode()).hexdigest() test_flg = int(uid, 16) % 2 # deterministic split by user id return (uid, 'test' if test_flg else 'control') df = pd.DataFrame( list(map( encoder, np.array([[u] * (2 * n_days) for u in range(2 * n_users)]).ravel() )), columns=['user_id', 'group'], ) df['date'] = pd.to_datetime( [datetime.date.today() - datetime.timedelta(days=x) for x in range(2 * n_days)] * 2 * n_users ) df['history'] = np.where( df['date'] \u003e pd.Timestamp(datetime.date.today() - datetime.timedelta(days=n_days)), 'future', 'past' ) future_metric = distribution.rvs(size=n_days * n_users * 2) past_metric = future_metric + sts.norm.rvs(loc=0, scale=1, size=len(future_metric)) df = df.sort_values(by=['date', 'user_id'], ascending=True) df['metric'] = np.hstack((past_metric, future_metric)) return df.reset_index(drop=True) rv = lognorm() EV = rv.mean() # true population mean ≈ 101.6 df = generate_samples(rv) user_level = df.groupby(['group', 'history', 'user_id'])[['metric']].mean().reset_index() print(f'Shape: {df.shape}, EV ≈ {EV:.2f}') user_level.sample(3) Shape: (400, 5), EV ≈ 101.65 group history user_id metric 383 test past cfecdb276f634854f3ef915e2e980c31 100.277948 39 control future 54229abfcfa5649e7003b83dd4755294 100.195891 324 test past 43ec517d68b6edd3015b3edc9a11367b 101.306146 Функции для T-теста Нам понадобятся два критерия: одновыборочный T-тест (когда одна группа сравнивается с известным средним) и T-тест Уэлча (для двух независимых групп с потенциально разными дисперсиями).\nРеализация одновыборочного T-теста и T-теста Уэлча def one_samp_t_test(X, mu0, alpha=0.05): mu = np.mean(X) - mu0 sigma = np.sqrt(np.var(X, ddof=1) / len(X)) t = mu / sigma T = sts.t(df=len(X) - 1) return {'pvalue': 2 * min(T.sf(t), T.cdf(t))} def welch_t_test(X, Y, alpha=0.05): vx = np.var(X, ddof=1) / len(X) vy = np.var(Y, ddof=1) / len(Y) mu = np.mean(X) - np.mean(Y) sigma = np.sqrt(vx + vy) t = mu / sigma nu = int((vx + vy)**2 / (vx**2 / (len(X) - 1) + vy**2 / (len(Y) - 1))) T = sts.t(df=nu) return {'pvalue': 2 * min(T.sf(t), T.cdf(t))} Двухвыборочный CUPED В обычном A/B-тесте с тестовой группой $T$ и контрольной группой $C$ определим:\n$$ T_{\\text{CUPED}} = T - \\theta A, \\quad C_{\\text{CUPED}} = C - \\theta B $$ где $A$ и $B$ — ковариаты до эксперимента для теста и контроля соответственно, причём $\\mathbb{E}A = \\mathbb{E}B$ (они взяты из одного и того же распределения до эксперимента).\nОптимальное $\\theta$, минимизирующее дисперсию разности $T_{\\text{CUPED}} - C_{\\text{CUPED}}$:\n$$ \\theta^* = \\frac{\\text{cov}(T, A) + \\text{cov}(C, B)}{\\mathbb{D}[A] + \\mathbb{D}[B]} $$ Итоговое снижение дисперсии:\n$$ \\mathbb{D}[T_{\\text{CUPED}} - C_{\\text{CUPED}}] = \\left(1 - \\rho^2\\right)\\mathbb{D}[T - C], \\quad \\rho = \\text{corr}(T - C, A - B) $$ Реализация двухвыборочного CUPED def two_samples_cuped(test_target, control_target, test_cov, control_cov): theta = ( np.cov(test_target, test_cov)[0, 1] + np.cov(control_target, control_cov)[0, 1] ) / (np.var(test_cov) + np.var(control_cov)) return test_target - theta * test_cov, control_target - theta * control_cov def apply_two_samples_cuped(user_df, cuped, ids='user_id', date='history', metric='metric'): data = user_df.sort_values(by=[date, ids], ascending=True) ft = data[(data.group == 'test') \u0026 (data.history == 'future')][metric].values fc = data[(data.group == 'control') \u0026 (data.history == 'future')][metric].values pt = data[(data.group == 'test') \u0026 (data.history == 'past')][metric].values pc = data[(data.group == 'control') \u0026 (data.history == 'past')][metric].values data = data.copy() data['cuped_metric'] = np.nan tc, cc = cuped(ft, fc, pt, pc) data.loc[(data.group == 'test') \u0026 (data.history == 'future'), 'cuped_metric'] = tc data.loc[(data.group == 'control') \u0026 (data.history == 'future'), 'cuped_metric'] = cc return data.dropna().reset_index(drop=True) df_cuped = apply_two_samples_cuped(user_level, two_samples_cuped) orig_var = df_cuped['metric'].var() cuped_var = df_cuped['cuped_metric'].var() print(f'Original variance: {orig_var:.2f}') print(f'CUPED variance: {cuped_var:.2f}') print(f'Reduction factor: {orig_var / cuped_var:.1f}×') Original variance: 4.01 CUPED variance: 0.69 Reduction factor: 5.8× Корректность: AA-тест Прежде чем измерять прирост мощности, убедимся, что критерий правильно откалиброван: в AA-тесте (реального эффекта нет) доля ложноположительных результатов (FPR) должна оставаться на уровне $\\alpha$.\nЗаодно проверим частую ошибку — вычитание среднего ковариаты по каждой группе вместо общего среднего. Это ломает предположение о равенстве матожиданий и резко раздувает FPR.\nAA-тест: правильное и неправильное центрирование def two_samples_cuped_demeaned(test_target, control_target, test_cov, control_cov): \"\"\"Correct: subtract the POOLED covariate mean.\"\"\" theta = ( np.cov(test_target, test_cov)[0, 1] + np.cov(control_target, control_cov)[0, 1] ) / (np.var(test_cov) + np.var(control_cov)) pooled_mean = np.hstack((test_cov, control_cov)).mean() return (test_target - theta * (test_cov - pooled_mean), control_target - theta * (control_cov - pooled_mean)) def two_samples_cuped_incorrect(test_target, control_target, test_cov, control_cov): \"\"\"Incorrect: subtract per-group mean — inflates FPR.\"\"\" theta = ( np.cov(test_target, test_cov)[0, 1] + np.cov(control_target, control_cov)[0, 1] ) / (np.var(test_cov) + np.var(control_cov)) return (test_target - theta * (test_cov - test_cov.mean()), control_target - theta * (control_cov - control_cov.mean())) def simulate(procedure, n_tests=500, alpha=0.05, mode='AA'): n_err = 0 for i in range(n_tests): d = generate_samples(lognorm(), seed=8 * i) ul = d.groupby(['group', 'history', 'user_id'])[['metric']].mean().reset_index() if mode == 'AB': ul['metric'] = ul.apply( lambda r: 1.01 * r.metric if r.group == 'test' and r.history == 'future' else r.metric, axis=1) dc = ul.pipe(apply_two_samples_cuped, cuped=procedure) p = welch_t_test( dc.loc[dc.group == 'test', 'cuped_metric'], dc.loc[dc.group == 'control', 'cuped_metric'], )['pvalue'] if p \u003c alpha: n_err += 1 lo, hi = proportion_confint(n_err, n_tests, alpha=0.05, method='wilson') return f'{n_err / n_tests:.3f} 95% CI [{lo:.3f}, {hi:.3f}]' print('AA FPR — correct (pooled mean): ', simulate(two_samples_cuped_demeaned)) print('AA FPR — correct (no demeaning): ', simulate(two_samples_cuped)) print('AA FPR — incorrect (per-group): ', simulate(two_samples_cuped_incorrect)) AA FPR — correct (pooled mean): 0.058 95% CI [0.041, 0.082] AA FPR — correct (no demeaning): 0.058 95% CI [0.041, 0.082] AA FPR — incorrect (per-group): 0.406 95% CI [0.364, 0.450] Неправильное центрирование по группам раздувает FPR до ~40% — катастрофический провал, который без подобной симуляции было бы трудно заметить. Оба варианта — без центрирования и с центрированием на общее среднее — держат FPR на уровне 5.8% с 95% доверительным интервалом [4.1%, 8.2%], который накрывает номинальные 5%.\nПрирост мощности Теперь измерим, насколько вырастает мощность при истинном эффекте в 1%.\nСравнение мощности: без CUPED и с CUPED def no_cuped(test_target, control_target, test_cov, control_cov): return test_target, control_target print('Power (1% effect) — no CUPED: ', simulate(no_cuped, mode='AB')) print('Power (1% effect) — CUPED: ', simulate(two_samples_cuped, mode='AB')) Power (1% effect) — no CUPED: 0.932 95% CI [0.906, 0.951] Power (1% effect) — CUPED: 1.000 95% CI [0.992, 1.000] CUPED поднимает мощность с 93% до 100% на тех же ~100 пользователях в группе: эффект в 1%, который обычный T-тест пропускает в 7% запусков, с CUPED не пропускается ни разу.\nЗаключение CUPED — один из самых выгодных методов снижения дисперсии:\nБез дополнительного трафика — он использует данные, которые у вас уже есть (историю до эксперимента). Большой выигрыш — при высокой корреляции «до» и «после» ($\\rho \\approx 0.9$) дисперсия падает на ~81%. Без смещения — матожидание метрики сохраняется в точности. Легко реализовать — нужны всего три статистики по группе: ковариация, дисперсия ковариаты и средние. Критичная деталь реализации: $\\theta$ оценивается по обеим группам вместе, а вычитать нужно общее среднее ковариаты до эксперимента, а не среднее по группе. Вычитание средних по группам незаметно раздувает долю ложноположительных результатов с 5% до ~40%.\nАльтернативы на случай, когда данных до эксперимента нет или CUPED даёт мало:\nСтратификация — рандомизация внутри страт вместо полностью случайного разбиения, что уменьшает дисбаланс групп. Вычитание предсказания — обобщает CUPED с одной ковариаты на полноценную регрессионную модель; полезно, когда доступно много признаков из периода до эксперимента. Источники Deng, A. et al. (2013). Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data — оригинальная статья о CUPED. Booking.com: как CUPED повышает мощность онлайн-экспериментов Авито: методы снижения дисперсии — часть 1, часть 2 Методы снижения дисперсии — доклад на конференции ",
+  "wordCount" : "1451",
+  "inLanguage": "ru",
+  "datePublished": "2024-04-18T00:00:00Z",
+  "dateModified": "2024-04-18T00:00:00Z",
+  "author":{
+    "@type": "Person",
+    "name": "Никита Подложный"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://npodlozhniy.github.io/ru/posts/cuped/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Подложный Никита",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://npodlozhniy.github.io/favicons/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://npodlozhniy.github.io/ru/" accesskey="h" title="Подложный Никита (Alt + H)">Подложный Никита</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button><span class="nav-sep">|</span>
+                    <ul class="lang-menu">
+                        <li>
+                            <a href="https://npodlozhniy.github.io/" title="English"
+                                aria-label=":en:">En</a>
+                        </li>
+                    </ul>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/" title="Главная">
+                    <span>Главная</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/posts/" title="Статьи">
+                    <span>Статьи</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/search" title="Поиск (Alt &#43; /)" accesskey=/>
+                    <span>Поиск</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/archives" title="Архив">
+                    <span>Архив</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+            <a href="/ru/">Главная</a>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <a href="/ru/posts/">Статьи</a>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+        <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+</nav>
+    <h1 class="post-title entry-hint-parent">
+      CUPED: снижаем дисперсию метрики с помощью данных до эксперимента
+    </h1>
+    <div class="post-meta">
+
+<span title='2024-04-18T00:00:00+00:00'>18 апреля 2024</span>&nbsp;·&nbsp;<span>7 минут</span>&nbsp;·&nbsp;<span>Никита Подложный</span>&nbsp;|&nbsp;<span>Переводы:</span>
+    <ul class="i18n_list">
+        <li>
+            <a href="https://npodlozhniy.github.io/posts/cuped/">En</a>
+        </li>
+    </ul>
+
+</div>
+  </header> <details class="toc"  open>
+    <summary accesskey="c" title="(Alt + C)">
+        <span class="title">Оглавление</span>
+    </summary>
+
+    <div class="inner"><ul>
+            <li>
+                <a href="#%d0%b2%d0%b2%d0%b5%d0%b4%d0%b5%d0%bd%d0%b8%d0%b5" aria-label="Введение">Введение</a><ul>
+                    
+            <li>
+                <a href="#%d1%87%d1%82%d0%be-%d0%bf%d0%be%d0%bd%d0%b0%d0%b4%d0%be%d0%b1%d0%b8%d1%82%d1%81%d1%8f" aria-label="Что понадобится">Что понадобится</a></li></ul>
+            </li>
+            <li>
+                <a href="#%d1%82%d0%b5%d0%be%d1%80%d0%b8%d1%8f" aria-label="Теория">Теория</a></li>
+            <li>
+                <a href="#%d1%84%d1%83%d0%bd%d0%ba%d1%86%d0%b8%d0%b8-%d0%b4%d0%bb%d1%8f-t-%d1%82%d0%b5%d1%81%d1%82%d0%b0" aria-label="Функции для T-теста">Функции для T-теста</a></li>
+            <li>
+                <a href="#%d0%b4%d0%b2%d1%83%d1%85%d0%b2%d1%8b%d0%b1%d0%be%d1%80%d0%be%d1%87%d0%bd%d1%8b%d0%b9-cuped" aria-label="Двухвыборочный CUPED">Двухвыборочный CUPED</a></li>
+            <li>
+                <a href="#%d0%ba%d0%be%d1%80%d1%80%d0%b5%d0%ba%d1%82%d0%bd%d0%be%d1%81%d1%82%d1%8c-aa-%d1%82%d0%b5%d1%81%d1%82" aria-label="Корректность: AA-тест">Корректность: AA-тест</a></li>
+            <li>
+                <a href="#%d0%bf%d1%80%d0%b8%d1%80%d0%be%d1%81%d1%82-%d0%bc%d0%be%d1%89%d0%bd%d0%be%d1%81%d1%82%d0%b8" aria-label="Прирост мощности">Прирост мощности</a></li>
+            <li>
+                <a href="#%d0%b7%d0%b0%d0%ba%d0%bb%d1%8e%d1%87%d0%b5%d0%bd%d0%b8%d0%b5" aria-label="Заключение">Заключение</a></li>
+            <li>
+                <a href="#%d0%b8%d1%81%d1%82%d0%be%d1%87%d0%bd%d0%b8%d0%ba%d0%b8" aria-label="Источники">Источники</a>
+            </li>
+        </ul>
+    </div>
+</details>
+
+  <div class="post-content md-content"><h2 id="введение">Введение<a hidden class="anchor" aria-hidden="true" href="#введение">#</a></h2>
+<p>В HomeBuddy мы проводим A/B-тесты на метриках конверсии и вовлечённости, у которых высокая естественная дисперсия.
+Высокая дисперсия означает, что для обнаружения того же эффекта нужно больше пользователей — или, что то же самое, мы можем пропустить реальное улучшение, потому что его заглушит шум.</p>
+<p><strong>CUPED</strong> (Controlled-experiment Using Pre-Experiment Data) — метод снижения дисперсии, предложенный в Microsoft Research. Он использует корреляцию между поведением пользователя до эксперимента и его метрикой во время эксперимента.
+Вычитая из метрики отмасштабированную ковариату из периода до эксперимента, CUPED может срезать дисперсию на 50–90%, то есть фактически удвоить или утроить чувствительность теста без дополнительного трафика.</p>
+<h3 id="что-понадобится">Что понадобится<a hidden class="anchor" aria-hidden="true" href="#что-понадобится">#</a></h3>
+<p>Python 3.11.4 с NumPy, SciPy, pandas и statsmodels.</p>
+<h2 id="теория">Теория<a hidden class="anchor" aria-hidden="true" href="#теория">#</a></h2>
+<p>Пусть $Y$ — метрика в эксперименте, а $X$ — ковариата, на которую воздействие не влияет (например, та же метрика, измеренная до начала эксперимента).
+Определим метрику с поправкой CUPED:</p>
+$$ Y_{\text{CUPED}} = Y - \theta(X - \mathbb{E}X) $$<p>Посчитаем моменты:</p>
+$$ \mathbb{E}[Y_{\text{CUPED}}] = \mathbb{E}[Y] - \theta \underbrace{\mathbb{E}[X - \mathbb{E}X]}_{=0} = \mathbb{E}[Y] $$$$ \mathbb{D}[Y_{\text{CUPED}}] = \mathbb{D}[Y] + \theta^2 \mathbb{D}[X] - 2\theta \operatorname{cov}(Y, X) $$<p>Матожидание сохраняется. А дисперсию можно уменьшить, подобрав $\theta$ так, чтобы минимизировать $\mathbb{D}[Y_{\text{CUPED}}]$:</p>
+$$ \frac{\partial}{\partial \theta}\mathbb{D}[Y_{\text{CUPED}}] = 2\theta\mathbb{D}[X] - 2\operatorname{cov}(Y, X) = 0 \implies \theta^* = \frac{\operatorname{cov}(Y, X)}{\mathbb{D}[X]} $$<p>Подставляем обратно:</p>
+$$ \mathbb{D}[Y_{\text{CUPED}}] = \mathbb{D}[Y]\left(1 - \rho^2_{XY}\right) $$<p>где $\rho_{XY}$ — корреляция Пирсона между $X$ и $Y$.
+При $\rho = 0.9$ дисперсия падает на 81%. При $\rho = 0$ CUPED ничего не даёт (и применять его не стоит).</p>
+<p><strong>Ключевые ограничения:</strong></p>
+<ol>
+<li>Воздействие не должно влиять на ковариату $X$ — идеально подходят данные до эксперимента.</li>
+<li>$\theta$ нужно оценивать <strong>на объединённой выборке</strong> (тест + контроль), а не на каждой группе отдельно.</li>
+<li>В двухвыборочном тесте $\mathbb{E}X$ — это общее среднее по обеим группам, а не среднее по каждой группе.</li>
+</ol>
+<details class="code-fold">
+<summary>Генерация синтетических данных с коррелированными метриками «до» и «после»</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">lognorm</span>():
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> sts<span style="color:#f92672">.</span>lognorm(s<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, loc<span style="color:#f92672">=</span><span style="color:#ae81ff">100</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">generate_samples</span>(distribution, n_users<span style="color:#f92672">=</span><span style="color:#ae81ff">100</span>, n_days<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, seed<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>):
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Generate a dataset with historical (past) and experimental (future) periods.
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Past and future metrics are correlated: future = past + small noise.
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>    np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(seed)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">encoder</span>(x):
+</span></span><span style="display:flex"><span>        uid <span style="color:#f92672">=</span> hashlib<span style="color:#f92672">.</span>md5(str(x)<span style="color:#f92672">.</span>encode())<span style="color:#f92672">.</span>hexdigest()
+</span></span><span style="display:flex"><span>        test_flg <span style="color:#f92672">=</span> int(uid, <span style="color:#ae81ff">16</span>) <span style="color:#f92672">%</span> <span style="color:#ae81ff">2</span>  <span style="color:#75715e"># deterministic split by user id</span>
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">return</span> (uid, <span style="color:#e6db74">&#39;test&#39;</span> <span style="color:#66d9ef">if</span> test_flg <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#39;control&#39;</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    df <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>DataFrame(
+</span></span><span style="display:flex"><span>        list(map(
+</span></span><span style="display:flex"><span>            encoder,
+</span></span><span style="display:flex"><span>            np<span style="color:#f92672">.</span>array([[u] <span style="color:#f92672">*</span> (<span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> n_days) <span style="color:#66d9ef">for</span> u <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> n_users)])<span style="color:#f92672">.</span>ravel()
+</span></span><span style="display:flex"><span>        )),
+</span></span><span style="display:flex"><span>        columns<span style="color:#f92672">=</span>[<span style="color:#e6db74">&#39;user_id&#39;</span>, <span style="color:#e6db74">&#39;group&#39;</span>],
+</span></span><span style="display:flex"><span>    )
+</span></span><span style="display:flex"><span>    df[<span style="color:#e6db74">&#39;date&#39;</span>] <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>to_datetime(
+</span></span><span style="display:flex"><span>        [datetime<span style="color:#f92672">.</span>date<span style="color:#f92672">.</span>today() <span style="color:#f92672">-</span> datetime<span style="color:#f92672">.</span>timedelta(days<span style="color:#f92672">=</span>x) <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> n_days)] <span style="color:#f92672">*</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> n_users
+</span></span><span style="display:flex"><span>    )
+</span></span><span style="display:flex"><span>    df[<span style="color:#e6db74">&#39;history&#39;</span>] <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>where(
+</span></span><span style="display:flex"><span>        df[<span style="color:#e6db74">&#39;date&#39;</span>] <span style="color:#f92672">&gt;</span> pd<span style="color:#f92672">.</span>Timestamp(datetime<span style="color:#f92672">.</span>date<span style="color:#f92672">.</span>today() <span style="color:#f92672">-</span> datetime<span style="color:#f92672">.</span>timedelta(days<span style="color:#f92672">=</span>n_days)),
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#39;future&#39;</span>, <span style="color:#e6db74">&#39;past&#39;</span>
+</span></span><span style="display:flex"><span>    )
+</span></span><span style="display:flex"><span>    future_metric <span style="color:#f92672">=</span> distribution<span style="color:#f92672">.</span>rvs(size<span style="color:#f92672">=</span>n_days <span style="color:#f92672">*</span> n_users <span style="color:#f92672">*</span> <span style="color:#ae81ff">2</span>)
+</span></span><span style="display:flex"><span>    past_metric <span style="color:#f92672">=</span> future_metric <span style="color:#f92672">+</span> sts<span style="color:#f92672">.</span>norm<span style="color:#f92672">.</span>rvs(loc<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>, scale<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, size<span style="color:#f92672">=</span>len(future_metric))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    df <span style="color:#f92672">=</span> df<span style="color:#f92672">.</span>sort_values(by<span style="color:#f92672">=</span>[<span style="color:#e6db74">&#39;date&#39;</span>, <span style="color:#e6db74">&#39;user_id&#39;</span>], ascending<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex"><span>    df[<span style="color:#e6db74">&#39;metric&#39;</span>] <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>hstack((past_metric, future_metric))
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> df<span style="color:#f92672">.</span>reset_index(drop<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>rv <span style="color:#f92672">=</span> lognorm()
+</span></span><span style="display:flex"><span>EV <span style="color:#f92672">=</span> rv<span style="color:#f92672">.</span>mean()  <span style="color:#75715e"># true population mean ≈ 101.6</span>
+</span></span><span style="display:flex"><span>df <span style="color:#f92672">=</span> generate_samples(rv)
+</span></span><span style="display:flex"><span>user_level <span style="color:#f92672">=</span> df<span style="color:#f92672">.</span>groupby([<span style="color:#e6db74">&#39;group&#39;</span>, <span style="color:#e6db74">&#39;history&#39;</span>, <span style="color:#e6db74">&#39;user_id&#39;</span>])[[<span style="color:#e6db74">&#39;metric&#39;</span>]]<span style="color:#f92672">.</span>mean()<span style="color:#f92672">.</span>reset_index()
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Shape: </span><span style="color:#e6db74">{</span>df<span style="color:#f92672">.</span>shape<span style="color:#e6db74">}</span><span style="color:#e6db74">, EV ≈ </span><span style="color:#e6db74">{</span>EV<span style="color:#e6db74">:</span><span style="color:#e6db74">.2f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
+</span></span><span style="display:flex"><span>user_level<span style="color:#f92672">.</span>sample(<span style="color:#ae81ff">3</span>)
+</span></span></code></pre></div></details>
+<pre><code>Shape: (400, 5), EV ≈ 101.65
+</code></pre>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>group</th>
+					<th>history</th>
+					<th>user_id</th>
+					<th>metric</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>383</td>
+					<td>test</td>
+					<td>past</td>
+					<td>cfecdb276f634854f3ef915e2e980c31</td>
+					<td>100.277948</td>
+			</tr>
+			<tr>
+					<td>39</td>
+					<td>control</td>
+					<td>future</td>
+					<td>54229abfcfa5649e7003b83dd4755294</td>
+					<td>100.195891</td>
+			</tr>
+			<tr>
+					<td>324</td>
+					<td>test</td>
+					<td>past</td>
+					<td>43ec517d68b6edd3015b3edc9a11367b</td>
+					<td>101.306146</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="функции-для-t-теста">Функции для T-теста<a hidden class="anchor" aria-hidden="true" href="#функции-для-t-теста">#</a></h2>
+<p>Нам понадобятся два критерия: <strong>одновыборочный T-тест</strong> (когда одна группа сравнивается с известным средним) и <strong>T-тест Уэлча</strong> (для двух независимых групп с потенциально разными дисперсиями).</p>
+<details class="code-fold">
+<summary>Реализация одновыборочного T-теста и T-теста Уэлча</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">one_samp_t_test</span>(X, mu0, alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">0.05</span>):
+</span></span><span style="display:flex"><span>    mu <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>mean(X) <span style="color:#f92672">-</span> mu0
+</span></span><span style="display:flex"><span>    sigma <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>sqrt(np<span style="color:#f92672">.</span>var(X, ddof<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>) <span style="color:#f92672">/</span> len(X))
+</span></span><span style="display:flex"><span>    t <span style="color:#f92672">=</span> mu <span style="color:#f92672">/</span> sigma
+</span></span><span style="display:flex"><span>    T <span style="color:#f92672">=</span> sts<span style="color:#f92672">.</span>t(df<span style="color:#f92672">=</span>len(X) <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> {<span style="color:#e6db74">&#39;pvalue&#39;</span>: <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> min(T<span style="color:#f92672">.</span>sf(t), T<span style="color:#f92672">.</span>cdf(t))}
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">welch_t_test</span>(X, Y, alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">0.05</span>):
+</span></span><span style="display:flex"><span>    vx <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>var(X, ddof<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>) <span style="color:#f92672">/</span> len(X)
+</span></span><span style="display:flex"><span>    vy <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>var(Y, ddof<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>) <span style="color:#f92672">/</span> len(Y)
+</span></span><span style="display:flex"><span>    mu <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>mean(X) <span style="color:#f92672">-</span> np<span style="color:#f92672">.</span>mean(Y)
+</span></span><span style="display:flex"><span>    sigma <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>sqrt(vx <span style="color:#f92672">+</span> vy)
+</span></span><span style="display:flex"><span>    t <span style="color:#f92672">=</span> mu <span style="color:#f92672">/</span> sigma
+</span></span><span style="display:flex"><span>    nu <span style="color:#f92672">=</span> int((vx <span style="color:#f92672">+</span> vy)<span style="color:#f92672">**</span><span style="color:#ae81ff">2</span> <span style="color:#f92672">/</span> (vx<span style="color:#f92672">**</span><span style="color:#ae81ff">2</span> <span style="color:#f92672">/</span> (len(X) <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>) <span style="color:#f92672">+</span> vy<span style="color:#f92672">**</span><span style="color:#ae81ff">2</span> <span style="color:#f92672">/</span> (len(Y) <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>)))
+</span></span><span style="display:flex"><span>    T <span style="color:#f92672">=</span> sts<span style="color:#f92672">.</span>t(df<span style="color:#f92672">=</span>nu)
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> {<span style="color:#e6db74">&#39;pvalue&#39;</span>: <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> min(T<span style="color:#f92672">.</span>sf(t), T<span style="color:#f92672">.</span>cdf(t))}
+</span></span></code></pre></div></details>
+<h2 id="двухвыборочный-cuped">Двухвыборочный CUPED<a hidden class="anchor" aria-hidden="true" href="#двухвыборочный-cuped">#</a></h2>
+<p>В обычном A/B-тесте с тестовой группой $T$ и контрольной группой $C$ определим:</p>
+$$ T_{\text{CUPED}} = T - \theta A, \quad C_{\text{CUPED}} = C - \theta B $$<p>где $A$ и $B$ — ковариаты до эксперимента для теста и контроля соответственно, причём $\mathbb{E}A = \mathbb{E}B$ (они взяты из одного и того же распределения до эксперимента).</p>
+<p>Оптимальное $\theta$, минимизирующее дисперсию разности $T_{\text{CUPED}} - C_{\text{CUPED}}$:</p>
+$$ \theta^* = \frac{\text{cov}(T, A) + \text{cov}(C, B)}{\mathbb{D}[A] + \mathbb{D}[B]} $$<p>Итоговое снижение дисперсии:</p>
+$$ \mathbb{D}[T_{\text{CUPED}} - C_{\text{CUPED}}] = \left(1 - \rho^2\right)\mathbb{D}[T - C], \quad \rho = \text{corr}(T - C, A - B) $$<details class="code-fold">
+<summary>Реализация двухвыборочного CUPED</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">two_samples_cuped</span>(test_target, control_target, test_cov, control_cov):
+</span></span><span style="display:flex"><span>    theta <span style="color:#f92672">=</span> (
+</span></span><span style="display:flex"><span>        np<span style="color:#f92672">.</span>cov(test_target, test_cov)[<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>] <span style="color:#f92672">+</span> np<span style="color:#f92672">.</span>cov(control_target, control_cov)[<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>]
+</span></span><span style="display:flex"><span>    ) <span style="color:#f92672">/</span> (np<span style="color:#f92672">.</span>var(test_cov) <span style="color:#f92672">+</span> np<span style="color:#f92672">.</span>var(control_cov))
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> test_target <span style="color:#f92672">-</span> theta <span style="color:#f92672">*</span> test_cov, control_target <span style="color:#f92672">-</span> theta <span style="color:#f92672">*</span> control_cov
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">apply_two_samples_cuped</span>(user_df, cuped, ids<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;user_id&#39;</span>, date<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;history&#39;</span>, metric<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;metric&#39;</span>):
+</span></span><span style="display:flex"><span>    data <span style="color:#f92672">=</span> user_df<span style="color:#f92672">.</span>sort_values(by<span style="color:#f92672">=</span>[date, ids], ascending<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex"><span>    ft <span style="color:#f92672">=</span> data[(data<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;test&#39;</span>)    <span style="color:#f92672">&amp;</span> (data<span style="color:#f92672">.</span>history <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;future&#39;</span>)][metric]<span style="color:#f92672">.</span>values
+</span></span><span style="display:flex"><span>    fc <span style="color:#f92672">=</span> data[(data<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;control&#39;</span>) <span style="color:#f92672">&amp;</span> (data<span style="color:#f92672">.</span>history <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;future&#39;</span>)][metric]<span style="color:#f92672">.</span>values
+</span></span><span style="display:flex"><span>    pt <span style="color:#f92672">=</span> data[(data<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;test&#39;</span>)    <span style="color:#f92672">&amp;</span> (data<span style="color:#f92672">.</span>history <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;past&#39;</span>)][metric]<span style="color:#f92672">.</span>values
+</span></span><span style="display:flex"><span>    pc <span style="color:#f92672">=</span> data[(data<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;control&#39;</span>) <span style="color:#f92672">&amp;</span> (data<span style="color:#f92672">.</span>history <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;past&#39;</span>)][metric]<span style="color:#f92672">.</span>values
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    data <span style="color:#f92672">=</span> data<span style="color:#f92672">.</span>copy()
+</span></span><span style="display:flex"><span>    data[<span style="color:#e6db74">&#39;cuped_metric&#39;</span>] <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>nan
+</span></span><span style="display:flex"><span>    tc, cc <span style="color:#f92672">=</span> cuped(ft, fc, pt, pc)
+</span></span><span style="display:flex"><span>    data<span style="color:#f92672">.</span>loc[(data<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;test&#39;</span>)    <span style="color:#f92672">&amp;</span> (data<span style="color:#f92672">.</span>history <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;future&#39;</span>), <span style="color:#e6db74">&#39;cuped_metric&#39;</span>] <span style="color:#f92672">=</span> tc
+</span></span><span style="display:flex"><span>    data<span style="color:#f92672">.</span>loc[(data<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;control&#39;</span>) <span style="color:#f92672">&amp;</span> (data<span style="color:#f92672">.</span>history <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;future&#39;</span>), <span style="color:#e6db74">&#39;cuped_metric&#39;</span>] <span style="color:#f92672">=</span> cc
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> data<span style="color:#f92672">.</span>dropna()<span style="color:#f92672">.</span>reset_index(drop<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>df_cuped <span style="color:#f92672">=</span> apply_two_samples_cuped(user_level, two_samples_cuped)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>orig_var  <span style="color:#f92672">=</span> df_cuped[<span style="color:#e6db74">&#39;metric&#39;</span>]<span style="color:#f92672">.</span>var()
+</span></span><span style="display:flex"><span>cuped_var <span style="color:#f92672">=</span> df_cuped[<span style="color:#e6db74">&#39;cuped_metric&#39;</span>]<span style="color:#f92672">.</span>var()
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Original variance:  </span><span style="color:#e6db74">{</span>orig_var<span style="color:#e6db74">:</span><span style="color:#e6db74">.2f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;CUPED variance:     </span><span style="color:#e6db74">{</span>cuped_var<span style="color:#e6db74">:</span><span style="color:#e6db74">.2f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Reduction factor:   </span><span style="color:#e6db74">{</span>orig_var <span style="color:#f92672">/</span> cuped_var<span style="color:#e6db74">:</span><span style="color:#e6db74">.1f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">×&#39;</span>)
+</span></span></code></pre></div></details>
+<pre><code>Original variance:  4.01
+CUPED variance:     0.69
+Reduction factor:   5.8×
+</code></pre>
+<h2 id="корректность-aa-тест">Корректность: AA-тест<a hidden class="anchor" aria-hidden="true" href="#корректность-aa-тест">#</a></h2>
+<p>Прежде чем измерять прирост мощности, убедимся, что критерий правильно откалиброван: в AA-тесте (реального эффекта нет) доля ложноположительных результатов (FPR) должна оставаться на уровне $\alpha$.</p>
+<p>Заодно проверим частую ошибку — вычитание среднего ковариаты <strong>по каждой группе</strong> вместо <strong>общего</strong> среднего. Это ломает предположение о равенстве матожиданий и резко раздувает FPR.</p>
+<details class="code-fold">
+<summary>AA-тест: правильное и неправильное центрирование</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">two_samples_cuped_demeaned</span>(test_target, control_target, test_cov, control_cov):
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;Correct: subtract the POOLED covariate mean.&#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>    theta <span style="color:#f92672">=</span> (
+</span></span><span style="display:flex"><span>        np<span style="color:#f92672">.</span>cov(test_target, test_cov)[<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>] <span style="color:#f92672">+</span> np<span style="color:#f92672">.</span>cov(control_target, control_cov)[<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>]
+</span></span><span style="display:flex"><span>    ) <span style="color:#f92672">/</span> (np<span style="color:#f92672">.</span>var(test_cov) <span style="color:#f92672">+</span> np<span style="color:#f92672">.</span>var(control_cov))
+</span></span><span style="display:flex"><span>    pooled_mean <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>hstack((test_cov, control_cov))<span style="color:#f92672">.</span>mean()
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> (test_target <span style="color:#f92672">-</span> theta <span style="color:#f92672">*</span> (test_cov <span style="color:#f92672">-</span> pooled_mean),
+</span></span><span style="display:flex"><span>            control_target <span style="color:#f92672">-</span> theta <span style="color:#f92672">*</span> (control_cov <span style="color:#f92672">-</span> pooled_mean))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">two_samples_cuped_incorrect</span>(test_target, control_target, test_cov, control_cov):
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;Incorrect: subtract per-group mean — inflates FPR.&#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>    theta <span style="color:#f92672">=</span> (
+</span></span><span style="display:flex"><span>        np<span style="color:#f92672">.</span>cov(test_target, test_cov)[<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>] <span style="color:#f92672">+</span> np<span style="color:#f92672">.</span>cov(control_target, control_cov)[<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>]
+</span></span><span style="display:flex"><span>    ) <span style="color:#f92672">/</span> (np<span style="color:#f92672">.</span>var(test_cov) <span style="color:#f92672">+</span> np<span style="color:#f92672">.</span>var(control_cov))
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> (test_target <span style="color:#f92672">-</span> theta <span style="color:#f92672">*</span> (test_cov <span style="color:#f92672">-</span> test_cov<span style="color:#f92672">.</span>mean()),
+</span></span><span style="display:flex"><span>            control_target <span style="color:#f92672">-</span> theta <span style="color:#f92672">*</span> (control_cov <span style="color:#f92672">-</span> control_cov<span style="color:#f92672">.</span>mean()))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">simulate</span>(procedure, n_tests<span style="color:#f92672">=</span><span style="color:#ae81ff">500</span>, alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">0.05</span>, mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;AA&#39;</span>):
+</span></span><span style="display:flex"><span>    n_err <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(n_tests):
+</span></span><span style="display:flex"><span>        d <span style="color:#f92672">=</span> generate_samples(lognorm(), seed<span style="color:#f92672">=</span><span style="color:#ae81ff">8</span> <span style="color:#f92672">*</span> i)
+</span></span><span style="display:flex"><span>        ul <span style="color:#f92672">=</span> d<span style="color:#f92672">.</span>groupby([<span style="color:#e6db74">&#39;group&#39;</span>, <span style="color:#e6db74">&#39;history&#39;</span>, <span style="color:#e6db74">&#39;user_id&#39;</span>])[[<span style="color:#e6db74">&#39;metric&#39;</span>]]<span style="color:#f92672">.</span>mean()<span style="color:#f92672">.</span>reset_index()
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">if</span> mode <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;AB&#39;</span>:
+</span></span><span style="display:flex"><span>            ul[<span style="color:#e6db74">&#39;metric&#39;</span>] <span style="color:#f92672">=</span> ul<span style="color:#f92672">.</span>apply(
+</span></span><span style="display:flex"><span>                <span style="color:#66d9ef">lambda</span> r: <span style="color:#ae81ff">1.01</span> <span style="color:#f92672">*</span> r<span style="color:#f92672">.</span>metric <span style="color:#66d9ef">if</span> r<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;test&#39;</span> <span style="color:#f92672">and</span> r<span style="color:#f92672">.</span>history <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;future&#39;</span> <span style="color:#66d9ef">else</span> r<span style="color:#f92672">.</span>metric,
+</span></span><span style="display:flex"><span>                axis<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex"><span>        dc <span style="color:#f92672">=</span> ul<span style="color:#f92672">.</span>pipe(apply_two_samples_cuped, cuped<span style="color:#f92672">=</span>procedure)
+</span></span><span style="display:flex"><span>        p <span style="color:#f92672">=</span> welch_t_test(
+</span></span><span style="display:flex"><span>            dc<span style="color:#f92672">.</span>loc[dc<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;test&#39;</span>,    <span style="color:#e6db74">&#39;cuped_metric&#39;</span>],
+</span></span><span style="display:flex"><span>            dc<span style="color:#f92672">.</span>loc[dc<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;control&#39;</span>, <span style="color:#e6db74">&#39;cuped_metric&#39;</span>],
+</span></span><span style="display:flex"><span>        )[<span style="color:#e6db74">&#39;pvalue&#39;</span>]
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">if</span> p <span style="color:#f92672">&lt;</span> alpha:
+</span></span><span style="display:flex"><span>            n_err <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex"><span>    lo, hi <span style="color:#f92672">=</span> proportion_confint(n_err, n_tests, alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">0.05</span>, method<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;wilson&#39;</span>)
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;</span><span style="color:#e6db74">{</span>n_err <span style="color:#f92672">/</span> n_tests<span style="color:#e6db74">:</span><span style="color:#e6db74">.3f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">  95% CI [</span><span style="color:#e6db74">{</span>lo<span style="color:#e6db74">:</span><span style="color:#e6db74">.3f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">, </span><span style="color:#e6db74">{</span>hi<span style="color:#e6db74">:</span><span style="color:#e6db74">.3f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">]&#39;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">&#39;AA FPR — correct (pooled mean):  &#39;</span>, simulate(two_samples_cuped_demeaned))
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">&#39;AA FPR — correct (no demeaning): &#39;</span>, simulate(two_samples_cuped))
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">&#39;AA FPR — incorrect (per-group):  &#39;</span>, simulate(two_samples_cuped_incorrect))
+</span></span></code></pre></div></details>
+<pre><code>AA FPR — correct (pooled mean):   0.058  95% CI [0.041, 0.082]
+AA FPR — correct (no demeaning):  0.058  95% CI [0.041, 0.082]
+AA FPR — incorrect (per-group):   0.406  95% CI [0.364, 0.450]
+</code></pre>
+<p>Неправильное центрирование по группам раздувает FPR до ~40% — катастрофический провал, который без подобной симуляции было бы трудно заметить.
+Оба варианта — без центрирования и с центрированием на общее среднее — держат FPR на уровне 5.8% с 95% доверительным интервалом [4.1%, 8.2%], который накрывает номинальные 5%.</p>
+<h2 id="прирост-мощности">Прирост мощности<a hidden class="anchor" aria-hidden="true" href="#прирост-мощности">#</a></h2>
+<p>Теперь измерим, насколько вырастает мощность при истинном эффекте в 1%.</p>
+<details class="code-fold">
+<summary>Сравнение мощности: без CUPED и с CUPED</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">no_cuped</span>(test_target, control_target, test_cov, control_cov):
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> test_target, control_target
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">&#39;Power (1</span><span style="color:#e6db74">% e</span><span style="color:#e6db74">ffect) — no CUPED: &#39;</span>, simulate(no_cuped, mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;AB&#39;</span>))
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">&#39;Power (1</span><span style="color:#e6db74">% e</span><span style="color:#e6db74">ffect) — CUPED:    &#39;</span>, simulate(two_samples_cuped, mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;AB&#39;</span>))
+</span></span></code></pre></div></details>
+<pre><code>Power (1% effect) — no CUPED:  0.932  95% CI [0.906, 0.951]
+Power (1% effect) — CUPED:     1.000  95% CI [0.992, 1.000]
+</code></pre>
+<p>CUPED поднимает мощность с 93% до 100% на тех же ~100 пользователях в группе: эффект в 1%, который обычный T-тест пропускает в 7% запусков, с CUPED не пропускается ни разу.</p>
+<h2 id="заключение">Заключение<a hidden class="anchor" aria-hidden="true" href="#заключение">#</a></h2>
+<p>CUPED — один из самых выгодных методов снижения дисперсии:</p>
+<ul>
+<li><strong>Без дополнительного трафика</strong> — он использует данные, которые у вас уже есть (историю до эксперимента).</li>
+<li><strong>Большой выигрыш</strong> — при высокой корреляции «до» и «после» ($\rho \approx 0.9$) дисперсия падает на ~81%.</li>
+<li><strong>Без смещения</strong> — матожидание метрики сохраняется в точности.</li>
+<li><strong>Легко реализовать</strong> — нужны всего три статистики по группе: ковариация, дисперсия ковариаты и средние.</li>
+</ul>
+<p><strong>Критичная деталь реализации:</strong> $\theta$ оценивается по обеим группам вместе, а вычитать нужно <strong>общее</strong> среднее ковариаты до эксперимента, а не среднее по группе. Вычитание средних по группам незаметно раздувает долю ложноположительных результатов с 5% до ~40%.</p>
+<p><strong>Альтернативы</strong> на случай, когда данных до эксперимента нет или CUPED даёт мало:</p>
+<ul>
+<li><strong>Стратификация</strong> — рандомизация внутри страт вместо полностью случайного разбиения, что уменьшает дисбаланс групп.</li>
+<li><strong>Вычитание предсказания</strong> — обобщает CUPED с одной ковариаты на полноценную регрессионную модель; полезно, когда доступно много признаков из периода до эксперимента.</li>
+</ul>
+<h2 id="источники">Источники<a hidden class="anchor" aria-hidden="true" href="#источники">#</a></h2>
+<ol>
+<li>Deng, A. et al. (2013). <a href="https://www.exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf">Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data</a> — оригинальная статья о CUPED.</li>
+<li><a href="https://booking.ai/how-booking-com-increases-the-power-of-online-experiments-with-cuped-995d186fff1d">Booking.com: как CUPED повышает мощность онлайн-экспериментов</a></li>
+<li><a href="https://habr.com/ru/companies/avito/articles/571094/">Авито: методы снижения дисперсии — часть 1</a>, <a href="https://habr.com/ru/companies/avito/articles/571096/">часть 2</a></li>
+<li><a href="https://www.youtube.com/watch?v=pZpUM08mv-E&amp;t=1692s">Методы снижения дисперсии — доклад на конференции</a></li>
+</ol>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://npodlozhniy.github.io/ru/tags/ab-testing/">ab-testing</a></li>
+      <li><a href="https://npodlozhniy.github.io/ru/tags/cuped/">cuped</a></li>
+      <li><a href="https://npodlozhniy.github.io/ru/tags/variance-reduction/">variance-reduction</a></li>
+      <li><a href="https://npodlozhniy.github.io/ru/tags/statistics/">statistics</a></li>
+    </ul>
+
+<ul class="share-buttons">
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share CUPED: снижаем дисперсию метрики с помощью данных до эксперимента on x"
+            href="https://x.com/intent/tweet/?text=CUPED%3a%20%d1%81%d0%bd%d0%b8%d0%b6%d0%b0%d0%b5%d0%bc%20%d0%b4%d0%b8%d1%81%d0%bf%d0%b5%d1%80%d1%81%d0%b8%d1%8e%20%d0%bc%d0%b5%d1%82%d1%80%d0%b8%d0%ba%d0%b8%20%d1%81%20%d0%bf%d0%be%d0%bc%d0%be%d1%89%d1%8c%d1%8e%20%d0%b4%d0%b0%d0%bd%d0%bd%d1%8b%d1%85%20%d0%b4%d0%be%20%d1%8d%d0%ba%d1%81%d0%bf%d0%b5%d1%80%d0%b8%d0%bc%d0%b5%d0%bd%d1%82%d0%b0&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fcuped%2f&amp;hashtags=ab-testing%2ccuped%2cvariance-reduction%2cstatistics">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M512 62.554 L 512 449.446 C 512 483.97 483.97 512 449.446 512 L 62.554 512 C 28.03 512 0 483.97 0 449.446 L 0 62.554 C 0 28.03 28.029 0 62.554 0 L 449.446 0 C 483.971 0 512 28.03 512 62.554 Z M 269.951 190.75 L 182.567 75.216 L 56 75.216 L 207.216 272.95 L 63.9 436.783 L 125.266 436.783 L 235.9 310.383 L 332.567 436.783 L 456 436.783 L 298.367 228.367 L 432.367 75.216 L 371.033 75.216 Z M 127.633 110 L 164.101 110 L 383.481 400.065 L 349.5 400.065 Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share CUPED: снижаем дисперсию метрики с помощью данных до эксперимента on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fcuped%2f&amp;title=CUPED%3a%20%d1%81%d0%bd%d0%b8%d0%b6%d0%b0%d0%b5%d0%bc%20%d0%b4%d0%b8%d1%81%d0%bf%d0%b5%d1%80%d1%81%d0%b8%d1%8e%20%d0%bc%d0%b5%d1%82%d1%80%d0%b8%d0%ba%d0%b8%20%d1%81%20%d0%bf%d0%be%d0%bc%d0%be%d1%89%d1%8c%d1%8e%20%d0%b4%d0%b0%d0%bd%d0%bd%d1%8b%d1%85%20%d0%b4%d0%be%20%d1%8d%d0%ba%d1%81%d0%bf%d0%b5%d1%80%d0%b8%d0%bc%d0%b5%d0%bd%d1%82%d0%b0&amp;summary=CUPED%3a%20%d1%81%d0%bd%d0%b8%d0%b6%d0%b0%d0%b5%d0%bc%20%d0%b4%d0%b8%d1%81%d0%bf%d0%b5%d1%80%d1%81%d0%b8%d1%8e%20%d0%bc%d0%b5%d1%82%d1%80%d0%b8%d0%ba%d0%b8%20%d1%81%20%d0%bf%d0%be%d0%bc%d0%be%d1%89%d1%8c%d1%8e%20%d0%b4%d0%b0%d0%bd%d0%bd%d1%8b%d1%85%20%d0%b4%d0%be%20%d1%8d%d0%ba%d1%81%d0%bf%d0%b5%d1%80%d0%b8%d0%bc%d0%b5%d0%bd%d1%82%d0%b0&amp;source=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fcuped%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share CUPED: снижаем дисперсию метрики с помощью данных до эксперимента on facebook"
+            href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fcuped%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-106.468,0l0,-192.915l66.6,0l12.672,-82.621l-79.272,0l0,-53.617c0,-22.603 11.073,-44.636 46.58,-44.636l36.042,0l0,-70.34c0,0 -32.71,-5.582 -63.982,-5.582c-65.288,0 -107.96,39.569 -107.96,111.204l0,62.971l-72.573,0l0,82.621l72.573,0l0,192.915l-191.104,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share CUPED: снижаем дисперсию метрики с помощью данных до эксперимента on telegram"
+            href="https://telegram.me/share/url?text=CUPED%3a%20%d1%81%d0%bd%d0%b8%d0%b6%d0%b0%d0%b5%d0%bc%20%d0%b4%d0%b8%d1%81%d0%bf%d0%b5%d1%80%d1%81%d0%b8%d1%8e%20%d0%bc%d0%b5%d1%82%d1%80%d0%b8%d0%ba%d0%b8%20%d1%81%20%d0%bf%d0%be%d0%bc%d0%be%d1%89%d1%8c%d1%8e%20%d0%b4%d0%b0%d0%bd%d0%bd%d1%8b%d1%85%20%d0%b4%d0%be%20%d1%8d%d0%ba%d1%81%d0%bf%d0%b5%d1%80%d0%b8%d0%bc%d0%b5%d0%bd%d1%82%d0%b0&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fcuped%2f">
+            <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
+            </svg>
+        </a>
+    </li>
+</ul>
+
+  </footer><div id="disqus_thread"></div>
+<script>
+	
+    var disqus_config = function () {
+    this.page.url = 'https:\/\/npodlozhniy.github.io\/ru\/posts\/cuped\/';  
+    this.page.identifier = ''; 
+	this.language = document.documentElement.lang; 
+	};
+ 
+    (function() { 
+    var d = document, s = d.createElement('script');
+    s.src = 'https://https-npodlozhniy-github-io-2.disqus.com/embed.js';
+    s.setAttribute('data-timestamp', +new Date());
+    (d.head || d.body).appendChild(s);
+    })();
+	
+    document.addEventListener('theme-change', function(e) { 
+		if (document.readyState == 'complete') {
+			DISQUS.reset({ reload: true, config: disqus_config });
+		}
+	});
+
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://npodlozhniy.github.io/ru/">Подложный Никита</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+<script>
+    new MutationObserver(function () {
+        document.dispatchEvent(new Event('theme-change'));
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        
+        let menuScrollTimeout;
+        menu.addEventListener("scroll", function () {
+            clearTimeout(menuScrollTimeout);
+            menuScrollTimeout = setTimeout(function () {
+                localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+            }, 150);
+        }, { passive: true });
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            var id = this.getAttribute("href").substr(1);
+            const target = document.querySelector(`[id='${decodeURIComponent(id)}']`);
+            
+            if (!target) {
+                return;
+            }
+            e.preventDefault();
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                target.scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                target.scrollIntoView();
+            }
+            
+            
+            if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
+                target.setAttribute("tabindex", "-1");
+            }
+            target.focus({ preventScroll: true });
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    var scrollTicking = false;
+    
+    window.addEventListener("scroll", function () {
+        if (scrollTicking) {
+            return;
+        }
+        scrollTicking = true;
+        requestAnimationFrame(function () {
+            const scrollThreshold = window.innerHeight;
+            const shown = document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold;
+            toplink.classList.toggle("hidden", !shown);
+            scrollTicking = false;
+        });
+    }, { passive: true });
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = 'копировать';
+
+        function copyingDone() {
+            copybutton.innerHTML = 'скопировано!';
+            setTimeout(() => {
+                copybutton.innerHTML = 'копировать';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>
