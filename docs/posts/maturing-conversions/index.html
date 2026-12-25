@@ -1,24 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" dir="auto">
+<html lang="en" dir="auto" data-theme="dark">
 
 <head><meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <title>Maturing Conversions in AB-experiment | Nikita Podlozhniy</title>
-<meta name="keywords" content="">
 <meta name="description" content="Why you need to be patient and when cohort-wise approach is a flaw">
 <meta name="author" content="Nikita Podlozhniy">
 <link rel="canonical" href="https://npodlozhniy.github.io/posts/maturing-conversions/">
 <link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
-<script defer crossorigin="anonymous" src="/assets/js/highlight.js" onload="hljs.initHighlightingOnLoad();"></script>
 <link rel="icon" href="https://npodlozhniy.github.io/favicons/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://npodlozhniy.github.io/favicons/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://npodlozhniy.github.io/favicons/favicon-32x32.png">
 <link rel="apple-touch-icon" href="https://npodlozhniy.github.io/favicons/apple-touch-icon.png">
-<link rel="mask-icon" href="https://npodlozhniy.github.io/safari-pinned-tab.svg">
 <meta name="theme-color" content="#2e2e33">
-<meta name="msapplication-TileColor" content="#2e2e33">
 <link rel="alternate" hreflang="en" href="https://npodlozhniy.github.io/posts/maturing-conversions/">
 <noscript>
     <style>
@@ -29,9 +24,15 @@
 
     </style>
 </noscript>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+<script>
+    if (localStorage.getItem("pref-theme") === "light") {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
     onload="renderMathInElement(document.body, 
     {
               delimiters: [
@@ -45,7 +46,7 @@
 
 
 
-<script src="https://cdn.plot.ly/plotly-2.11.1.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-3.5.0.min.js"></script>
 
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-ESWD18X008"></script>
       <script>
@@ -60,16 +61,19 @@
           gtag('js', new Date());
           gtag('config', 'G-ESWD18X008');
         }
-      </script><meta property="og:title" content="Maturing Conversions in AB-experiment" />
-<meta property="og:description" content="Why you need to be patient and when cohort-wise approach is a flaw" />
-<meta property="og:type" content="article" />
-<meta property="og:url" content="https://npodlozhniy.github.io/posts/maturing-conversions/" /><meta property="article:section" content="posts" />
-<meta property="article:published_time" content="2024-08-20T00:00:00+00:00" />
-<meta property="article:modified_time" content="2024-08-20T00:00:00+00:00" />
+      </script><meta property="og:url" content="https://npodlozhniy.github.io/posts/maturing-conversions/">
+  <meta property="og:site_name" content="Nikita Podlozhniy">
+  <meta property="og:title" content="Maturing Conversions in AB-experiment">
+  <meta property="og:description" content="Why you need to be patient and when cohort-wise approach is a flaw">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2024-08-20T00:00:00+00:00">
+    <meta property="article:modified_time" content="2024-08-20T00:00:00+00:00">
 
-<meta name="twitter:card" content="summary"/>
-<meta name="twitter:title" content="Maturing Conversions in AB-experiment"/>
-<meta name="twitter:description" content="Why you need to be patient and when cohort-wise approach is a flaw"/>
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Maturing Conversions in AB-experiment">
+  <meta name="twitter:description" content="Why you need to be patient and when cohort-wise approach is a flaw">
 
 
 <script type="application/ld+json">
@@ -126,27 +130,19 @@
 }
 </script>
 </head>
-
-<body class=" dark" id="top">
-<script>
-    if (localStorage.getItem("pref-theme") === "light") {
-        document.body.classList.remove('dark')
-    }
-
-</script>
-
-<header class="header">
-    <nav class="nav">
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
         <div class="logo">
             <a href="https://npodlozhniy.github.io/" accesskey="h" title="Nikita Podlozhniy (Alt + H)">Nikita Podlozhniy</a>
             <div class="logo-switches">
-                <button id="theme-toggle" accesskey="t" title="(Alt + T)">
-                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round">
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                     </svg>
-                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round">
                         <circle cx="12" cy="12" r="5"></circle>
@@ -159,16 +155,16 @@
                         <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
                         <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
                     </svg>
-                </button>
-                <ul class="lang-switch"><li>|</li>
-                    <li>
-                        <a href="https://npodlozhniy.github.io/ru/" title="Russian"
-                            aria-label=":ru:">Ru</a>
-                    </li>
-                </ul>
+                </button><span class="nav-sep">|</span>
+                    <ul class="lang-menu">
+                        <li>
+                            <a href="https://npodlozhniy.github.io/ru/" title="Russian"
+                                aria-label=":ru:">Ru</a>
+                        </li>
+                    </ul>
             </div>
         </div>
-        <ul id="menu">
+        <ul id="menu" class="menu">
             <li>
                 <a href="https://npodlozhniy.github.io/" title="Home">
                     <span>Home</span>
@@ -196,54 +192,67 @@
 
 <article class="post-single">
   <header class="post-header">
-    <div class="breadcrumbs"><a href="https://npodlozhniy.github.io/">Home</a>&nbsp;»&nbsp;<a href="https://npodlozhniy.github.io/posts/">Posts</a></div>
-    <h1 class="post-title">
+    <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <a href="/posts/">Posts</a>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+        <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+</nav>
+    <h1 class="post-title entry-hint-parent">
       Maturing Conversions in AB-experiment
     </h1>
-    <div class="post-meta"><span title='2024-08-20 00:00:00 +0000 UTC'>August 20, 2024</span>&nbsp;·&nbsp;18 min&nbsp;·&nbsp;Nikita Podlozhniy
+    <div class="post-meta">
+
+<span title='2024-08-20T00:00:00+00:00'>August 20, 2024</span>&nbsp;·&nbsp;<span>19 min</span>&nbsp;·&nbsp;<span>Nikita Podlozhniy</span>
 
 </div>
-  </header> <div class="toc">
-    <details  open>
-        <summary accesskey="c" title="(Alt + C)">
-            <span class="details">Table of Contents</span>
-        </summary>
+  </header> <details class="toc"  open>
+    <summary accesskey="c" title="(Alt + C)">
+        <span class="title">Table of Contents</span>
+    </summary>
 
-        <div class="inner"><ul>
-                <li>
-                    <a href="#background" aria-label="Background">Background</a><ul>
-                        
-                <li>
-                    <a href="#prerequisites" aria-label="Prerequisites">Prerequisites</a></li>
-                <li>
-                    <a href="#data" aria-label="Data">Data</a></li></ul>
-                </li>
-                <li>
-                    <a href="#power-research" aria-label="Power Research">Power Research</a><ul>
-                        
-                <li>
-                    <a href="#sample-size" aria-label="Sample Size">Sample Size</a></li>
-                <li>
-                    <a href="#monte-carlo" aria-label="Monte-Carlo">Monte-Carlo</a></li>
-                <li>
-                    <a href="#correctness" aria-label="Correctness">Correctness</a></li>
-                <li>
-                    <a href="#power" aria-label="Power">Power</a></li>
-                <li>
-                    <a href="#baking-window" aria-label="Baking Window">Baking Window</a></li></ul>
-                </li>
-                <li>
-                    <a href="#conclusion" aria-label="Conclusion">Conclusion</a>
-                </li>
-            </ul>
-        </div>
-    </details>
-</div>
+    <div class="inner"><ul>
+            <li>
+                <a href="#background" aria-label="Background">Background</a><ul>
+                    
+            <li>
+                <a href="#prerequisites" aria-label="Prerequisites">Prerequisites</a></li>
+            <li>
+                <a href="#data" aria-label="Data">Data</a></li></ul>
+            </li>
+            <li>
+                <a href="#power-research" aria-label="Power Research">Power Research</a><ul>
+                    
+            <li>
+                <a href="#sample-size" aria-label="Sample Size">Sample Size</a></li>
+            <li>
+                <a href="#monte-carlo" aria-label="Monte-Carlo">Monte-Carlo</a></li>
+            <li>
+                <a href="#correctness" aria-label="Correctness">Correctness</a></li>
+            <li>
+                <a href="#power" aria-label="Power">Power</a></li>
+            <li>
+                <a href="#baking-window" aria-label="Baking Window">Baking Window</a></li></ul>
+            </li>
+            <li>
+                <a href="#conclusion" aria-label="Conclusion">Conclusion</a>
+            </li>
+        </ul>
+    </div>
+</details>
 
-  <div class="post-content"><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
+  <div class="post-content md-content"><!-- comment it out
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script>
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 <script src="https://unpkg.com/@jupyter-widgets/html-manager@*/dist/embed-amd.js" crossorigin="anonymous"></script>
+-->
 <h2 id="background">Background<a hidden class="anchor" aria-hidden="true" href="#background">#</a></h2>
 <p>Hey, some time passed since the last post, where I described why it&rsquo;s must to apply Dunnett&rsquo;s correction for multivariate testing.
 This time I&rsquo;m eager to open the topic of maturing metrics, particularly conversions, how to properly analyse the experiment with such a target, what are the options and which one is applied at HomeBuddy where we strive to squeeze maximum from every experiment.</p>
@@ -254,7 +263,7 @@ This time I&rsquo;m eager to open the topic of maturing metrics, particularly co
 </blockquote>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>pip install <span style="color:#f92672">--</span>quiet <span style="color:#f92672">--</span>upgrade numpy<span style="color:#f92672">==</span><span style="color:#ae81ff">1.25.2</span> pandas<span style="color:#f92672">==</span><span style="color:#ae81ff">2.0.3</span> scipy<span style="color:#f92672">==</span><span style="color:#ae81ff">1.11.2</span> statsmodels<span style="color:#f92672">==</span><span style="color:#ae81ff">0.14.0</span> podlozhnyy_module<span style="color:#f92672">==</span><span style="color:#ae81ff">2.5.3</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>pip install <span style="color:#f92672">--</span>quiet <span style="color:#f92672">--</span>upgrade numpy<span style="color:#f92672">==</span><span style="color:#ae81ff">1.25.2</span> pandas<span style="color:#f92672">==</span><span style="color:#ae81ff">2.0.3</span> scipy<span style="color:#f92672">==</span><span style="color:#ae81ff">1.11.2</span> statsmodels<span style="color:#f92672">==</span><span style="color:#ae81ff">0.14.0</span> podlozhnyy_module<span style="color:#f92672">==</span><span style="color:#ae81ff">2.5.3</span>
 </span></span></code></pre></div></details>
 <h3 id="data">Data<a hidden class="anchor" aria-hidden="true" href="#data">#</a></h3>
 <p>We need more data!
@@ -268,69 +277,68 @@ This time the data simulation process is a little tricky than in case of a plain
 <p>For this post let&rsquo;s stop at one specific and quite realistic distribution of the metric maturation by days.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> numpy <span style="color:#66d9ef">as</span> np
-</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> pandas <span style="color:#66d9ef">as</span> pd
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> podlozhnyy_module <span style="color:#66d9ef">as</span> pm
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> tqdm.notebook <span style="color:#f92672">import</span> tqdm
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">import</span> numpy <span style="color:#66d9ef">as</span> np
+</span></span><span style="display:flex"><span><span style="color:#f92672">import</span> pandas <span style="color:#66d9ef">as</span> pd
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">import</span> podlozhnyy_module <span style="color:#66d9ef">as</span> pm
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">from</span> tqdm.notebook <span style="color:#f92672">import</span> tqdm
 </span></span></code></pre></div></details>
 <p>What&rsquo;s important is barely we can expect that all visitors finally will reach the goal and hence while those, who will, can be described with Pareto, the major part of visitors will never convert and hence the true distribution of visitors is the sampling between never converted visitors and the rest of them, whose conversion day is distributed by Pareto.</p>
 <p>Hopefully I&rsquo;ve already created such an &ldquo;Extended&rdquo; Pareto distribution and you can define a metric of such a nature right out of the box:
 <a href="https://github.com/NPodlozhniy/podlozhnyy-module/blob/d01847c676180537cc2f0a3279f2ae2748d1fecf/podlozhnyy_module/pareto.py#L54">ParetoExtended</a> in addition to Pareto specific <code>alpha</code>, <code>loc</code> and <code>scale</code> params is taking <code>default_proba</code> and <code>default_value</code> which means what ultimate percentage of visitors would never convert and which particular value should I assign to them, it&rsquo;s an arbitrary (usually negative) number that stands on the left of X axis from the main Pareto distribution.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>f <span style="color:#f92672">=</span> pm<span style="color:#f92672">.</span>pareto<span style="color:#f92672">.</span>ParetoExtended(
-</span></span><span style="display:flex;"><span>    alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">1.161</span>,
-</span></span><span style="display:flex;"><span>    default_value<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>,
-</span></span><span style="display:flex;"><span>    default_proba<span style="color:#f92672">=</span><span style="color:#ae81ff">0.5</span>
-</span></span><span style="display:flex;"><span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>f <span style="color:#f92672">=</span> pm<span style="color:#f92672">.</span>pareto<span style="color:#f92672">.</span>ParetoExtended(
+</span></span><span style="display:flex"><span>    alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">1.161</span>,
+</span></span><span style="display:flex"><span>    default_value<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>,
+</span></span><span style="display:flex"><span>    default_proba<span style="color:#f92672">=</span><span style="color:#ae81ff">0.5</span>
+</span></span><span style="display:flex"><span>)
 </span></span></code></pre></div></details>
 <p>As an example here is the metric where the ultimate conversion is a half of the users (and the other half is never converted) and their conversions happen accordingly to a textbook Pareto principle 80-20</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> matplotlib <span style="color:#f92672">import</span> pyplot <span style="color:#66d9ef">as</span> plt
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>plt<span style="color:#f92672">.</span>style<span style="color:#f92672">.</span>use(<span style="color:#e6db74">&#39;dark_background&#39;</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">plot_maturating_curve</span>(f: pm<span style="color:#f92672">.</span>pareto<span style="color:#f92672">.</span>ParetoExtended, xmin<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>, ymin<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>) <span style="color:#f92672">-&gt;</span> <span style="color:#66d9ef">None</span>:
-</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Plot maturating curve for the conversion that has given distribution
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    xarr <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>linspace(xmin, <span style="color:#ae81ff">24</span>, <span style="color:#ae81ff">100</span>)
-</span></span><span style="display:flex;"><span>    cdf <span style="color:#f92672">=</span> [f<span style="color:#f92672">.</span>cdf(x) <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> xarr]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    weeks_x <span style="color:#f92672">=</span> range(<span style="color:#ae81ff">6</span>, <span style="color:#ae81ff">24</span>, <span style="color:#ae81ff">7</span>)
-</span></span><span style="display:flex;"><span>    weeks_cdf <span style="color:#f92672">=</span> [f<span style="color:#f92672">.</span>cdf(x) <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> weeks_x]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    plt<span style="color:#f92672">.</span>plot(xarr, cdf, <span style="color:#e6db74">&#39;y-&#39;</span>, linewidth<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>)
-</span></span><span style="display:flex;"><span>    plt<span style="color:#f92672">.</span>scatter(x<span style="color:#f92672">=</span>weeks_x, y<span style="color:#f92672">=</span>weeks_cdf, marker<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;o&#39;</span>, s<span style="color:#f92672">=</span><span style="color:#ae81ff">36</span>, c<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;y&#39;</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    plt<span style="color:#f92672">.</span>xlabel(<span style="color:#e6db74">&#39;Day No.&#39;</span>)
-</span></span><span style="display:flex;"><span>    plt<span style="color:#f92672">.</span>ylabel(<span style="color:#e6db74">&#39;Cumulative Share of Conversions&#39;</span>)
-</span></span><span style="display:flex;"><span>    plt<span style="color:#f92672">.</span>title(<span style="color:#e6db74">&#39;Maturating Curve&#39;</span>)
-</span></span><span style="display:flex;"><span>    plt<span style="color:#f92672">.</span>xlim([min(xarr), max(xarr) <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>])
-</span></span><span style="display:flex;"><span>    plt<span style="color:#f92672">.</span>ylim([ymin <span style="color:#66d9ef">if</span> ymin <span style="color:#66d9ef">else</span> f<span style="color:#f92672">.</span>_zero_p, <span style="color:#ae81ff">1.0</span>])
-</span></span><span style="display:flex;"><span>    plt<span style="color:#f92672">.</span>grid()
-</span></span><span style="display:flex;"><span>    plt<span style="color:#f92672">.</span>show()
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>plot_maturating_curve(f, xmin<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">from</span> matplotlib <span style="color:#f92672">import</span> pyplot <span style="color:#66d9ef">as</span> plt
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>plt<span style="color:#f92672">.</span>style<span style="color:#f92672">.</span>use(<span style="color:#e6db74">&#39;dark_background&#39;</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">plot_maturating_curve</span>(f: pm<span style="color:#f92672">.</span>pareto<span style="color:#f92672">.</span>ParetoExtended, xmin<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>, ymin<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>) <span style="color:#f92672">-&gt;</span> <span style="color:#66d9ef">None</span>:
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Plot maturating curve for the conversion that has given distribution
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    xarr <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>linspace(xmin, <span style="color:#ae81ff">24</span>, <span style="color:#ae81ff">100</span>)
+</span></span><span style="display:flex"><span>    cdf <span style="color:#f92672">=</span> [f<span style="color:#f92672">.</span>cdf(x) <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> xarr]
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    weeks_x <span style="color:#f92672">=</span> range(<span style="color:#ae81ff">6</span>, <span style="color:#ae81ff">24</span>, <span style="color:#ae81ff">7</span>)
+</span></span><span style="display:flex"><span>    weeks_cdf <span style="color:#f92672">=</span> [f<span style="color:#f92672">.</span>cdf(x) <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> weeks_x]
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    plt<span style="color:#f92672">.</span>plot(xarr, cdf, <span style="color:#e6db74">&#39;y-&#39;</span>, linewidth<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>)
+</span></span><span style="display:flex"><span>    plt<span style="color:#f92672">.</span>scatter(x<span style="color:#f92672">=</span>weeks_x, y<span style="color:#f92672">=</span>weeks_cdf, marker<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;o&#39;</span>, s<span style="color:#f92672">=</span><span style="color:#ae81ff">36</span>, c<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;y&#39;</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    plt<span style="color:#f92672">.</span>xlabel(<span style="color:#e6db74">&#39;Day No.&#39;</span>)
+</span></span><span style="display:flex"><span>    plt<span style="color:#f92672">.</span>ylabel(<span style="color:#e6db74">&#39;Cumulative Share of Conversions&#39;</span>)
+</span></span><span style="display:flex"><span>    plt<span style="color:#f92672">.</span>title(<span style="color:#e6db74">&#39;Maturating Curve&#39;</span>)
+</span></span><span style="display:flex"><span>    plt<span style="color:#f92672">.</span>xlim([min(xarr), max(xarr) <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>])
+</span></span><span style="display:flex"><span>    plt<span style="color:#f92672">.</span>ylim([ymin <span style="color:#66d9ef">if</span> ymin <span style="color:#66d9ef">else</span> f<span style="color:#f92672">.</span>_zero_p, <span style="color:#ae81ff">1.0</span>])
+</span></span><span style="display:flex"><span>    plt<span style="color:#f92672">.</span>grid()
+</span></span><span style="display:flex"><span>    plt<span style="color:#f92672">.</span>show()
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>plot_maturating_curve(f, xmin<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)
 </span></span></code></pre></div></details>
-<p><img loading="lazy" src="MaturityResearch_files/figure-markdown_strict/cell-5-output-1.png" alt=""  />
-</p>
+<p><img decoding="async" height="455" loading="lazy" src="/posts/maturing-conversions/MaturityResearch_files/figure-markdown_strict/cell-5-output-1.png" width="576"></p>
 <p>The line start from 0.5 because it&rsquo;s defined with <code>default_proba</code> that only a half of users will have a conversion after all, for the half of them there will be no conversion at all, so they reach the maturatity on the first day.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e"># eval: false</span>
-</span></span><span style="display:flex;"><span>sample <span style="color:#f92672">=</span> f<span style="color:#f92672">.</span>rvs(<span style="color:#ae81ff">100_000</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># 80th percentile of Pareto part is 90th percentile of declared random variable</span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># as half of values are set to zero with default_proba</span>
-</span></span><span style="display:flex;"><span>percentile80 <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>percentile(sample, <span style="color:#ae81ff">90</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;20% of population possess </span><span style="color:#e6db74">{</span>sum(sample[sample <span style="color:#f92672">&gt;=</span> percentile80]) <span style="color:#f92672">/</span> sum(sample)<span style="color:#e6db74">:</span><span style="color:#e6db74">.1%</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> of wealth&#34;</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#75715e"># eval: false</span>
+</span></span><span style="display:flex"><span>sample <span style="color:#f92672">=</span> f<span style="color:#f92672">.</span>rvs(<span style="color:#ae81ff">100_000</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e"># 80th percentile of Pareto part is 90th percentile of declared random variable</span>
+</span></span><span style="display:flex"><span><span style="color:#75715e"># as half of values are set to zero with default_proba</span>
+</span></span><span style="display:flex"><span>percentile80 <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>percentile(sample, <span style="color:#ae81ff">90</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;20% of population possess </span><span style="color:#e6db74">{</span>sum(sample[sample <span style="color:#f92672">&gt;=</span> percentile80]) <span style="color:#f92672">/</span> sum(sample)<span style="color:#e6db74">:</span><span style="color:#e6db74">.1%</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> of wealth&#34;</span>)
 </span></span></code></pre></div></details>
 <pre><code>20% of population possess 75.2% of wealth
 </code></pre>
@@ -341,50 +349,50 @@ This time the data simulation process is a little tricky than in case of a plain
 <p>First of all let&rsquo;s set a few introductory parameters and move on to the sample&rsquo;s size calculation, that we have to provide in order to achieve 80% power. We explore a deep conversion, so the base value is a matter of tenths of a percent, in addition we will employ multivariate testing approach as it&rsquo;s usually the case.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> podlozhnyy_module.abtesting <span style="color:#f92672">import</span> ZDunnett
-</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> statsmodels.stats.proportion <span style="color:#f92672">import</span> proportion_confint
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>CONVERSION <span style="color:#f92672">=</span> <span style="color:#ae81ff">0.004</span>
-</span></span><span style="display:flex;"><span>N_GROUPS <span style="color:#f92672">=</span> <span style="color:#ae81ff">3</span>
-</span></span><span style="display:flex;"><span>DURATION_DAYS <span style="color:#f92672">=</span> <span style="color:#ae81ff">21</span>
-</span></span><span style="display:flex;"><span>USERS_PER_DAY <span style="color:#f92672">=</span> <span style="color:#ae81ff">10_000</span>
-</span></span><span style="display:flex;"><span>EFFECT_SIZE <span style="color:#f92672">=</span> <span style="color:#ae81ff">0.12</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> scipy.stats <span style="color:#f92672">import</span> norm, binom
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">min_sample_size</span>(mde: float, var: float, alpha: float<span style="color:#f92672">=</span><span style="color:#ae81ff">0.05</span>, power: float<span style="color:#f92672">=</span><span style="color:#ae81ff">0.8</span>):
-</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    General-purpose calculator for T-test sample size.
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    As long as a variance is supplied as a prameter, 
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    it can be accountant for different variations of a classical test.
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Args:
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        mde: absolute value of a minimal detectable effect
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        var: variance of leveraged T-statistic
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        alpha: Type I error rate
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        power: 1 - Type II error rate
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Returns:
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        int, minimum size of each sample
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
-</span></span><span style="display:flex;"><span>    effect_size <span style="color:#f92672">=</span> mde <span style="color:#f92672">/</span> var <span style="color:#f92672">**</span> <span style="color:#ae81ff">0.5</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> round(<span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> ((norm<span style="color:#f92672">.</span>ppf(<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> alpha<span style="color:#f92672">/</span><span style="color:#ae81ff">2</span>) <span style="color:#f92672">+</span> norm<span style="color:#f92672">.</span>ppf(power)) <span style="color:#f92672">/</span> effect_size) <span style="color:#f92672">**</span> <span style="color:#ae81ff">2</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">from</span> podlozhnyy_module.abtesting <span style="color:#f92672">import</span> ZDunnett
+</span></span><span style="display:flex"><span><span style="color:#f92672">from</span> statsmodels.stats.proportion <span style="color:#f92672">import</span> proportion_confint
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>CONVERSION <span style="color:#f92672">=</span> <span style="color:#ae81ff">0.004</span>
+</span></span><span style="display:flex"><span>N_GROUPS <span style="color:#f92672">=</span> <span style="color:#ae81ff">3</span>
+</span></span><span style="display:flex"><span>DURATION_DAYS <span style="color:#f92672">=</span> <span style="color:#ae81ff">21</span>
+</span></span><span style="display:flex"><span>USERS_PER_DAY <span style="color:#f92672">=</span> <span style="color:#ae81ff">10_000</span>
+</span></span><span style="display:flex"><span>EFFECT_SIZE <span style="color:#f92672">=</span> <span style="color:#ae81ff">0.12</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">from</span> scipy.stats <span style="color:#f92672">import</span> norm, binom
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">min_sample_size</span>(mde: float, var: float, alpha: float<span style="color:#f92672">=</span><span style="color:#ae81ff">0.05</span>, power: float<span style="color:#f92672">=</span><span style="color:#ae81ff">0.8</span>):
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    General-purpose calculator for T-test sample size.
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    As long as a variance is supplied as a prameter, 
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    it can be accountant for different variations of a classical test.
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Args:
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        mde: absolute value of a minimal detectable effect
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        var: variance of leveraged T-statistic
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        alpha: Type I error rate
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        power: 1 - Type II error rate
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Returns:
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        int, minimum size of each sample
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>    effect_size <span style="color:#f92672">=</span> mde <span style="color:#f92672">/</span> var <span style="color:#f92672">**</span> <span style="color:#ae81ff">0.5</span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> round(<span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> ((norm<span style="color:#f92672">.</span>ppf(<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> alpha<span style="color:#f92672">/</span><span style="color:#ae81ff">2</span>) <span style="color:#f92672">+</span> norm<span style="color:#f92672">.</span>ppf(power)) <span style="color:#f92672">/</span> effect_size) <span style="color:#f92672">**</span> <span style="color:#ae81ff">2</span>)
 </span></span></code></pre></div></details>
 <p>For an accurate size calculation let&rsquo;s get a proper estimate of the variance from a simulation of a future experiment. The conversions number is considered a binomial random variable, like there is no maturity, it&rsquo;s equal to a size estimation on the basis of the historical value of your conversion.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>input <span style="color:#f92672">=</span> dict()
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>input[<span style="color:#e6db74">&#34;names&#34;</span>] <span style="color:#f92672">=</span> [chr(ord(<span style="color:#e6db74">&#34;A&#34;</span>) <span style="color:#f92672">+</span> i) <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(N_GROUPS)]
-</span></span><span style="display:flex;"><span>input[<span style="color:#e6db74">&#34;variant&#34;</span>] <span style="color:#f92672">=</span> input[<span style="color:#e6db74">&#34;names&#34;</span>][<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>input[<span style="color:#e6db74">&#34;base&#34;</span>] <span style="color:#f92672">=</span> [DURATION_DAYS <span style="color:#f92672">*</span> USERS_PER_DAY] <span style="color:#f92672">*</span> N_GROUPS
-</span></span><span style="display:flex;"><span>input[<span style="color:#e6db74">&#34;target&#34;</span>] <span style="color:#f92672">=</span> [binom(n<span style="color:#f92672">=</span>DURATION_DAYS <span style="color:#f92672">*</span> USERS_PER_DAY, p<span style="color:#f92672">=</span>CONVERSION)<span style="color:#f92672">.</span>rvs() <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(N_GROUPS)]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>test <span style="color:#f92672">=</span> ZDunnett(input, <span style="color:#e6db74">&#34;base&#34;</span>, <span style="color:#e6db74">&#34;target&#34;</span>, <span style="color:#e6db74">&#34;names&#34;</span>, <span style="color:#e6db74">&#34;variant&#34;</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>test<span style="color:#f92672">.</span>groups_results()
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>input <span style="color:#f92672">=</span> dict()
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>input[<span style="color:#e6db74">&#34;names&#34;</span>] <span style="color:#f92672">=</span> [chr(ord(<span style="color:#e6db74">&#34;A&#34;</span>) <span style="color:#f92672">+</span> i) <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(N_GROUPS)]
+</span></span><span style="display:flex"><span>input[<span style="color:#e6db74">&#34;variant&#34;</span>] <span style="color:#f92672">=</span> input[<span style="color:#e6db74">&#34;names&#34;</span>][<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>]
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>input[<span style="color:#e6db74">&#34;base&#34;</span>] <span style="color:#f92672">=</span> [DURATION_DAYS <span style="color:#f92672">*</span> USERS_PER_DAY] <span style="color:#f92672">*</span> N_GROUPS
+</span></span><span style="display:flex"><span>input[<span style="color:#e6db74">&#34;target&#34;</span>] <span style="color:#f92672">=</span> [binom(n<span style="color:#f92672">=</span>DURATION_DAYS <span style="color:#f92672">*</span> USERS_PER_DAY, p<span style="color:#f92672">=</span>CONVERSION)<span style="color:#f92672">.</span>rvs() <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(N_GROUPS)]
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>test <span style="color:#f92672">=</span> ZDunnett(input, <span style="color:#e6db74">&#34;base&#34;</span>, <span style="color:#e6db74">&#34;target&#34;</span>, <span style="color:#e6db74">&#34;names&#34;</span>, <span style="color:#e6db74">&#34;variant&#34;</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>test<span style="color:#f92672">.</span>groups_results()
 </span></span></code></pre></div></details>
 <pre><code>{'variant': ['B', 'C'],
  'statistic': array([-0.71881574, -0.47094824]),
@@ -392,7 +400,7 @@ This time the data simulation process is a little tricky than in case of a plain
 </code></pre>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>min_sample_size(mde<span style="color:#f92672">=</span>EFFECT_SIZE <span style="color:#f92672">*</span> CONVERSION, var<span style="color:#f92672">=</span>test<span style="color:#f92672">.</span>variance, alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">0.1</span>, power<span style="color:#f92672">=</span><span style="color:#ae81ff">0.8</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>min_sample_size(mde<span style="color:#f92672">=</span>EFFECT_SIZE <span style="color:#f92672">*</span> CONVERSION, var<span style="color:#f92672">=</span>test<span style="color:#f92672">.</span>variance, alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">0.1</span>, power<span style="color:#f92672">=</span><span style="color:#ae81ff">0.8</span>)
 </span></span></code></pre></div></details>
 <pre><code>207983
 </code></pre>
@@ -401,8 +409,8 @@ This time the data simulation process is a little tricky than in case of a plain
 <p>Let&rsquo;s design a procedure to look at the power in case of early stopping for different time frames and as a good habit it&rsquo;s always better to ensure the correctness of the criterion beforehand - so will measure that FWER is controlled accordingly as well.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#75715e"># it can by any negative number, that works just like a signal of the lack of conversion</span>
-</span></span><span style="display:flex;"><span>DEFAULT <span style="color:#f92672">=</span> <span style="color:#f92672">-</span><span style="color:#ae81ff">10</span>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#75715e"># it can by any negative number, that works just like a signal of the lack of conversion</span>
+</span></span><span style="display:flex"><span>DEFAULT <span style="color:#f92672">=</span> <span style="color:#f92672">-</span><span style="color:#ae81ff">10</span>
 </span></span></code></pre></div></details>
 <p>It is proposed to use some arbitrary extended Pareto distribution, that has a few characteristics</p>
 <ul>
@@ -412,32 +420,31 @@ This time the data simulation process is a little tricky than in case of a plain
 </ul>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">distribution</span>(conv_proba: float) <span style="color:#f92672">-&gt;</span> pm<span style="color:#f92672">.</span>pareto<span style="color:#f92672">.</span>ParetoExtended:
-</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Returns a possible distribution of a maturating metric
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Args:
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        conv_proba: ultimate share of conversions
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        equals to: 1 - the share of users who will not convert
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> pm<span style="color:#f92672">.</span>pareto<span style="color:#f92672">.</span>ParetoExtended(
-</span></span><span style="display:flex;"><span>        alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">1.136</span>,
-</span></span><span style="display:flex;"><span>        loc<span style="color:#f92672">=-</span><span style="color:#ae81ff">4.475</span>,
-</span></span><span style="display:flex;"><span>        scale<span style="color:#f92672">=</span><span style="color:#ae81ff">2.981</span>,
-</span></span><span style="display:flex;"><span>        default_value<span style="color:#f92672">=</span>DEFAULT,
-</span></span><span style="display:flex;"><span>        default_proba<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span><span style="color:#f92672">-</span>conv_proba,
-</span></span><span style="display:flex;"><span>    )
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>f <span style="color:#f92672">=</span> distribution(<span style="color:#ae81ff">1.0</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>plot_maturating_curve(f, xmin<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>, ymin<span style="color:#f92672">=</span><span style="color:#ae81ff">0.4</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> idx, val <span style="color:#f92672">in</span> enumerate([f<span style="color:#f92672">.</span>cdf(x) <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">6</span>, <span style="color:#ae81ff">22</span>, <span style="color:#ae81ff">7</span>)]):
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>val<span style="color:#e6db74">:</span><span style="color:#e6db74">.0%</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> of conversions happen during </span><span style="color:#e6db74">{</span><span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> idx<span style="color:#e6db74">}</span><span style="color:#e6db74"> week</span><span style="color:#e6db74">{</span><span style="color:#e6db74">&#39;s&#39;</span> <span style="color:#66d9ef">if</span> idx <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span> <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#39;&#39;</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">distribution</span>(conv_proba: float) <span style="color:#f92672">-&gt;</span> pm<span style="color:#f92672">.</span>pareto<span style="color:#f92672">.</span>ParetoExtended:
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Returns a possible distribution of a maturating metric
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Args:
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        conv_proba: ultimate share of conversions
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        equals to: 1 - the share of users who will not convert
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> pm<span style="color:#f92672">.</span>pareto<span style="color:#f92672">.</span>ParetoExtended(
+</span></span><span style="display:flex"><span>        alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">1.136</span>,
+</span></span><span style="display:flex"><span>        loc<span style="color:#f92672">=-</span><span style="color:#ae81ff">4.475</span>,
+</span></span><span style="display:flex"><span>        scale<span style="color:#f92672">=</span><span style="color:#ae81ff">2.981</span>,
+</span></span><span style="display:flex"><span>        default_value<span style="color:#f92672">=</span>DEFAULT,
+</span></span><span style="display:flex"><span>        default_proba<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span><span style="color:#f92672">-</span>conv_proba,
+</span></span><span style="display:flex"><span>    )
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>f <span style="color:#f92672">=</span> distribution(<span style="color:#ae81ff">1.0</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>plot_maturating_curve(f, xmin<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>, ymin<span style="color:#f92672">=</span><span style="color:#ae81ff">0.4</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">for</span> idx, val <span style="color:#f92672">in</span> enumerate([f<span style="color:#f92672">.</span>cdf(x) <span style="color:#66d9ef">for</span> x <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">6</span>, <span style="color:#ae81ff">22</span>, <span style="color:#ae81ff">7</span>)]):
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>val<span style="color:#e6db74">:</span><span style="color:#e6db74">.0%</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> of conversions happen during </span><span style="color:#e6db74">{</span><span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> idx<span style="color:#e6db74">}</span><span style="color:#e6db74"> week</span><span style="color:#e6db74">{</span><span style="color:#e6db74">&#39;s&#39;</span> <span style="color:#66d9ef">if</span> idx <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span> <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#39;&#39;</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
 </span></span></code></pre></div></details>
-<p><img loading="lazy" src="MaturityResearch_files/figure-markdown_strict/cell-11-output-1.png" alt=""  />
-</p>
+<p><img decoding="async" height="455" loading="lazy" src="/posts/maturing-conversions/MaturityResearch_files/figure-markdown_strict/cell-11-output-1.png" width="576"></p>
 <pre><code>76% of conversions happen during 1 week
 87% of conversions happen during 2 weeks
 91% of conversions happen during 3 weeks
@@ -447,111 +454,111 @@ This time the data simulation process is a little tricky than in case of a plain
 Simplifying the code, Monte Carlo procedure is wrapped into a function with all the necessary parameters supplied as arguments.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">generate_sample</span>(
-</span></span><span style="display:flex;"><span>    conv_proba: float,
-</span></span><span style="display:flex;"><span>    exp_duration: int,
-</span></span><span style="display:flex;"><span>    users_per_day: int,
-</span></span><span style="display:flex;"><span>) <span style="color:#f92672">-&gt;</span> int:
-</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Build a sample of bernoulli random variable where
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    1 = conversion happened during the time of an experiment
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    0 = conversion wouldn&#39;t happen at all or only after we stopped and draw a conclusion
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    The output is the sum of the sample = total number of conversions
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Args:
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        conv_proba: ultimate share of conversions
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        exp_duration: experiment duration (days)
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        users_per_day: number of users received per day
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Returns:
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        int: number of registered conversions
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    rv <span style="color:#f92672">=</span> distribution(conv_proba)
-</span></span><span style="display:flex;"><span>    conversions <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> day <span style="color:#f92672">in</span> range(exp_duration):
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>        data <span style="color:#f92672">=</span> rv<span style="color:#f92672">.</span>rvs(users_per_day)
-</span></span><span style="display:flex;"><span>        conversions <span style="color:#f92672">+=</span> sum((data <span style="color:#f92672">&gt;</span> DEFAULT) <span style="color:#f92672">&amp;</span> (data <span style="color:#f92672">&lt;=</span> day))
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> conversions
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">monte_carlo</span>(
-</span></span><span style="display:flex;"><span>    aa_test: bool <span style="color:#f92672">=</span> <span style="color:#66d9ef">True</span>,
-</span></span><span style="display:flex;"><span>    verbose: bool <span style="color:#f92672">=</span> <span style="color:#66d9ef">True</span>,
-</span></span><span style="display:flex;"><span>    n_iterations: int <span style="color:#f92672">=</span> <span style="color:#ae81ff">1_000</span>,
-</span></span><span style="display:flex;"><span>    exp_duration: int <span style="color:#f92672">=</span> DURATION_DAYS,
-</span></span><span style="display:flex;"><span>    users_per_day: int <span style="color:#f92672">=</span> USERS_PER_DAY,
-</span></span><span style="display:flex;"><span>    p_general: float <span style="color:#f92672">=</span> CONVERSION,
-</span></span><span style="display:flex;"><span>    n_groups: int <span style="color:#f92672">=</span> N_GROUPS,
-</span></span><span style="display:flex;"><span>    effect_size: float <span style="color:#f92672">=</span> EFFECT_SIZE,
-</span></span><span style="display:flex;"><span>    alpha: float <span style="color:#f92672">=</span> <span style="color:#ae81ff">0.10</span>,
-</span></span><span style="display:flex;"><span>    <span style="color:#f92672">**</span>kwargs,
-</span></span><span style="display:flex;"><span>) <span style="color:#f92672">-&gt;</span> tuple:
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    input <span style="color:#f92672">=</span> dict<span style="color:#f92672">.</span>fromkeys([<span style="color:#e6db74">&#34;base&#34;</span>, <span style="color:#e6db74">&#34;target&#34;</span>, <span style="color:#e6db74">&#34;names&#34;</span>, <span style="color:#e6db74">&#34;variant&#34;</span>])
-</span></span><span style="display:flex;"><span>    input[<span style="color:#e6db74">&#34;names&#34;</span>] <span style="color:#f92672">=</span> [chr(ord(<span style="color:#e6db74">&#34;A&#34;</span>) <span style="color:#f92672">+</span> i) <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(n_groups)]
-</span></span><span style="display:flex;"><span>    input[<span style="color:#e6db74">&#34;variant&#34;</span>] <span style="color:#f92672">=</span> input[<span style="color:#e6db74">&#34;names&#34;</span>][<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    dunnett_positives <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>    z_positives <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(n_iterations):
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>        input[<span style="color:#e6db74">&#34;base&#34;</span>] <span style="color:#f92672">=</span> [exp_duration <span style="color:#f92672">*</span> users_per_day] <span style="color:#f92672">*</span> n_groups
-</span></span><span style="display:flex;"><span>        input[<span style="color:#e6db74">&#34;target&#34;</span>] <span style="color:#f92672">=</span> [
-</span></span><span style="display:flex;"><span>            generate_sample(
-</span></span><span style="display:flex;"><span>                p_general,
-</span></span><span style="display:flex;"><span>                exp_duration,
-</span></span><span style="display:flex;"><span>                users_per_day,
-</span></span><span style="display:flex;"><span>                <span style="color:#f92672">**</span>kwargs
-</span></span><span style="display:flex;"><span>            ) <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(n_groups <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>)
-</span></span><span style="display:flex;"><span>        ]
-</span></span><span style="display:flex;"><span>        input[<span style="color:#e6db74">&#34;target&#34;</span>] <span style="color:#f92672">+=</span> [
-</span></span><span style="display:flex;"><span>            generate_sample(
-</span></span><span style="display:flex;"><span>                p_general <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> effect_size <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> aa_test)),
-</span></span><span style="display:flex;"><span>                exp_duration,
-</span></span><span style="display:flex;"><span>                users_per_day,
-</span></span><span style="display:flex;"><span>                <span style="color:#f92672">**</span>kwargs
-</span></span><span style="display:flex;"><span>            )
-</span></span><span style="display:flex;"><span>        ]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>        dunnett_test <span style="color:#f92672">=</span> ZDunnett(input, <span style="color:#e6db74">&#34;base&#34;</span>, <span style="color:#e6db74">&#34;target&#34;</span>, <span style="color:#e6db74">&#34;names&#34;</span>, <span style="color:#e6db74">&#34;variant&#34;</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>        dunnett_p_value <span style="color:#f92672">=</span> dunnett_test<span style="color:#f92672">.</span>groups_results(alternative<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;two-sided&#34;</span>)[<span style="color:#e6db74">&#34;p-value&#34;</span>]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> aa_test:
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> max(dunnett_p_value <span style="color:#f92672">&lt;=</span> alpha):
-</span></span><span style="display:flex;"><span>                dunnett_positives <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">else</span>:
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">if</span> isinstance(dunnett_p_value, np<span style="color:#f92672">.</span>ndarray) <span style="color:#f92672">and</span> dunnett_p_value[<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>] <span style="color:#f92672">&lt;=</span> alpha:
-</span></span><span style="display:flex;"><span>                dunnett_positives <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">elif</span> isinstance(dunnett_p_value, np<span style="color:#f92672">.</span>float64) <span style="color:#f92672">and</span> dunnett_p_value <span style="color:#f92672">&lt;=</span> alpha:
-</span></span><span style="display:flex;"><span>                dunnett_positives <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
-</span></span><span style="display:flex;"><span>            
-</span></span><span style="display:flex;"><span>    dl, dr <span style="color:#f92672">=</span> proportion_confint(count<span style="color:#f92672">=</span>dunnett_positives, nobs<span style="color:#f92672">=</span>n_iterations, alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">0.10</span>, method<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;wilson&#39;</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> verbose:
-</span></span><span style="display:flex;"><span>        buffer_window <span style="color:#f92672">=</span> kwargs<span style="color:#f92672">.</span>get(<span style="color:#e6db74">&#34;extra_waiting_days&#34;</span>)
-</span></span><span style="display:flex;"><span>        baking_window <span style="color:#f92672">=</span> kwargs<span style="color:#f92672">.</span>get(<span style="color:#e6db74">&#34;baking_window&#34;</span>)
-</span></span><span style="display:flex;"><span>        print (
-</span></span><span style="display:flex;"><span>            <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span><span style="color:#e6db74">&#39;FPR &#39;</span> <span style="color:#66d9ef">if</span> aa_test <span style="color:#66d9ef">else</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;TPR of </span><span style="color:#e6db74">{</span>effect_size<span style="color:#e6db74">:</span><span style="color:#e6db74">.0%</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> effect size </span><span style="color:#e6db74">{</span>chr(<span style="color:#ae81ff">10</span>)<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
-</span></span><span style="display:flex;"><span>            <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;for </span><span style="color:#e6db74">{</span>exp_duration<span style="color:#e6db74">}</span><span style="color:#e6db74">-day&#39;s experiment&#34;</span>
-</span></span><span style="display:flex;"><span>            <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span><span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;</span><span style="color:#e6db74">{</span>chr(<span style="color:#ae81ff">10</span>)<span style="color:#e6db74">}</span><span style="color:#e6db74">with </span><span style="color:#e6db74">{</span>buffer_window<span style="color:#e6db74">}</span><span style="color:#e6db74"> buffer days in the end&#39;</span> <span style="color:#66d9ef">if</span> buffer_window <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#39;&#39;</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
-</span></span><span style="display:flex;"><span>            <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span><span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;</span><span style="color:#e6db74">{</span>chr(<span style="color:#ae81ff">10</span>)<span style="color:#e6db74">}</span><span style="color:#e6db74">with baking window of </span><span style="color:#e6db74">{</span>baking_window<span style="color:#e6db74">}</span><span style="color:#e6db74"> days&#39;</span> <span style="color:#66d9ef">if</span> baking_window <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#39;&#39;</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
-</span></span><span style="display:flex;"><span>            <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>chr(<span style="color:#ae81ff">10</span>)<span style="color:#e6db74">}</span><span style="color:#e6db74">where </span><span style="color:#e6db74">{</span>users_per_day<span style="color:#e6db74">:</span><span style="color:#e6db74">,</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> users are exposed per day:</span><span style="color:#e6db74">{</span>chr(<span style="color:#ae81ff">10</span>)<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
-</span></span><span style="display:flex;"><span>            <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34; </span><span style="color:#e6db74">{</span>dunnett_positives <span style="color:#f92672">/</span> n_iterations<span style="color:#e6db74">:</span><span style="color:#e6db74">.3f</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> ± </span><span style="color:#e6db74">{</span>(dr <span style="color:#f92672">-</span> dl) <span style="color:#f92672">/</span> <span style="color:#ae81ff">2</span><span style="color:#e6db74">:</span><span style="color:#e6db74">.3f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
-</span></span><span style="display:flex;"><span>        )
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> [dl, dunnett_positives <span style="color:#f92672">/</span> n_iterations, dr]
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">generate_sample</span>(
+</span></span><span style="display:flex"><span>    conv_proba: float,
+</span></span><span style="display:flex"><span>    exp_duration: int,
+</span></span><span style="display:flex"><span>    users_per_day: int,
+</span></span><span style="display:flex"><span>) <span style="color:#f92672">-&gt;</span> int:
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Build a sample of bernoulli random variable where
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    1 = conversion happened during the time of an experiment
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    0 = conversion wouldn&#39;t happen at all or only after we stopped and draw a conclusion
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    The output is the sum of the sample = total number of conversions
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Args:
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        conv_proba: ultimate share of conversions
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        exp_duration: experiment duration (days)
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        users_per_day: number of users received per day
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Returns:
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        int: number of registered conversions
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    rv <span style="color:#f92672">=</span> distribution(conv_proba)
+</span></span><span style="display:flex"><span>    conversions <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">for</span> day <span style="color:#f92672">in</span> range(exp_duration):
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>        data <span style="color:#f92672">=</span> rv<span style="color:#f92672">.</span>rvs(users_per_day)
+</span></span><span style="display:flex"><span>        conversions <span style="color:#f92672">+=</span> sum((data <span style="color:#f92672">&gt;</span> DEFAULT) <span style="color:#f92672">&amp;</span> (data <span style="color:#f92672">&lt;=</span> day))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> conversions
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">monte_carlo</span>(
+</span></span><span style="display:flex"><span>    aa_test: bool <span style="color:#f92672">=</span> <span style="color:#66d9ef">True</span>,
+</span></span><span style="display:flex"><span>    verbose: bool <span style="color:#f92672">=</span> <span style="color:#66d9ef">True</span>,
+</span></span><span style="display:flex"><span>    n_iterations: int <span style="color:#f92672">=</span> <span style="color:#ae81ff">1_000</span>,
+</span></span><span style="display:flex"><span>    exp_duration: int <span style="color:#f92672">=</span> DURATION_DAYS,
+</span></span><span style="display:flex"><span>    users_per_day: int <span style="color:#f92672">=</span> USERS_PER_DAY,
+</span></span><span style="display:flex"><span>    p_general: float <span style="color:#f92672">=</span> CONVERSION,
+</span></span><span style="display:flex"><span>    n_groups: int <span style="color:#f92672">=</span> N_GROUPS,
+</span></span><span style="display:flex"><span>    effect_size: float <span style="color:#f92672">=</span> EFFECT_SIZE,
+</span></span><span style="display:flex"><span>    alpha: float <span style="color:#f92672">=</span> <span style="color:#ae81ff">0.10</span>,
+</span></span><span style="display:flex"><span>    <span style="color:#f92672">**</span>kwargs,
+</span></span><span style="display:flex"><span>) <span style="color:#f92672">-&gt;</span> tuple:
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    input <span style="color:#f92672">=</span> dict<span style="color:#f92672">.</span>fromkeys([<span style="color:#e6db74">&#34;base&#34;</span>, <span style="color:#e6db74">&#34;target&#34;</span>, <span style="color:#e6db74">&#34;names&#34;</span>, <span style="color:#e6db74">&#34;variant&#34;</span>])
+</span></span><span style="display:flex"><span>    input[<span style="color:#e6db74">&#34;names&#34;</span>] <span style="color:#f92672">=</span> [chr(ord(<span style="color:#e6db74">&#34;A&#34;</span>) <span style="color:#f92672">+</span> i) <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(n_groups)]
+</span></span><span style="display:flex"><span>    input[<span style="color:#e6db74">&#34;variant&#34;</span>] <span style="color:#f92672">=</span> input[<span style="color:#e6db74">&#34;names&#34;</span>][<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>]
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    dunnett_positives <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex"><span>    z_positives <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(n_iterations):
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>        input[<span style="color:#e6db74">&#34;base&#34;</span>] <span style="color:#f92672">=</span> [exp_duration <span style="color:#f92672">*</span> users_per_day] <span style="color:#f92672">*</span> n_groups
+</span></span><span style="display:flex"><span>        input[<span style="color:#e6db74">&#34;target&#34;</span>] <span style="color:#f92672">=</span> [
+</span></span><span style="display:flex"><span>            generate_sample(
+</span></span><span style="display:flex"><span>                p_general,
+</span></span><span style="display:flex"><span>                exp_duration,
+</span></span><span style="display:flex"><span>                users_per_day,
+</span></span><span style="display:flex"><span>                <span style="color:#f92672">**</span>kwargs
+</span></span><span style="display:flex"><span>            ) <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(n_groups <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex"><span>        ]
+</span></span><span style="display:flex"><span>        input[<span style="color:#e6db74">&#34;target&#34;</span>] <span style="color:#f92672">+=</span> [
+</span></span><span style="display:flex"><span>            generate_sample(
+</span></span><span style="display:flex"><span>                p_general <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> effect_size <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> aa_test)),
+</span></span><span style="display:flex"><span>                exp_duration,
+</span></span><span style="display:flex"><span>                users_per_day,
+</span></span><span style="display:flex"><span>                <span style="color:#f92672">**</span>kwargs
+</span></span><span style="display:flex"><span>            )
+</span></span><span style="display:flex"><span>        ]
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>        dunnett_test <span style="color:#f92672">=</span> ZDunnett(input, <span style="color:#e6db74">&#34;base&#34;</span>, <span style="color:#e6db74">&#34;target&#34;</span>, <span style="color:#e6db74">&#34;names&#34;</span>, <span style="color:#e6db74">&#34;variant&#34;</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>        dunnett_p_value <span style="color:#f92672">=</span> dunnett_test<span style="color:#f92672">.</span>groups_results(alternative<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;two-sided&#34;</span>)[<span style="color:#e6db74">&#34;p-value&#34;</span>]
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">if</span> aa_test:
+</span></span><span style="display:flex"><span>            <span style="color:#66d9ef">if</span> max(dunnett_p_value <span style="color:#f92672">&lt;=</span> alpha):
+</span></span><span style="display:flex"><span>                dunnett_positives <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex"><span>            <span style="color:#66d9ef">if</span> isinstance(dunnett_p_value, np<span style="color:#f92672">.</span>ndarray) <span style="color:#f92672">and</span> dunnett_p_value[<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>] <span style="color:#f92672">&lt;=</span> alpha:
+</span></span><span style="display:flex"><span>                dunnett_positives <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex"><span>            <span style="color:#66d9ef">elif</span> isinstance(dunnett_p_value, np<span style="color:#f92672">.</span>float64) <span style="color:#f92672">and</span> dunnett_p_value <span style="color:#f92672">&lt;=</span> alpha:
+</span></span><span style="display:flex"><span>                dunnett_positives <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex"><span>            
+</span></span><span style="display:flex"><span>    dl, dr <span style="color:#f92672">=</span> proportion_confint(count<span style="color:#f92672">=</span>dunnett_positives, nobs<span style="color:#f92672">=</span>n_iterations, alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">0.10</span>, method<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;wilson&#39;</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">if</span> verbose:
+</span></span><span style="display:flex"><span>        buffer_window <span style="color:#f92672">=</span> kwargs<span style="color:#f92672">.</span>get(<span style="color:#e6db74">&#34;extra_waiting_days&#34;</span>)
+</span></span><span style="display:flex"><span>        baking_window <span style="color:#f92672">=</span> kwargs<span style="color:#f92672">.</span>get(<span style="color:#e6db74">&#34;baking_window&#34;</span>)
+</span></span><span style="display:flex"><span>        print (
+</span></span><span style="display:flex"><span>            <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span><span style="color:#e6db74">&#39;FPR &#39;</span> <span style="color:#66d9ef">if</span> aa_test <span style="color:#66d9ef">else</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;TPR of </span><span style="color:#e6db74">{</span>effect_size<span style="color:#e6db74">:</span><span style="color:#e6db74">.0%</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> effect size </span><span style="color:#e6db74">{</span>chr(<span style="color:#ae81ff">10</span>)<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex"><span>            <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;for </span><span style="color:#e6db74">{</span>exp_duration<span style="color:#e6db74">}</span><span style="color:#e6db74">-day&#39;s experiment&#34;</span>
+</span></span><span style="display:flex"><span>            <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span><span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;</span><span style="color:#e6db74">{</span>chr(<span style="color:#ae81ff">10</span>)<span style="color:#e6db74">}</span><span style="color:#e6db74">with </span><span style="color:#e6db74">{</span>buffer_window<span style="color:#e6db74">}</span><span style="color:#e6db74"> buffer days in the end&#39;</span> <span style="color:#66d9ef">if</span> buffer_window <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#39;&#39;</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex"><span>            <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span><span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;</span><span style="color:#e6db74">{</span>chr(<span style="color:#ae81ff">10</span>)<span style="color:#e6db74">}</span><span style="color:#e6db74">with baking window of </span><span style="color:#e6db74">{</span>baking_window<span style="color:#e6db74">}</span><span style="color:#e6db74"> days&#39;</span> <span style="color:#66d9ef">if</span> baking_window <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#39;&#39;</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex"><span>            <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>chr(<span style="color:#ae81ff">10</span>)<span style="color:#e6db74">}</span><span style="color:#e6db74">where </span><span style="color:#e6db74">{</span>users_per_day<span style="color:#e6db74">:</span><span style="color:#e6db74">,</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> users are exposed per day:</span><span style="color:#e6db74">{</span>chr(<span style="color:#ae81ff">10</span>)<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex"><span>            <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34; </span><span style="color:#e6db74">{</span>dunnett_positives <span style="color:#f92672">/</span> n_iterations<span style="color:#e6db74">:</span><span style="color:#e6db74">.3f</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> ± </span><span style="color:#e6db74">{</span>(dr <span style="color:#f92672">-</span> dl) <span style="color:#f92672">/</span> <span style="color:#ae81ff">2</span><span style="color:#e6db74">:</span><span style="color:#e6db74">.3f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex"><span>        )
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> [dl, dunnett_positives <span style="color:#f92672">/</span> n_iterations, dr]
 </span></span></code></pre></div></details>
 <h3 id="correctness">Correctness<a hidden class="anchor" aria-hidden="true" href="#correctness">#</a></h3>
 <p>It&rsquo;s never an excess to double check that the criterion that is used works as expected.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">%%</span>time
-</span></span><span style="display:flex;"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
-</span></span><span style="display:flex;"><span>_ <span style="color:#f92672">=</span> monte_carlo()
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">%%</span>time
+</span></span><span style="display:flex"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
+</span></span><span style="display:flex"><span>_ <span style="color:#f92672">=</span> monte_carlo()
 </span></span></code></pre></div></details>
 <pre><code>FPR for 21-day's experiment
 where 10,000 users are exposed per day:
@@ -564,9 +571,9 @@ Wall time: 8min 5s
 <p>In case of no pause after the latest visitor exposure - the power falls off to 60%, just a reminder that it supposed to be 80%, insane!</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">%%</span>time
-</span></span><span style="display:flex;"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
-</span></span><span style="display:flex;"><span>_ <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">%%</span>time
+</span></span><span style="display:flex"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
+</span></span><span style="display:flex"><span>_ <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>)
 </span></span></code></pre></div></details>
 <pre><code>TPR of 12% effect size 
 for 21-day's experiment
@@ -578,39 +585,39 @@ Wall time: 7min 32s
 <p>Let&rsquo;s explore what happens to the power if we are not in a hurry with conclusions.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">generate_sample</span>(
-</span></span><span style="display:flex;"><span>    conv_proba: float,
-</span></span><span style="display:flex;"><span>    exp_duration: int,
-</span></span><span style="display:flex;"><span>    users_per_day: int,
-</span></span><span style="display:flex;"><span>    extra_waiting_days: int,
-</span></span><span style="display:flex;"><span>) <span style="color:#f92672">-&gt;</span> int:
-</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Extra Args:
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        extra_waiting_days: how many days we wait until drawing a conclusion
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    rv <span style="color:#f92672">=</span> distribution(conv_proba)
-</span></span><span style="display:flex;"><span>    conversions <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> day <span style="color:#f92672">in</span> range(exp_duration):
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>        data <span style="color:#f92672">=</span> rv<span style="color:#f92672">.</span>rvs(users_per_day)
-</span></span><span style="display:flex;"><span>        conversions <span style="color:#f92672">+=</span> sum((data <span style="color:#f92672">&gt;</span> DEFAULT) <span style="color:#f92672">&amp;</span> (data <span style="color:#f92672">&lt;=</span> day <span style="color:#f92672">+</span> extra_waiting_days))
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> conversions
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">generate_sample</span>(
+</span></span><span style="display:flex"><span>    conv_proba: float,
+</span></span><span style="display:flex"><span>    exp_duration: int,
+</span></span><span style="display:flex"><span>    users_per_day: int,
+</span></span><span style="display:flex"><span>    extra_waiting_days: int,
+</span></span><span style="display:flex"><span>) <span style="color:#f92672">-&gt;</span> int:
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Extra Args:
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        extra_waiting_days: how many days we wait until drawing a conclusion
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    rv <span style="color:#f92672">=</span> distribution(conv_proba)
+</span></span><span style="display:flex"><span>    conversions <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">for</span> day <span style="color:#f92672">in</span> range(exp_duration):
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>        data <span style="color:#f92672">=</span> rv<span style="color:#f92672">.</span>rvs(users_per_day)
+</span></span><span style="display:flex"><span>        conversions <span style="color:#f92672">+=</span> sum((data <span style="color:#f92672">&gt;</span> DEFAULT) <span style="color:#f92672">&amp;</span> (data <span style="color:#f92672">&lt;=</span> day <span style="color:#f92672">+</span> extra_waiting_days))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> conversions
 </span></span></code></pre></div></details>
 <p>A new way to generate a sample provides and extra opportunity to select how many days we&rsquo;re ready to wait until the experiment is finished.
 Be careful as the code below takes time!</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">%%</span>time
-</span></span><span style="display:flex;"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>power_with_waiting <span style="color:#f92672">=</span> []
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> to_wait_for <span style="color:#f92672">in</span> tqdm(range(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">22</span>, <span style="color:#ae81ff">2</span>)):
-</span></span><span style="display:flex;"><span>    result <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, verbose<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, extra_waiting_days<span style="color:#f92672">=</span>to_wait_for)
-</span></span><span style="display:flex;"><span>    power_with_waiting<span style="color:#f92672">.</span>append(result)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">%%</span>time
+</span></span><span style="display:flex"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>power_with_waiting <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">for</span> to_wait_for <span style="color:#f92672">in</span> tqdm(range(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">22</span>, <span style="color:#ae81ff">2</span>)):
+</span></span><span style="display:flex"><span>    result <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, verbose<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, extra_waiting_days<span style="color:#f92672">=</span>to_wait_for)
+</span></span><span style="display:flex"><span>    power_with_waiting<span style="color:#f92672">.</span>append(result)
 </span></span></code></pre></div></details>
 <script type="application/vnd.jupyter.widget-view+json">
 {"model_id":"688ad45d75a045a3a805844a0061a3ea","version_major":2,"version_minor":0,"quarto_mimetype":"application/vnd.jupyter.widget-view+json"}
@@ -620,14 +627,14 @@ Wall time: 1h 17min 40s
 </code></pre>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">%%</span>time
-</span></span><span style="display:flex;"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>power_with_waiting_4weeks <span style="color:#f92672">=</span> []
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> to_wait_for <span style="color:#f92672">in</span> tqdm(range(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">22</span>, <span style="color:#ae81ff">2</span>)):
-</span></span><span style="display:flex;"><span>    result <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, verbose<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, exp_duration<span style="color:#f92672">=</span><span style="color:#ae81ff">28</span>, effect_size<span style="color:#f92672">=</span><span style="color:#ae81ff">0.10</span>, extra_waiting_days<span style="color:#f92672">=</span>to_wait_for)
-</span></span><span style="display:flex;"><span>    power_with_waiting_4weeks<span style="color:#f92672">.</span>append(result)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">%%</span>time
+</span></span><span style="display:flex"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>power_with_waiting_4weeks <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">for</span> to_wait_for <span style="color:#f92672">in</span> tqdm(range(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">22</span>, <span style="color:#ae81ff">2</span>)):
+</span></span><span style="display:flex"><span>    result <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, verbose<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, exp_duration<span style="color:#f92672">=</span><span style="color:#ae81ff">28</span>, effect_size<span style="color:#f92672">=</span><span style="color:#ae81ff">0.10</span>, extra_waiting_days<span style="color:#f92672">=</span>to_wait_for)
+</span></span><span style="display:flex"><span>    power_with_waiting_4weeks<span style="color:#f92672">.</span>append(result)
 </span></span></code></pre></div></details>
 <script type="application/vnd.jupyter.widget-view+json">
 {"model_id":"ca3184db00364f349af039725caa487d","version_major":2,"version_minor":0,"quarto_mimetype":"application/vnd.jupyter.widget-view+json"}
@@ -639,89 +646,89 @@ Wall time: 1h 37min 56s
 We lose about 10 percentage points of the power if we are not ready to wait yet another week.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> plotly.express <span style="color:#66d9ef">as</span> px
-</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> plotly.graph_objs <span style="color:#66d9ef">as</span> go
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">hex2rgba</span>(hex, alpha):
-</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Convert plotly hex colors to rgb and enables transparency adjustment
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
-</span></span><span style="display:flex;"><span>    col_hex <span style="color:#f92672">=</span> hex<span style="color:#f92672">.</span>lstrip(<span style="color:#e6db74">&#39;#&#39;</span>)
-</span></span><span style="display:flex;"><span>    col_rgb <span style="color:#f92672">=</span> tuple(int(col_hex[i : i <span style="color:#f92672">+</span> <span style="color:#ae81ff">2</span>], <span style="color:#ae81ff">16</span>) <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> (<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">4</span>))
-</span></span><span style="display:flex;"><span>    col_rgb <span style="color:#f92672">+=</span> (alpha,)
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#39;rgba&#39;</span> <span style="color:#f92672">+</span> str(col_rgb)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">get_new_color</span>(colors):
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">while</span> <span style="color:#66d9ef">True</span>:
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">for</span> color <span style="color:#f92672">in</span> colors:
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">yield</span> color
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>colors_list <span style="color:#f92672">=</span> px<span style="color:#f92672">.</span>colors<span style="color:#f92672">.</span>qualitative<span style="color:#f92672">.</span>Plotly
-</span></span><span style="display:flex;"><span>rgba_colors <span style="color:#f92672">=</span> [hex2rgba(color, alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">0.5</span>) <span style="color:#66d9ef">for</span> color <span style="color:#f92672">in</span> colors_list]
-</span></span><span style="display:flex;"><span>palette <span style="color:#f92672">=</span> get_new_color(rgba_colors)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">add_chart</span>(figure, data, title<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>, showtitle<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>):
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    x <span style="color:#f92672">=</span> list(range(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">22</span>, <span style="color:#ae81ff">2</span>))
-</span></span><span style="display:flex;"><span>    color <span style="color:#f92672">=</span> next(palette)
-</span></span><span style="display:flex;"><span>    
-</span></span><span style="display:flex;"><span>    figure<span style="color:#f92672">.</span>add_trace(
-</span></span><span style="display:flex;"><span>        go<span style="color:#f92672">.</span>Scatter(
-</span></span><span style="display:flex;"><span>            name<span style="color:#f92672">=</span>title <span style="color:#66d9ef">if</span> title <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#34;Point Estimate&#34;</span>,
-</span></span><span style="display:flex;"><span>            x<span style="color:#f92672">=</span>x,
-</span></span><span style="display:flex;"><span>            y<span style="color:#f92672">=</span>[v[<span style="color:#ae81ff">1</span>] <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> data],
-</span></span><span style="display:flex;"><span>            mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;lines&#39;</span>,
-</span></span><span style="display:flex;"><span>            line<span style="color:#f92672">=</span>dict(color<span style="color:#f92672">=</span>color),
-</span></span><span style="display:flex;"><span>            showlegend<span style="color:#f92672">=</span>showtitle,
-</span></span><span style="display:flex;"><span>        ),
-</span></span><span style="display:flex;"><span>    )
-</span></span><span style="display:flex;"><span>    figure<span style="color:#f92672">.</span>add_trace(
-</span></span><span style="display:flex;"><span>        go<span style="color:#f92672">.</span>Scatter(
-</span></span><span style="display:flex;"><span>            name<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;Upper Bound&#39;</span>,
-</span></span><span style="display:flex;"><span>            x<span style="color:#f92672">=</span>x,
-</span></span><span style="display:flex;"><span>            y<span style="color:#f92672">=</span>[v[<span style="color:#ae81ff">2</span>] <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> data],
-</span></span><span style="display:flex;"><span>            mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;lines&#39;</span>,
-</span></span><span style="display:flex;"><span>            line<span style="color:#f92672">=</span>dict(width<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>),
-</span></span><span style="display:flex;"><span>            marker<span style="color:#f92672">=</span>dict(color<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;#444&#34;</span>),
-</span></span><span style="display:flex;"><span>            hovertemplate<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;%</span><span style="color:#e6db74">{y:.3f}</span><span style="color:#e6db74">&#34;</span>,
-</span></span><span style="display:flex;"><span>            showlegend<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>,
-</span></span><span style="display:flex;"><span>        ),
-</span></span><span style="display:flex;"><span>    )
-</span></span><span style="display:flex;"><span>    figure<span style="color:#f92672">.</span>add_trace(
-</span></span><span style="display:flex;"><span>        go<span style="color:#f92672">.</span>Scatter(
-</span></span><span style="display:flex;"><span>            name<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;Lower Bound&#39;</span>,
-</span></span><span style="display:flex;"><span>            x<span style="color:#f92672">=</span>x,
-</span></span><span style="display:flex;"><span>            y<span style="color:#f92672">=</span>[v[<span style="color:#ae81ff">0</span>] <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> data],
-</span></span><span style="display:flex;"><span>            mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;lines&#39;</span>,
-</span></span><span style="display:flex;"><span>            line<span style="color:#f92672">=</span>dict(width<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>),
-</span></span><span style="display:flex;"><span>            marker<span style="color:#f92672">=</span>dict(color<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;#444&#34;</span>),            
-</span></span><span style="display:flex;"><span>            hovertemplate<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;%</span><span style="color:#e6db74">{y:.3f}</span><span style="color:#e6db74">&#34;</span>,
-</span></span><span style="display:flex;"><span>            showlegend<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>,
-</span></span><span style="display:flex;"><span>            fillcolor<span style="color:#f92672">=</span>color,
-</span></span><span style="display:flex;"><span>            fill<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;tonexty&#39;</span>,
-</span></span><span style="display:flex;"><span>        ),
-</span></span><span style="display:flex;"><span>    )
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>figure <span style="color:#f92672">=</span> go<span style="color:#f92672">.</span>Figure()
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>add_chart(figure, power_with_waiting)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>figure<span style="color:#f92672">.</span>update_xaxes(
-</span></span><span style="display:flex;"><span>    title_text<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;Days passed since the exposure was stopped until a conclusion was made&#34;</span>
-</span></span><span style="display:flex;"><span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>figure<span style="color:#f92672">.</span>update_layout(
-</span></span><span style="display:flex;"><span>    yaxis_title<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;True Positive Rate&#39;</span>,
-</span></span><span style="display:flex;"><span>    title<span style="color:#f92672">=</span>{
-</span></span><span style="display:flex;"><span>        <span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#ae81ff">0.5</span>,
-</span></span><span style="display:flex;"><span>        <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#39;Power of criterion&#39;</span>,
-</span></span><span style="display:flex;"><span>    },
-</span></span><span style="display:flex;"><span>    hovermode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;x&#34;</span>,
-</span></span><span style="display:flex;"><span>    template<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;plotly_dark&#34;</span>,
-</span></span><span style="display:flex;"><span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>figure<span style="color:#f92672">.</span>show()
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">import</span> plotly.express <span style="color:#66d9ef">as</span> px
+</span></span><span style="display:flex"><span><span style="color:#f92672">import</span> plotly.graph_objs <span style="color:#66d9ef">as</span> go
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">hex2rgba</span>(hex, alpha):
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Convert plotly hex colors to rgb and enables transparency adjustment
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>    col_hex <span style="color:#f92672">=</span> hex<span style="color:#f92672">.</span>lstrip(<span style="color:#e6db74">&#39;#&#39;</span>)
+</span></span><span style="display:flex"><span>    col_rgb <span style="color:#f92672">=</span> tuple(int(col_hex[i : i <span style="color:#f92672">+</span> <span style="color:#ae81ff">2</span>], <span style="color:#ae81ff">16</span>) <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> (<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">4</span>))
+</span></span><span style="display:flex"><span>    col_rgb <span style="color:#f92672">+=</span> (alpha,)
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#39;rgba&#39;</span> <span style="color:#f92672">+</span> str(col_rgb)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">get_new_color</span>(colors):
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">while</span> <span style="color:#66d9ef">True</span>:
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">for</span> color <span style="color:#f92672">in</span> colors:
+</span></span><span style="display:flex"><span>            <span style="color:#66d9ef">yield</span> color
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>colors_list <span style="color:#f92672">=</span> px<span style="color:#f92672">.</span>colors<span style="color:#f92672">.</span>qualitative<span style="color:#f92672">.</span>Plotly
+</span></span><span style="display:flex"><span>rgba_colors <span style="color:#f92672">=</span> [hex2rgba(color, alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">0.5</span>) <span style="color:#66d9ef">for</span> color <span style="color:#f92672">in</span> colors_list]
+</span></span><span style="display:flex"><span>palette <span style="color:#f92672">=</span> get_new_color(rgba_colors)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">add_chart</span>(figure, data, title<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>, showtitle<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>):
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    x <span style="color:#f92672">=</span> list(range(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">22</span>, <span style="color:#ae81ff">2</span>))
+</span></span><span style="display:flex"><span>    color <span style="color:#f92672">=</span> next(palette)
+</span></span><span style="display:flex"><span>    
+</span></span><span style="display:flex"><span>    figure<span style="color:#f92672">.</span>add_trace(
+</span></span><span style="display:flex"><span>        go<span style="color:#f92672">.</span>Scatter(
+</span></span><span style="display:flex"><span>            name<span style="color:#f92672">=</span>title <span style="color:#66d9ef">if</span> title <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#34;Point Estimate&#34;</span>,
+</span></span><span style="display:flex"><span>            x<span style="color:#f92672">=</span>x,
+</span></span><span style="display:flex"><span>            y<span style="color:#f92672">=</span>[v[<span style="color:#ae81ff">1</span>] <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> data],
+</span></span><span style="display:flex"><span>            mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;lines&#39;</span>,
+</span></span><span style="display:flex"><span>            line<span style="color:#f92672">=</span>dict(color<span style="color:#f92672">=</span>color),
+</span></span><span style="display:flex"><span>            showlegend<span style="color:#f92672">=</span>showtitle,
+</span></span><span style="display:flex"><span>        ),
+</span></span><span style="display:flex"><span>    )
+</span></span><span style="display:flex"><span>    figure<span style="color:#f92672">.</span>add_trace(
+</span></span><span style="display:flex"><span>        go<span style="color:#f92672">.</span>Scatter(
+</span></span><span style="display:flex"><span>            name<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;Upper Bound&#39;</span>,
+</span></span><span style="display:flex"><span>            x<span style="color:#f92672">=</span>x,
+</span></span><span style="display:flex"><span>            y<span style="color:#f92672">=</span>[v[<span style="color:#ae81ff">2</span>] <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> data],
+</span></span><span style="display:flex"><span>            mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;lines&#39;</span>,
+</span></span><span style="display:flex"><span>            line<span style="color:#f92672">=</span>dict(width<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>),
+</span></span><span style="display:flex"><span>            marker<span style="color:#f92672">=</span>dict(color<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;#444&#34;</span>),
+</span></span><span style="display:flex"><span>            hovertemplate<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;%</span><span style="color:#e6db74">{y:.3f}</span><span style="color:#e6db74">&#34;</span>,
+</span></span><span style="display:flex"><span>            showlegend<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>,
+</span></span><span style="display:flex"><span>        ),
+</span></span><span style="display:flex"><span>    )
+</span></span><span style="display:flex"><span>    figure<span style="color:#f92672">.</span>add_trace(
+</span></span><span style="display:flex"><span>        go<span style="color:#f92672">.</span>Scatter(
+</span></span><span style="display:flex"><span>            name<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;Lower Bound&#39;</span>,
+</span></span><span style="display:flex"><span>            x<span style="color:#f92672">=</span>x,
+</span></span><span style="display:flex"><span>            y<span style="color:#f92672">=</span>[v[<span style="color:#ae81ff">0</span>] <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> data],
+</span></span><span style="display:flex"><span>            mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;lines&#39;</span>,
+</span></span><span style="display:flex"><span>            line<span style="color:#f92672">=</span>dict(width<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>),
+</span></span><span style="display:flex"><span>            marker<span style="color:#f92672">=</span>dict(color<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;#444&#34;</span>),            
+</span></span><span style="display:flex"><span>            hovertemplate<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;%</span><span style="color:#e6db74">{y:.3f}</span><span style="color:#e6db74">&#34;</span>,
+</span></span><span style="display:flex"><span>            showlegend<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>,
+</span></span><span style="display:flex"><span>            fillcolor<span style="color:#f92672">=</span>color,
+</span></span><span style="display:flex"><span>            fill<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;tonexty&#39;</span>,
+</span></span><span style="display:flex"><span>        ),
+</span></span><span style="display:flex"><span>    )
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>figure <span style="color:#f92672">=</span> go<span style="color:#f92672">.</span>Figure()
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>add_chart(figure, power_with_waiting)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>figure<span style="color:#f92672">.</span>update_xaxes(
+</span></span><span style="display:flex"><span>    title_text<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;Days passed since the exposure was stopped until a conclusion was made&#34;</span>
+</span></span><span style="display:flex"><span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>figure<span style="color:#f92672">.</span>update_layout(
+</span></span><span style="display:flex"><span>    yaxis_title<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;True Positive Rate&#39;</span>,
+</span></span><span style="display:flex"><span>    title<span style="color:#f92672">=</span>{
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#ae81ff">0.5</span>,
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#39;Power of criterion&#39;</span>,
+</span></span><span style="display:flex"><span>    },
+</span></span><span style="display:flex"><span>    hovermode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;x&#34;</span>,
+</span></span><span style="display:flex"><span>    template<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;plotly_dark&#34;</span>,
+</span></span><span style="display:flex"><span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>figure<span style="color:#f92672">.</span>show()
 </span></span></code></pre></div></details>
 
 
@@ -736,46 +743,46 @@ In simple words a delay to maturation of the metric during the weekend is added,
 Of course it&rsquo;s intensely simplified example that only takes into account the first week of the maturation and doesn&rsquo;t account for users variation per day, the result speaks for itself though.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">generate_sample</span>(
-</span></span><span style="display:flex;"><span>    conv_proba: float,
-</span></span><span style="display:flex;"><span>    exp_duration: int,
-</span></span><span style="display:flex;"><span>    users_per_day: int,
-</span></span><span style="display:flex;"><span>    extra_waiting_days: int,
-</span></span><span style="display:flex;"><span>    weekday_exp_start: int,
-</span></span><span style="display:flex;"><span>) <span style="color:#f92672">-&gt;</span> int:
-</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Extra Args:
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        weekday_exp_start: number of a weekday in ISO format
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        From 1 through 7, where Monday = 1 and so on
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    rv <span style="color:#f92672">=</span> distribution(conv_proba)
-</span></span><span style="display:flex;"><span>    conversions <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> day <span style="color:#f92672">in</span> range(exp_duration):
-</span></span><span style="display:flex;"><span>        data <span style="color:#f92672">=</span> rv<span style="color:#f92672">.</span>rvs(users_per_day)
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> weekday_exp_start <span style="color:#f92672">and</span> (weekday_exp_start <span style="color:#f92672">+</span> day) <span style="color:#f92672">%</span> <span style="color:#ae81ff">6</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>:
-</span></span><span style="display:flex;"><span>            conversions <span style="color:#f92672">+=</span> sum((data <span style="color:#f92672">&gt;</span> DEFAULT) <span style="color:#f92672">&amp;</span> (data <span style="color:#f92672">+</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">&lt;=</span> day <span style="color:#f92672">+</span> extra_waiting_days))
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">elif</span> weekday_exp_start <span style="color:#f92672">and</span> (weekday_exp_start <span style="color:#f92672">+</span> day) <span style="color:#f92672">%</span> <span style="color:#ae81ff">7</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>:
-</span></span><span style="display:flex;"><span>            conversions <span style="color:#f92672">+=</span> sum((data <span style="color:#f92672">&gt;</span> DEFAULT) <span style="color:#f92672">&amp;</span> (data <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">&lt;=</span> day <span style="color:#f92672">+</span> extra_waiting_days))
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">else</span>:
-</span></span><span style="display:flex;"><span>            conversions <span style="color:#f92672">+=</span> sum((data <span style="color:#f92672">&gt;</span> DEFAULT) <span style="color:#f92672">&amp;</span> (data <span style="color:#f92672">&lt;=</span> day <span style="color:#f92672">+</span> extra_waiting_days))
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> conversions
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">generate_sample</span>(
+</span></span><span style="display:flex"><span>    conv_proba: float,
+</span></span><span style="display:flex"><span>    exp_duration: int,
+</span></span><span style="display:flex"><span>    users_per_day: int,
+</span></span><span style="display:flex"><span>    extra_waiting_days: int,
+</span></span><span style="display:flex"><span>    weekday_exp_start: int,
+</span></span><span style="display:flex"><span>) <span style="color:#f92672">-&gt;</span> int:
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Extra Args:
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        weekday_exp_start: number of a weekday in ISO format
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        From 1 through 7, where Monday = 1 and so on
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    rv <span style="color:#f92672">=</span> distribution(conv_proba)
+</span></span><span style="display:flex"><span>    conversions <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">for</span> day <span style="color:#f92672">in</span> range(exp_duration):
+</span></span><span style="display:flex"><span>        data <span style="color:#f92672">=</span> rv<span style="color:#f92672">.</span>rvs(users_per_day)
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">if</span> weekday_exp_start <span style="color:#f92672">and</span> (weekday_exp_start <span style="color:#f92672">+</span> day) <span style="color:#f92672">%</span> <span style="color:#ae81ff">6</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>:
+</span></span><span style="display:flex"><span>            conversions <span style="color:#f92672">+=</span> sum((data <span style="color:#f92672">&gt;</span> DEFAULT) <span style="color:#f92672">&amp;</span> (data <span style="color:#f92672">+</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">&lt;=</span> day <span style="color:#f92672">+</span> extra_waiting_days))
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">elif</span> weekday_exp_start <span style="color:#f92672">and</span> (weekday_exp_start <span style="color:#f92672">+</span> day) <span style="color:#f92672">%</span> <span style="color:#ae81ff">7</span> <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span>:
+</span></span><span style="display:flex"><span>            conversions <span style="color:#f92672">+=</span> sum((data <span style="color:#f92672">&gt;</span> DEFAULT) <span style="color:#f92672">&amp;</span> (data <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">&lt;=</span> day <span style="color:#f92672">+</span> extra_waiting_days))
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex"><span>            conversions <span style="color:#f92672">+=</span> sum((data <span style="color:#f92672">&gt;</span> DEFAULT) <span style="color:#f92672">&amp;</span> (data <span style="color:#f92672">&lt;=</span> day <span style="color:#f92672">+</span> extra_waiting_days))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> conversions
 </span></span></code></pre></div></details>
 <p>As a rule of thumb the experiments are run during the working week only and are analyzed during the working week, usually if one was run on the night from Monday to Tuesday it will be stopped on the corresponding night a few weeks later and analyzed on the next day.
 I suggest we reproducing this set up and assume we draw a conclusion at the next day after stopping (for simplicity you can imagine that we run all experiments at midnight).
 How the power of an experiment depends on a day of the week when it was run?</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">%%</span>time
-</span></span><span style="display:flex;"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>weekday_power <span style="color:#f92672">=</span> []
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> day_of_week <span style="color:#f92672">in</span> tqdm(range(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">6</span>)):
-</span></span><span style="display:flex;"><span>    result <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, verbose<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, extra_waiting_days<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>, weekday_exp_start<span style="color:#f92672">=</span>day_of_week)
-</span></span><span style="display:flex;"><span>    weekday_power<span style="color:#f92672">.</span>append(result)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">%%</span>time
+</span></span><span style="display:flex"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>weekday_power <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">for</span> day_of_week <span style="color:#f92672">in</span> tqdm(range(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">6</span>)):
+</span></span><span style="display:flex"><span>    result <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, verbose<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, extra_waiting_days<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>, weekday_exp_start<span style="color:#f92672">=</span>day_of_week)
+</span></span><span style="display:flex"><span>    weekday_power<span style="color:#f92672">.</span>append(result)
 </span></span></code></pre></div></details>
 <script type="application/vnd.jupyter.widget-view+json">
 {"model_id":"cddeaf2b36f248c1b0de1734f70ed54d","version_major":2,"version_minor":0,"quarto_mimetype":"application/vnd.jupyter.widget-view+json"}
@@ -785,29 +792,29 @@ Wall time: 33min 28s
 </code></pre>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> plotly.graph_objects <span style="color:#66d9ef">as</span> go
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>fig <span style="color:#f92672">=</span> go<span style="color:#f92672">.</span>Figure()
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>fig<span style="color:#f92672">.</span>add_trace(go<span style="color:#f92672">.</span>Bar(
-</span></span><span style="display:flex;"><span>    name<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;TPR&#39;</span>,
-</span></span><span style="display:flex;"><span>    x<span style="color:#f92672">=</span>[<span style="color:#e6db74">&#39;Mon&#39;</span>, <span style="color:#e6db74">&#39;Tue&#39;</span>, <span style="color:#e6db74">&#39;Wed&#39;</span>, <span style="color:#e6db74">&#39;Thu&#39;</span>, <span style="color:#e6db74">&#39;Fri&#39;</span>],
-</span></span><span style="display:flex;"><span>    y<span style="color:#f92672">=</span>[v[<span style="color:#ae81ff">1</span>] <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> weekday_power],
-</span></span><span style="display:flex;"><span>    marker_color<span style="color:#f92672">=</span>next(palette),
-</span></span><span style="display:flex;"><span>    error_y<span style="color:#f92672">=</span>dict(type<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;data&#39;</span>, array<span style="color:#f92672">=</span>[round(v[<span style="color:#ae81ff">1</span>] <span style="color:#f92672">-</span> v[<span style="color:#ae81ff">0</span>], <span style="color:#ae81ff">3</span>) <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> weekday_power]),
-</span></span><span style="display:flex;"><span>))
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>fig<span style="color:#f92672">.</span>update_layout(
-</span></span><span style="display:flex;"><span>    yaxis_title<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;True Positive Rate&#39;</span>,
-</span></span><span style="display:flex;"><span>    title<span style="color:#f92672">=</span>{
-</span></span><span style="display:flex;"><span>        <span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#ae81ff">0.5</span>,
-</span></span><span style="display:flex;"><span>        <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#39;Power of criterion&#39;</span>,
-</span></span><span style="display:flex;"><span>    },
-</span></span><span style="display:flex;"><span>    hovermode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;x&#34;</span>,
-</span></span><span style="display:flex;"><span>    template<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;plotly_dark&#34;</span>,
-</span></span><span style="display:flex;"><span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>fig<span style="color:#f92672">.</span>show()
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">import</span> plotly.graph_objects <span style="color:#66d9ef">as</span> go
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>fig <span style="color:#f92672">=</span> go<span style="color:#f92672">.</span>Figure()
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>fig<span style="color:#f92672">.</span>add_trace(go<span style="color:#f92672">.</span>Bar(
+</span></span><span style="display:flex"><span>    name<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;TPR&#39;</span>,
+</span></span><span style="display:flex"><span>    x<span style="color:#f92672">=</span>[<span style="color:#e6db74">&#39;Mon&#39;</span>, <span style="color:#e6db74">&#39;Tue&#39;</span>, <span style="color:#e6db74">&#39;Wed&#39;</span>, <span style="color:#e6db74">&#39;Thu&#39;</span>, <span style="color:#e6db74">&#39;Fri&#39;</span>],
+</span></span><span style="display:flex"><span>    y<span style="color:#f92672">=</span>[v[<span style="color:#ae81ff">1</span>] <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> weekday_power],
+</span></span><span style="display:flex"><span>    marker_color<span style="color:#f92672">=</span>next(palette),
+</span></span><span style="display:flex"><span>    error_y<span style="color:#f92672">=</span>dict(type<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;data&#39;</span>, array<span style="color:#f92672">=</span>[round(v[<span style="color:#ae81ff">1</span>] <span style="color:#f92672">-</span> v[<span style="color:#ae81ff">0</span>], <span style="color:#ae81ff">3</span>) <span style="color:#66d9ef">for</span> v <span style="color:#f92672">in</span> weekday_power]),
+</span></span><span style="display:flex"><span>))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>fig<span style="color:#f92672">.</span>update_layout(
+</span></span><span style="display:flex"><span>    yaxis_title<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;True Positive Rate&#39;</span>,
+</span></span><span style="display:flex"><span>    title<span style="color:#f92672">=</span>{
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#ae81ff">0.5</span>,
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#39;Power of criterion&#39;</span>,
+</span></span><span style="display:flex"><span>    },
+</span></span><span style="display:flex"><span>    hovermode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;x&#34;</span>,
+</span></span><span style="display:flex"><span>    template<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;plotly_dark&#34;</span>,
+</span></span><span style="display:flex"><span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>fig<span style="color:#f92672">.</span>show()
 </span></span></code></pre></div></details>
 
 
@@ -819,8 +826,8 @@ Wall time: 33min 28s
 <p>As expected, worst day of the week scenario is Monday, interesting what happens to the power if we&rsquo;re ready to wait with analysis for an extra week until the next Monday?</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
-</span></span><span style="display:flex;"><span>_ <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, extra_waiting_days<span style="color:#f92672">=</span><span style="color:#ae81ff">7</span>, weekday_exp_start<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
+</span></span><span style="display:flex"><span>_ <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, extra_waiting_days<span style="color:#f92672">=</span><span style="color:#ae81ff">7</span>, weekday_exp_start<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)
 </span></span></code></pre></div></details>
 <pre><code>TPR of 12% effect size 
 for 21-day's experiment
@@ -834,37 +841,37 @@ where 10,000 users are exposed per day:
 Let&rsquo;s compare such a &ldquo;cohort based&rdquo; approach power against the basis &ldquo;count everything that&rsquo;s converted so far&rdquo;.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">generate_sample</span>(
-</span></span><span style="display:flex;"><span>    conv_proba: float,
-</span></span><span style="display:flex;"><span>    exp_duration: int,
-</span></span><span style="display:flex;"><span>    users_per_day: int,
-</span></span><span style="display:flex;"><span>    baking_window: int,
-</span></span><span style="display:flex;"><span>) <span style="color:#f92672">-&gt;</span> int:
-</span></span><span style="display:flex;"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    Extra Args:
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">        baking_window: only count a conversion if it happens during this number of days
-</span></span></span><span style="display:flex;"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    rv <span style="color:#f92672">=</span> distribution(conv_proba)
-</span></span><span style="display:flex;"><span>    data <span style="color:#f92672">=</span> rv<span style="color:#f92672">.</span>rvs(users_per_day <span style="color:#f92672">*</span> exp_duration)
-</span></span><span style="display:flex;"><span>    conversions <span style="color:#f92672">=</span> sum((data <span style="color:#f92672">&gt;</span> DEFAULT) <span style="color:#f92672">&amp;</span> (data <span style="color:#f92672">&lt;</span> baking_window))
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> conversions
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">generate_sample</span>(
+</span></span><span style="display:flex"><span>    conv_proba: float,
+</span></span><span style="display:flex"><span>    exp_duration: int,
+</span></span><span style="display:flex"><span>    users_per_day: int,
+</span></span><span style="display:flex"><span>    baking_window: int,
+</span></span><span style="display:flex"><span>) <span style="color:#f92672">-&gt;</span> int:
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Extra Args:
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">        baking_window: only count a conversion if it happens during this number of days
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    rv <span style="color:#f92672">=</span> distribution(conv_proba)
+</span></span><span style="display:flex"><span>    data <span style="color:#f92672">=</span> rv<span style="color:#f92672">.</span>rvs(users_per_day <span style="color:#f92672">*</span> exp_duration)
+</span></span><span style="display:flex"><span>    conversions <span style="color:#f92672">=</span> sum((data <span style="color:#f92672">&gt;</span> DEFAULT) <span style="color:#f92672">&amp;</span> (data <span style="color:#f92672">&lt;</span> baking_window))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> conversions
 </span></span></code></pre></div></details>
 <p>We need to recalculate sample size as it would be different because now the ultimate conversion is lower, we only take into account specific time frame for every cohort.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>input <span style="color:#f92672">=</span> dict()
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>input[<span style="color:#e6db74">&#34;names&#34;</span>] <span style="color:#f92672">=</span> [chr(ord(<span style="color:#e6db74">&#34;A&#34;</span>) <span style="color:#f92672">+</span> i) <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(N_GROUPS)]
-</span></span><span style="display:flex;"><span>input[<span style="color:#e6db74">&#34;variant&#34;</span>] <span style="color:#f92672">=</span> input[<span style="color:#e6db74">&#34;names&#34;</span>][<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>input[<span style="color:#e6db74">&#34;base&#34;</span>] <span style="color:#f92672">=</span> [DURATION_DAYS <span style="color:#f92672">*</span> USERS_PER_DAY] <span style="color:#f92672">*</span> N_GROUPS
-</span></span><span style="display:flex;"><span>input[<span style="color:#e6db74">&#34;target&#34;</span>] <span style="color:#f92672">=</span> [generate_sample(CONVERSION, DURATION_DAYS, USERS_PER_DAY, baking_window<span style="color:#f92672">=</span><span style="color:#ae81ff">7</span>) <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(N_GROUPS)]
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>test <span style="color:#f92672">=</span> ZDunnett(input, <span style="color:#e6db74">&#34;base&#34;</span>, <span style="color:#e6db74">&#34;target&#34;</span>, <span style="color:#e6db74">&#34;names&#34;</span>, <span style="color:#e6db74">&#34;variant&#34;</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>test<span style="color:#f92672">.</span>groups_results()
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>input <span style="color:#f92672">=</span> dict()
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>input[<span style="color:#e6db74">&#34;names&#34;</span>] <span style="color:#f92672">=</span> [chr(ord(<span style="color:#e6db74">&#34;A&#34;</span>) <span style="color:#f92672">+</span> i) <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(N_GROUPS)]
+</span></span><span style="display:flex"><span>input[<span style="color:#e6db74">&#34;variant&#34;</span>] <span style="color:#f92672">=</span> input[<span style="color:#e6db74">&#34;names&#34;</span>][<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>]
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>input[<span style="color:#e6db74">&#34;base&#34;</span>] <span style="color:#f92672">=</span> [DURATION_DAYS <span style="color:#f92672">*</span> USERS_PER_DAY] <span style="color:#f92672">*</span> N_GROUPS
+</span></span><span style="display:flex"><span>input[<span style="color:#e6db74">&#34;target&#34;</span>] <span style="color:#f92672">=</span> [generate_sample(CONVERSION, DURATION_DAYS, USERS_PER_DAY, baking_window<span style="color:#f92672">=</span><span style="color:#ae81ff">7</span>) <span style="color:#66d9ef">for</span> _ <span style="color:#f92672">in</span> range(N_GROUPS)]
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>test <span style="color:#f92672">=</span> ZDunnett(input, <span style="color:#e6db74">&#34;base&#34;</span>, <span style="color:#e6db74">&#34;target&#34;</span>, <span style="color:#e6db74">&#34;names&#34;</span>, <span style="color:#e6db74">&#34;variant&#34;</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>test<span style="color:#f92672">.</span>groups_results()
 </span></span></code></pre></div></details>
 <pre><code>{'variant': ['B', 'C'],
  'statistic': array([0.77838058, 0.30579237]),
@@ -872,15 +879,15 @@ Let&rsquo;s compare such a &ldquo;cohort based&rdquo; approach power against the
 </code></pre>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>min_sample_size(mde<span style="color:#f92672">=</span>EFFECT_SIZE <span style="color:#f92672">*</span> np<span style="color:#f92672">.</span>mean(test<span style="color:#f92672">.</span>p_samples <span style="color:#f92672">/</span> test<span style="color:#f92672">.</span>n_samples), var<span style="color:#f92672">=</span>test<span style="color:#f92672">.</span>variance)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>min_sample_size(mde<span style="color:#f92672">=</span>EFFECT_SIZE <span style="color:#f92672">*</span> np<span style="color:#f92672">.</span>mean(test<span style="color:#f92672">.</span>p_samples <span style="color:#f92672">/</span> test<span style="color:#f92672">.</span>n_samples), var<span style="color:#f92672">=</span>test<span style="color:#f92672">.</span>variance)
 </span></span></code></pre></div></details>
 <pre><code>344708
 </code></pre>
 <p>As you can see more days of sampling are required for this technique, followed by those after the end of experiment when we wait for a convergence of a conversion.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
-</span></span><span style="display:flex;"><span>_ <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, baking_window<span style="color:#f92672">=</span><span style="color:#ae81ff">7</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
+</span></span><span style="display:flex"><span>_ <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, baking_window<span style="color:#f92672">=</span><span style="color:#ae81ff">7</span>)
 </span></span></code></pre></div></details>
 <pre><code>TPR of 12% effect size 
 for 21-day's experiment
@@ -891,8 +898,8 @@ where 10,000 users are exposed per day:
 <p>If no more days provided - then the power is rather low, although for more extensive experiment it&rsquo;s mush higher.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
-</span></span><span style="display:flex;"><span>_ <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, exp_duration<span style="color:#f92672">=</span><span style="color:#ae81ff">28</span>, baking_window<span style="color:#f92672">=</span><span style="color:#ae81ff">7</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
+</span></span><span style="display:flex"><span>_ <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, exp_duration<span style="color:#f92672">=</span><span style="color:#ae81ff">28</span>, baking_window<span style="color:#f92672">=</span><span style="color:#ae81ff">7</span>)
 </span></span></code></pre></div></details>
 <pre><code>TPR of 12% effect size 
 for 28-day's experiment
@@ -907,14 +914,14 @@ where 10,000 users are exposed per day:
 </ul>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">%%</span>time
-</span></span><span style="display:flex;"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>power_baking_window <span style="color:#f92672">=</span> []
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> to_wait_for <span style="color:#f92672">in</span> tqdm(range(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">22</span>, <span style="color:#ae81ff">2</span>)):
-</span></span><span style="display:flex;"><span>    result <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, verbose<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, baking_window<span style="color:#f92672">=</span>to_wait_for)
-</span></span><span style="display:flex;"><span>    power_baking_window<span style="color:#f92672">.</span>append(result)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">%%</span>time
+</span></span><span style="display:flex"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>power_baking_window <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">for</span> to_wait_for <span style="color:#f92672">in</span> tqdm(range(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">22</span>, <span style="color:#ae81ff">2</span>)):
+</span></span><span style="display:flex"><span>    result <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, verbose<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, baking_window<span style="color:#f92672">=</span>to_wait_for)
+</span></span><span style="display:flex"><span>    power_baking_window<span style="color:#f92672">.</span>append(result)
 </span></span></code></pre></div></details>
 <script type="application/vnd.jupyter.widget-view+json">
 {"model_id":"efa549a869964e18866bdbc89d8e6f8c","version_major":2,"version_minor":0,"quarto_mimetype":"application/vnd.jupyter.widget-view+json"}
@@ -924,26 +931,26 @@ Wall time: 1h 16min 40s
 </code></pre>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>figure <span style="color:#f92672">=</span> go<span style="color:#f92672">.</span>Figure()
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>add_chart(figure, power_with_waiting, title<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;w/o baking window&#34;</span>, showtitle<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
-</span></span><span style="display:flex;"><span>add_chart(figure, power_baking_window, title<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;with baking window&#34;</span>, showtitle<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>figure<span style="color:#f92672">.</span>update_xaxes(
-</span></span><span style="display:flex;"><span>    title_text<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;Days passed since the exposure was stopped (doubles up as baking window width)&#34;</span>
-</span></span><span style="display:flex;"><span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>figure<span style="color:#f92672">.</span>update_layout(
-</span></span><span style="display:flex;"><span>    yaxis_title<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;True Positive Rate&#39;</span>,
-</span></span><span style="display:flex;"><span>    title<span style="color:#f92672">=</span>{
-</span></span><span style="display:flex;"><span>        <span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#ae81ff">0.5</span>,
-</span></span><span style="display:flex;"><span>        <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#39;Power of criterion (3 weeks experiment)&#39;</span>,
-</span></span><span style="display:flex;"><span>    },
-</span></span><span style="display:flex;"><span>    hovermode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;x&#34;</span>,
-</span></span><span style="display:flex;"><span>    template<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;plotly_dark&#34;</span>,
-</span></span><span style="display:flex;"><span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>figure<span style="color:#f92672">.</span>show()
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>figure <span style="color:#f92672">=</span> go<span style="color:#f92672">.</span>Figure()
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>add_chart(figure, power_with_waiting, title<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;w/o baking window&#34;</span>, showtitle<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex"><span>add_chart(figure, power_baking_window, title<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;with baking window&#34;</span>, showtitle<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>figure<span style="color:#f92672">.</span>update_xaxes(
+</span></span><span style="display:flex"><span>    title_text<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;Days passed since the exposure was stopped (doubles up as baking window width)&#34;</span>
+</span></span><span style="display:flex"><span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>figure<span style="color:#f92672">.</span>update_layout(
+</span></span><span style="display:flex"><span>    yaxis_title<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;True Positive Rate&#39;</span>,
+</span></span><span style="display:flex"><span>    title<span style="color:#f92672">=</span>{
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#ae81ff">0.5</span>,
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#39;Power of criterion (3 weeks experiment)&#39;</span>,
+</span></span><span style="display:flex"><span>    },
+</span></span><span style="display:flex"><span>    hovermode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;x&#34;</span>,
+</span></span><span style="display:flex"><span>    template<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;plotly_dark&#34;</span>,
+</span></span><span style="display:flex"><span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>figure<span style="color:#f92672">.</span>show()
 </span></span></code></pre></div></details>
 
 
@@ -956,14 +963,14 @@ Wall time: 1h 16min 40s
 It provides a higher power by a wide margin if you wait just a few days after the experiment while if you have a forbearance to wait longer the difference is not significant.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">%%</span>time
-</span></span><span style="display:flex;"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>power_baking_window_4weeks <span style="color:#f92672">=</span> []
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> to_wait_for <span style="color:#f92672">in</span> tqdm(range(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">22</span>, <span style="color:#ae81ff">2</span>)):
-</span></span><span style="display:flex;"><span>    result <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, verbose<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, exp_duration<span style="color:#f92672">=</span><span style="color:#ae81ff">28</span>, effect_size<span style="color:#f92672">=</span><span style="color:#ae81ff">0.10</span>, baking_window<span style="color:#f92672">=</span>to_wait_for)
-</span></span><span style="display:flex;"><span>    power_baking_window_4weeks<span style="color:#f92672">.</span>append(result)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">%%</span>time
+</span></span><span style="display:flex"><span>np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(<span style="color:#ae81ff">2024</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>power_baking_window_4weeks <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">for</span> to_wait_for <span style="color:#f92672">in</span> tqdm(range(<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">22</span>, <span style="color:#ae81ff">2</span>)):
+</span></span><span style="display:flex"><span>    result <span style="color:#f92672">=</span> monte_carlo(aa_test<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, verbose<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>, exp_duration<span style="color:#f92672">=</span><span style="color:#ae81ff">28</span>, effect_size<span style="color:#f92672">=</span><span style="color:#ae81ff">0.10</span>, baking_window<span style="color:#f92672">=</span>to_wait_for)
+</span></span><span style="display:flex"><span>    power_baking_window_4weeks<span style="color:#f92672">.</span>append(result)
 </span></span></code></pre></div></details>
 <script type="application/vnd.jupyter.widget-view+json">
 {"model_id":"8a07f745d3634dd0861ae668aa44c61d","version_major":2,"version_minor":0,"quarto_mimetype":"application/vnd.jupyter.widget-view+json"}
@@ -976,26 +983,26 @@ It&rsquo;s quite obvious that the longer experiment takes the less significant w
 Here is the comparison similar to one above but for 4-weeks experiment with a little less effect size, so it shall show close power numbers.</p>
 <details>
 <summary>Code</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>figure <span style="color:#f92672">=</span> go<span style="color:#f92672">.</span>Figure()
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>add_chart(figure, power_with_waiting_4weeks, title<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;w/o baking window&#34;</span>, showtitle<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
-</span></span><span style="display:flex;"><span>add_chart(figure, power_baking_window_4weeks, title<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;with baking window&#34;</span>, showtitle<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>figure<span style="color:#f92672">.</span>update_xaxes(
-</span></span><span style="display:flex;"><span>    title_text<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;Days passed since the exposure was stopped (doubles up as baking window width)&#34;</span>
-</span></span><span style="display:flex;"><span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>figure<span style="color:#f92672">.</span>update_layout(
-</span></span><span style="display:flex;"><span>    yaxis_title<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;True Positive Rate&#39;</span>,
-</span></span><span style="display:flex;"><span>    title<span style="color:#f92672">=</span>{
-</span></span><span style="display:flex;"><span>        <span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#ae81ff">0.5</span>,
-</span></span><span style="display:flex;"><span>        <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#39;Power of Сriterion (4 weeks experiment)&#39;</span>,
-</span></span><span style="display:flex;"><span>    },
-</span></span><span style="display:flex;"><span>    hovermode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;x&#34;</span>,
-</span></span><span style="display:flex;"><span>    template<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;plotly_dark&#34;</span>,
-</span></span><span style="display:flex;"><span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>figure<span style="color:#f92672">.</span>show()
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>figure <span style="color:#f92672">=</span> go<span style="color:#f92672">.</span>Figure()
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>add_chart(figure, power_with_waiting_4weeks, title<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;w/o baking window&#34;</span>, showtitle<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex"><span>add_chart(figure, power_baking_window_4weeks, title<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;with baking window&#34;</span>, showtitle<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>figure<span style="color:#f92672">.</span>update_xaxes(
+</span></span><span style="display:flex"><span>    title_text<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;Days passed since the exposure was stopped (doubles up as baking window width)&#34;</span>
+</span></span><span style="display:flex"><span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>figure<span style="color:#f92672">.</span>update_layout(
+</span></span><span style="display:flex"><span>    yaxis_title<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;True Positive Rate&#39;</span>,
+</span></span><span style="display:flex"><span>    title<span style="color:#f92672">=</span>{
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#ae81ff">0.5</span>,
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#39;Power of Сriterion (4 weeks experiment)&#39;</span>,
+</span></span><span style="display:flex"><span>    },
+</span></span><span style="display:flex"><span>    hovermode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;x&#34;</span>,
+</span></span><span style="display:flex"><span>    template<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;plotly_dark&#34;</span>,
+</span></span><span style="display:flex"><span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>figure<span style="color:#f92672">.</span>show()
 </span></span></code></pre></div></details>
 
 
@@ -1021,36 +1028,44 @@ Here is the comparison similar to one above but for 4-weeks experiment with a li
     <ul class="post-tags">
     </ul>
 
-<div class="share-buttons">
-    <a target="_blank" rel="noopener noreferrer" aria-label="share Maturing Conversions in AB-experiment on twitter"
-        href="https://twitter.com/intent/tweet/?text=Maturing%20Conversions%20in%20AB-experiment&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2fmaturing-conversions%2f&amp;hashtags=">
-        <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
-            <path
-                d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-253.927,424.544c135.939,0 210.268,-112.643 210.268,-210.268c0,-3.218 0,-6.437 -0.153,-9.502c14.406,-10.421 26.973,-23.448 36.935,-38.314c-13.18,5.824 -27.433,9.809 -42.452,11.648c15.326,-9.196 26.973,-23.602 32.49,-40.92c-14.252,8.429 -30.038,14.56 -46.896,17.931c-13.487,-14.406 -32.644,-23.295 -53.946,-23.295c-40.767,0 -73.87,33.104 -73.87,73.87c0,5.824 0.613,11.494 1.992,16.858c-61.456,-3.065 -115.862,-32.49 -152.337,-77.241c-6.284,10.881 -9.962,23.601 -9.962,37.088c0,25.594 13.027,48.276 32.95,61.456c-12.107,-0.307 -23.448,-3.678 -33.41,-9.196l0,0.92c0,35.862 25.441,65.594 59.311,72.49c-6.13,1.686 -12.72,2.606 -19.464,2.606c-4.751,0 -9.348,-0.46 -13.946,-1.38c9.349,29.426 36.628,50.728 68.965,51.341c-25.287,19.771 -57.164,31.571 -91.8,31.571c-5.977,0 -11.801,-0.306 -17.625,-1.073c32.337,21.15 71.264,33.41 112.95,33.41Z" />
-        </svg>
-    </a>
-    <a target="_blank" rel="noopener noreferrer" aria-label="share Maturing Conversions in AB-experiment on linkedin"
-        href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2fmaturing-conversions%2f&amp;title=Maturing%20Conversions%20in%20AB-experiment&amp;summary=Maturing%20Conversions%20in%20AB-experiment&amp;source=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2fmaturing-conversions%2f">
-        <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
-            <path
-                d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
-        </svg>
-    </a>
-    <a target="_blank" rel="noopener noreferrer" aria-label="share Maturing Conversions in AB-experiment on facebook"
-        href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2fmaturing-conversions%2f">
-        <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
-            <path
-                d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-106.468,0l0,-192.915l66.6,0l12.672,-82.621l-79.272,0l0,-53.617c0,-22.603 11.073,-44.636 46.58,-44.636l36.042,0l0,-70.34c0,0 -32.71,-5.582 -63.982,-5.582c-65.288,0 -107.96,39.569 -107.96,111.204l0,62.971l-72.573,0l0,82.621l72.573,0l0,192.915l-191.104,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Z" />
-        </svg>
-    </a>
-    <a target="_blank" rel="noopener noreferrer" aria-label="share Maturing Conversions in AB-experiment on telegram"
-        href="https://telegram.me/share/url?text=Maturing%20Conversions%20in%20AB-experiment&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2fmaturing-conversions%2f">
-        <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
-            <path
-                d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
-        </svg>
-    </a>
-</div>
+<ul class="share-buttons">
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Maturing Conversions in AB-experiment on x"
+            href="https://x.com/intent/tweet/?text=Maturing%20Conversions%20in%20AB-experiment&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2fmaturing-conversions%2f&amp;hashtags=">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M512 62.554 L 512 449.446 C 512 483.97 483.97 512 449.446 512 L 62.554 512 C 28.03 512 0 483.97 0 449.446 L 0 62.554 C 0 28.03 28.029 0 62.554 0 L 449.446 0 C 483.971 0 512 28.03 512 62.554 Z M 269.951 190.75 L 182.567 75.216 L 56 75.216 L 207.216 272.95 L 63.9 436.783 L 125.266 436.783 L 235.9 310.383 L 332.567 436.783 L 456 436.783 L 298.367 228.367 L 432.367 75.216 L 371.033 75.216 Z M 127.633 110 L 164.101 110 L 383.481 400.065 L 349.5 400.065 Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Maturing Conversions in AB-experiment on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2fmaturing-conversions%2f&amp;title=Maturing%20Conversions%20in%20AB-experiment&amp;summary=Maturing%20Conversions%20in%20AB-experiment&amp;source=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2fmaturing-conversions%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Maturing Conversions in AB-experiment on facebook"
+            href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2fmaturing-conversions%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-106.468,0l0,-192.915l66.6,0l12.672,-82.621l-79.272,0l0,-53.617c0,-22.603 11.073,-44.636 46.58,-44.636l36.042,0l0,-70.34c0,0 -32.71,-5.582 -63.982,-5.582c-65.288,0 -107.96,39.569 -107.96,111.204l0,62.971l-72.573,0l0,82.621l72.573,0l0,192.915l-191.104,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Maturing Conversions in AB-experiment on telegram"
+            href="https://telegram.me/share/url?text=Maturing%20Conversions%20in%20AB-experiment&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2fmaturing-conversions%2f">
+            <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
+            </svg>
+        </a>
+    </li>
+</ul>
 
   </footer><div id="disqus_thread"></div>
 <script>
@@ -1080,39 +1095,71 @@ Here is the comparison similar to one above but for 4-weeks experiment with a li
     </main>
     
 <footer class="footer">
-    <span>&copy; 2026 <a href="https://npodlozhniy.github.io/">Nikita Podlozhniy</a></span>
+        <span>&copy; 2026 <a href="https://npodlozhniy.github.io/">Nikita Podlozhniy</a></span> · 
+
+    
+    
     <span>
         Powered by
-        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
         <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
     </span>
 </footer>
-<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
-        <path d="M12 6H0l6-6z" />
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
     </svg>
 </a>
+<script>
+    new MutationObserver(function () {
+        document.dispatchEvent(new Event('theme-change'));
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+
 
 <script>
-    let menu = document.getElementById('menu')
+    let menu = document.getElementById('menu');
     if (menu) {
-        menu.scrollLeft = localStorage.getItem("menu-scroll-position");
-        menu.onscroll = function () {
-            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
         }
+        
+        
+        let menuScrollTimeout;
+        menu.addEventListener("scroll", function () {
+            clearTimeout(menuScrollTimeout);
+            menuScrollTimeout = setTimeout(function () {
+                localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+            }, 150);
+        }, { passive: true });
     }
 
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener("click", function (e) {
-            e.preventDefault();
             var id = this.getAttribute("href").substr(1);
+            const target = document.querySelector(`[id='${decodeURIComponent(id)}']`);
+            
+            if (!target) {
+                return;
+            }
+            e.preventDefault();
             if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                target.scrollIntoView({
                     behavior: "smooth"
                 });
             } else {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+                target.scrollIntoView();
             }
+            
+            
+            if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
+                target.setAttribute("tabindex", "-1");
+            }
+            target.focus({ preventScroll: true });
             if (id === "top") {
                 history.replaceState(null, null, " ");
             } else {
@@ -1123,31 +1170,33 @@ Here is the comparison similar to one above but for 4-weeks experiment with a li
 
 </script>
 <script>
-    var mybutton = document.getElementById("top-link");
-    window.onscroll = function () {
-        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
-            mybutton.style.visibility = "visible";
-            mybutton.style.opacity = "1";
-        } else {
-            mybutton.style.visibility = "hidden";
-            mybutton.style.opacity = "0";
+    var toplink = document.getElementById("top-link");
+    var scrollTicking = false;
+    
+    window.addEventListener("scroll", function () {
+        if (scrollTicking) {
+            return;
         }
-    };
+        scrollTicking = true;
+        requestAnimationFrame(function () {
+            const scrollThreshold = window.innerHeight;
+            const shown = document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold;
+            toplink.classList.toggle("hidden", !shown);
+            scrollTicking = false;
+        });
+    }, { passive: true });
 
 </script>
 <script>
     document.getElementById("theme-toggle").addEventListener("click", () => {
-        if (document.body.className.includes("dark")) {
-            document.body.classList.remove('dark');
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
             localStorage.setItem("pref-theme", 'light');
         } else {
-            document.body.classList.add('dark');
+            html.dataset.theme = 'dark';
             localStorage.setItem("pref-theme", 'dark');
         }
-
-		
-		const event = new Event('theme-change');
-		document.dispatchEvent(event)
     })
 
 </script>

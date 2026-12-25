@@ -17,6 +17,9 @@ enableRobotsTXT = true
 # configure Hugo’s markdown renderer to allow raw HTML
 ignoreFiles = ["\\.ipynb$", "\\.csv$", "\\.html$"]
 
+# keep tag/category names as written (e.g. "ab-testing", not "Ab-Testing")
+capitalizeListTitles = false
+
 [pagination]
 pagerSize = 5
 
@@ -29,7 +32,7 @@ ID = "G-ESWD18X008"
   [[module.mounts]]
     source = "content"
     target = "content"
-    excludeFiles = "**/*.html"
+    files = ["! **.html"]
 [markup.goldmark.renderer]
 unsafe= true
 
@@ -42,6 +45,9 @@ inline = [["$", "$"]]
 [params]
 
 env = "production"
+
+# keep "April 18, 2024"; without it PaperMod uses the en-GB locale ("18 April 2024")
+DateFormat = "January 2, 2006"
 
 defaultTheme = "dark"
 disableThemeToggle = false
