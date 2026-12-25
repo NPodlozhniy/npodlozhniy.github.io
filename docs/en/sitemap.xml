@@ -2,11 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://npodlozhniy.github.io/tags/ab-testing/</loc>
-    <lastmod>2025-12-11T00:00:00+00:00</lastmod>
+    <loc>https://npodlozhniy.github.io/tags/bayesian-inference/</loc>
+    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/categories/</loc>
-    <lastmod>2025-12-11T00:00:00+00:00</lastmod>
+    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="ru-RU"
@@ -18,11 +18,8 @@
                 href="https://npodlozhniy.github.io/categories/"
                 />
   </url><url>
-    <loc>https://npodlozhniy.github.io/tags/hypothesis-testing/</loc>
-    <lastmod>2025-12-11T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://npodlozhniy.github.io/</loc>
-    <lastmod>2025-12-11T00:00:00+00:00</lastmod>
+    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="ru-RU"
@@ -35,10 +32,10 @@
                 />
   </url><url>
     <loc>https://npodlozhniy.github.io/categories/posts/</loc>
-    <lastmod>2025-12-11T00:00:00+00:00</lastmod>
+    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/posts/</loc>
-    <lastmod>2025-12-11T00:00:00+00:00</lastmod>
+    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="ru-RU"
@@ -50,14 +47,17 @@
                 href="https://npodlozhniy.github.io/posts/"
                 />
   </url><url>
-    <loc>https://npodlozhniy.github.io/tags/sample-size/</loc>
-    <lastmod>2025-12-11T00:00:00+00:00</lastmod>
+    <loc>https://npodlozhniy.github.io/posts/small-segments/</loc>
+    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://npodlozhniy.github.io/posts/non-inferiority-test/</loc>
-    <lastmod>2025-12-11T00:00:00+00:00</lastmod>
+    <loc>https://npodlozhniy.github.io/tags/small-samples/</loc>
+    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://npodlozhniy.github.io/tags/statistics/</loc>
+    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/tags/</loc>
-    <lastmod>2025-12-11T00:00:00+00:00</lastmod>
+    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
     <xhtml:link
                 rel="alternate"
                 hreflang="ru-RU"
@@ -69,19 +69,40 @@
                 href="https://npodlozhniy.github.io/tags/"
                 />
   </url><url>
-    <loc>https://npodlozhniy.github.io/posts/bayesian-test/</loc>
-    <lastmod>2025-11-30T00:00:00+00:00</lastmod>
+    <loc>https://npodlozhniy.github.io/tags/ab-testing/</loc>
+    <lastmod>2026-06-16T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://npodlozhniy.github.io/tags/bayesian-inference/</loc>
+    <loc>https://npodlozhniy.github.io/posts/analytics-toolkit-api/</loc>
+    <lastmod>2026-06-16T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://npodlozhniy.github.io/tags/experimentation-platform/</loc>
+    <lastmod>2026-06-16T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://npodlozhniy.github.io/tags/sequential-testing/</loc>
+    <lastmod>2026-06-16T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://npodlozhniy.github.io/posts/bi-significance/</loc>
+    <lastmod>2026-02-24T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://npodlozhniy.github.io/tags/bi/</loc>
+    <lastmod>2026-02-24T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://npodlozhniy.github.io/tags/hypothesis-testing/</loc>
+    <lastmod>2026-02-24T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://npodlozhniy.github.io/tags/sample-size/</loc>
+    <lastmod>2025-12-11T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://npodlozhniy.github.io/posts/non-inferiority-test/</loc>
+    <lastmod>2025-12-11T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://npodlozhniy.github.io/posts/bayesian-test/</loc>
     <lastmod>2025-11-30T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/tags/monte-carlo/</loc>
     <lastmod>2025-11-30T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/tags/pymc/</loc>
-    <lastmod>2025-11-30T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/sequential-testing/</loc>
     <lastmod>2025-11-30T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/posts/sequential-testing/</loc>
@@ -94,9 +115,6 @@
     <lastmod>2024-10-01T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/tags/ratio-metrics/</loc>
-    <lastmod>2024-10-01T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/statistics/</loc>
     <lastmod>2024-10-01T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/tags/variance-reduction/</loc>
@@ -122,9 +140,6 @@
   </url><url>
     <loc>https://npodlozhniy.github.io/posts/timeseries-analysis/</loc>
     <lastmod>2023-09-02T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/experimentation-platform/</loc>
-    <lastmod>2022-09-13T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/posts/ab-salts/</loc>
     <lastmod>2022-09-13T00:00:00+00:00</lastmod>

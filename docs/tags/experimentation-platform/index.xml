@@ -6,8 +6,15 @@
     <description>Recent content in experimentation-platform on Nikita Podlozhniy</description>
     <generator>Hugo</generator>
     <language>en-GB</language>
-    <lastBuildDate>Tue, 13 Sep 2022 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 16 Jun 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://npodlozhniy.github.io/tags/experimentation-platform/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Automating AGILE A/B Tests with the Analytics Toolkit API</title>
+      <link>https://npodlozhniy.github.io/posts/analytics-toolkit-api/</link>
+      <pubDate>Tue, 16 Jun 2026 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/posts/analytics-toolkit-api/</guid>
+      <description>Pushing experiment data to Analytics Toolkit from a warehouse takes twenty lines of Python. The response tells you whether to stop, but not why. What the Data API is good for, where it falls short, and how to get the numbers yourself.</description>
+    </item>
     <item>
       <title>Salts and Layers: Running Multiple AB Tests Simultaneously</title>
       <link>https://npodlozhniy.github.io/posts/ab-salts/</link>

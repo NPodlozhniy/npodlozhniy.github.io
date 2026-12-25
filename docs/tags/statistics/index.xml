@@ -6,8 +6,15 @@
     <description>Recent content in statistics on Nikita Podlozhniy</description>
     <generator>Hugo</generator>
     <language>en-GB</language>
-    <lastBuildDate>Tue, 01 Oct 2024 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 13 Oct 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://npodlozhniy.github.io/tags/statistics/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Ranking Small Segments: Why Your Top 10 Towns Have a Handful of Users</title>
+      <link>https://npodlozhniy.github.io/posts/small-segments/</link>
+      <pubDate>Tue, 13 Oct 2026 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/posts/small-segments/</guid>
+      <description>Sort segments by conversion rate and the leaderboard fills up with tiny ones. A funnel plot shows why, and a simulation compares three fixes: a size cutoff, the Wilson bound and empirical Bayes shrinkage.</description>
+    </item>
     <item>
       <title>Linearization: Turning Ratio Metrics into Per-User Metrics</title>
       <link>https://npodlozhniy.github.io/posts/linearization/</link>

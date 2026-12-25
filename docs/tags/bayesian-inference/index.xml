@@ -6,8 +6,15 @@
     <description>Recent content in bayesian-inference on Nikita Podlozhniy</description>
     <generator>Hugo</generator>
     <language>en-GB</language>
-    <lastBuildDate>Sun, 30 Nov 2025 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 13 Oct 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://npodlozhniy.github.io/tags/bayesian-inference/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Ranking Small Segments: Why Your Top 10 Towns Have a Handful of Users</title>
+      <link>https://npodlozhniy.github.io/posts/small-segments/</link>
+      <pubDate>Tue, 13 Oct 2026 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/posts/small-segments/</guid>
+      <description>Sort segments by conversion rate and the leaderboard fills up with tiny ones. A funnel plot shows why, and a simulation compares three fixes: a size cutoff, the Wilson bound and empirical Bayes shrinkage.</description>
+    </item>
     <item>
       <title>Bayesian A/B Test is NOT immune to peeking</title>
       <link>https://npodlozhniy.github.io/posts/bayesian-test/</link>

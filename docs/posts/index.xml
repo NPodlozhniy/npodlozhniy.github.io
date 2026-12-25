@@ -6,8 +6,29 @@
     <description>Recent content in Posts on Nikita Podlozhniy</description>
     <generator>Hugo</generator>
     <language>en-GB</language>
-    <lastBuildDate>Thu, 11 Dec 2025 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 13 Oct 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://npodlozhniy.github.io/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Ranking Small Segments: Why Your Top 10 Towns Have a Handful of Users</title>
+      <link>https://npodlozhniy.github.io/posts/small-segments/</link>
+      <pubDate>Tue, 13 Oct 2026 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/posts/small-segments/</guid>
+      <description>Sort segments by conversion rate and the leaderboard fills up with tiny ones. A funnel plot shows why, and a simulation compares three fixes: a size cutoff, the Wilson bound and empirical Bayes shrinkage.</description>
+    </item>
+    <item>
+      <title>Automating AGILE A/B Tests with the Analytics Toolkit API</title>
+      <link>https://npodlozhniy.github.io/posts/analytics-toolkit-api/</link>
+      <pubDate>Tue, 16 Jun 2026 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/posts/analytics-toolkit-api/</guid>
+      <description>Pushing experiment data to Analytics Toolkit from a warehouse takes twenty lines of Python. The response tells you whether to stop, but not why. What the Data API is good for, where it falls short, and how to get the numbers yourself.</description>
+    </item>
+    <item>
+      <title>A/B Test Significance in a BI Tool That Has No Normal CDF</title>
+      <link>https://npodlozhniy.github.io/posts/bi-significance/</link>
+      <pubDate>Tue, 24 Feb 2026 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/posts/bi-significance/</guid>
+      <description>Tableau, ThoughtSpot, Looker Studio and BigQuery can&amp;rsquo;t turn a z-score into a p-value out of the box. A one-line approximation of the normal CDF can, here is how accurate it is, plus ready-to-paste formulas.</description>
+    </item>
     <item>
       <title>Superiority vs Non-Inferiority Trials in AB Testing</title>
       <link>https://npodlozhniy.github.io/posts/non-inferiority-test/</link>
