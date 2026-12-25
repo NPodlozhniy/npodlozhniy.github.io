@@ -29,7 +29,7 @@ ID = "G-ESWD18X008"
   [[module.mounts]]
     source = "content"
     target = "content"
-    excludeFiles = "**/*.html"
+    files = ["! **.html"]
 [markup.goldmark.renderer]
 unsafe= true
 

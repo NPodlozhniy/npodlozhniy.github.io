@@ -128,12 +128,12 @@ require([&#39;plotly&#39;], function(Plotly) {
 &lt;/ul&gt;
 &lt;details&gt;
 &lt;summary&gt;Code&lt;/summary&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-python&#34; data-lang=&#34;python&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#f92672&#34;&gt;import&lt;/span&gt; duckdb &lt;span style=&#34;color:#66d9ef&#34;&gt;as&lt;/span&gt; db
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#f92672&#34;&gt;import&lt;/span&gt; pandas &lt;span style=&#34;color:#66d9ef&#34;&gt;as&lt;/span&gt; pd
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#f92672&#34;&gt;import&lt;/span&gt; numpy &lt;span style=&#34;color:#66d9ef&#34;&gt;as&lt;/span&gt; np
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;orders &lt;span style=&#34;color:#f92672&#34;&gt;=&lt;/span&gt; pd&lt;span style=&#34;color:#f92672&#34;&gt;.&lt;/span&gt;read_csv(&lt;span style=&#34;color:#e6db74&#34;&gt;&amp;#39;orders_data.csv&amp;#39;&lt;/span&gt;)
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;orders&lt;span style=&#34;color:#f92672&#34;&gt;.&lt;/span&gt;sample()
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none&#34;&gt;&lt;code class=&#34;language-python&#34; data-lang=&#34;python&#34;&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#f92672&#34;&gt;import&lt;/span&gt; duckdb &lt;span style=&#34;color:#66d9ef&#34;&gt;as&lt;/span&gt; db
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#f92672&#34;&gt;import&lt;/span&gt; pandas &lt;span style=&#34;color:#66d9ef&#34;&gt;as&lt;/span&gt; pd
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#f92672&#34;&gt;import&lt;/span&gt; numpy &lt;span style=&#34;color:#66d9ef&#34;&gt;as&lt;/span&gt; np
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;orders &lt;span style=&#34;color:#f92672&#34;&gt;=&lt;/span&gt; pd&lt;span style=&#34;color:#f92672&#34;&gt;.&lt;/span&gt;read_csv(&lt;span style=&#34;color:#e6db74&#34;&gt;&amp;#39;orders_data.csv&amp;#39;&lt;/span&gt;)
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;orders&lt;span style=&#34;color:#f92672&#34;&gt;.&lt;/span&gt;sample()
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/details&gt;
 &lt;div&gt;
 &lt;style scoped&gt;
@@ -148,7 +148,50 @@ require([&#39;plotly&#39;], function(Plotly) {
     text-align: right;
 }
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;&lt;/style&gt;&lt;/p&gt;</description>
+&lt;/style&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;&lt;/th&gt;
+					&lt;th&gt;Created Date&lt;/th&gt;
+					&lt;th&gt;Country&lt;/th&gt;
+					&lt;th&gt;City&lt;/th&gt;
+					&lt;th&gt;Restaurant ID&lt;/th&gt;
+					&lt;th&gt;Restaurant Name&lt;/th&gt;
+					&lt;th&gt;Order State&lt;/th&gt;
+					&lt;th&gt;Cancel Reason&lt;/th&gt;
+					&lt;th&gt;Cuisine&lt;/th&gt;
+					&lt;th&gt;Platform&lt;/th&gt;
+					&lt;th&gt;Products in Order&lt;/th&gt;
+					&lt;th&gt;Order Value € (Gross)&lt;/th&gt;
+					&lt;th&gt;Delivery Fee&lt;/th&gt;
+					&lt;th&gt;Delivery Time&lt;/th&gt;
+					&lt;th&gt;Order ID&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;44255&lt;/td&gt;
+					&lt;td&gt;10.01.2020&lt;/td&gt;
+					&lt;td&gt;Portugal&lt;/td&gt;
+					&lt;td&gt;Lisbon&lt;/td&gt;
+					&lt;td&gt;6167&lt;/td&gt;
+					&lt;td&gt;H3 Armazéns do Chiado&lt;/td&gt;
+					&lt;td&gt;delivered&lt;/td&gt;
+					&lt;td&gt;NaN&lt;/td&gt;
+					&lt;td&gt;Mediterranean&lt;/td&gt;
+					&lt;td&gt;ios&lt;/td&gt;
+					&lt;td&gt;1&lt;/td&gt;
+					&lt;td&gt;€9.55&lt;/td&gt;
+					&lt;td&gt;0.0&lt;/td&gt;
+					&lt;td&gt;14.7&lt;/td&gt;
+					&lt;td&gt;379143844&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;h2 id=&#34;are-there-any-discernible-patterns-or-seasonality-present&#34;&gt;Are there any discernible patterns or seasonality present?&lt;/h2&gt;
+&lt;p&gt;Usually it&amp;rsquo;s good to start any time series analysis with tackling four key questions:&lt;/p&gt;</description>
     </item>
     
     <item>

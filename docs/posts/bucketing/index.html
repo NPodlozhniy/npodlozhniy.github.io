@@ -102,8 +102,8 @@
   "keywords": [
     "ab-testing", "bucketing", "variance-reduction", "non-parametric"
   ],
-  "articleBody": " Background We at HomeBuddy deal with metrics that are measured at the event level but compared at the user level: each user may have dozens of sessions, purchases, or page views. Working with millions of raw rows is computationally expensive, and the raw metric distribution is typically heavy-tailed, making a T-test unreliable without a large enough sample.\nBucketing solves both problems at once: users are randomly partitioned into $b$ buckets, and the metric is aggregated within each bucket. The resulting $b$ bucket-level values are nearly normally distributed by the Central Limit Theorem, enabling a T-test with far fewer data points — and dramatically reduced storage and computation.\nPrerequisites Python 3.11.4 with NumPy, SciPy, pandas, and Plotly.\nSynthetic Data We reuse the same lognormal simulation from the Delta Method post: 1 000 unique users, 10 000 rows per group, metric sampled from $\\mathrm{LogNormal}(3, 100)$.\nData generation def generate_samples(n_users, n_samples, seed=0): np.random.seed(seed) def encoder(x): uid = hashlib.md5(str(x).encode()).hexdigest() test_flg = hash(str(x).encode()) % 2 return (uid, 'test' if test_flg else 'control') df = pd.DataFrame( list(map(encoder, np.random.randint(0, n_users, 2 * n_samples))), columns=['user_id', 'group'], ) return df.assign(metric=scipy.stats.lognorm.rvs(3, loc=100, size=2 * n_samples)) df = generate_samples(1000, 10000) df.sample(3) user_id group metric 2512 f2fc990265c712c49d51a18a32b39f0c control 100.555829 19645 98d6f58ab0dafbb86b083a001561bb34 test 100.458050 8912 07a96b1f61097ccb54be14d6a47439b0 test 100.369466 Bucketing Each user is deterministically assigned to one of $b$ buckets using the hash of their ID modulo $b$. The metric is then summed within each bucket, yielding $b$ approximately normally distributed values per group.\nBucketing function def make_bucket(df, ids='user_id', groups='group', num_buck=100): return ( df.assign(bucket=df.apply(lambda x: 1 + hash(x[ids]) % num_buck, axis=1)) .groupby([groups, 'bucket']) .agg({'metric': 'sum'}) .reset_index() ) bucketed = make_bucket(df) bucketed.sample(3) group bucket metric 180 test 83 18836.189558 2 control 3 35560.334840 169 test 72 19833.689535 Distribution Before and After Bucketing The raw metric is lognormally distributed — highly right-skewed. After bucketing into 100 groups, the bucket sums are approximately normal, justifying the T-test.\nDistribution comparison chart import plotly.graph_objs as go from plotly.subplots import make_subplots from pathlib import Path def find_git_repo(path=None): source = Path(path) if path else Path.cwd() for p in source.parents: if (p / '.git').is_dir(): return p fig = make_subplots(rows=2, cols=2, subplot_titles=('Raw Metric — Test', 'Raw Metric — Control', 'Bucket Sums — Test', 'Bucket Sums — Control')) colors = {'test': '#636efa', 'control': '#EF553B'} for col, grp in enumerate(['test', 'control'], start=1): fig.add_trace(go.Histogram( x=df[df.group == grp].metric.values, nbinsx=100, name=f'Raw {grp}', marker_color=colors[grp], showlegend=False), row=1, col=col) fig.add_trace(go.Histogram( x=bucketed[bucketed.group == grp].metric.values, name=f'Buckets {grp}', marker_color=colors[grp], showlegend=False), row=2, col=col) fig.update_layout( title={'text': 'Bucketing: Raw vs Bucket-Sum Distribution', 'x': 0.5}, template='plotly_dark', height=600) fig.show() Choosing the Number of Buckets A critical constraint: the number of users must substantially exceed the number of buckets. If $n \\approx b$, many buckets will be empty, making the statistic meaningless.\nLet $P(n, b)$ be the probability that all $b$ buckets contain at least one of $n$ users. Counting successful arrangements as inserting $b-1$ dividers in $n-1$ positions yields $\\binom{n-1}{b-1}$. Counting all arrangements (dividers can repeat) gives $(n+1)^{b-1}$. Therefore:\n$$ P(n, b) = \\frac{\\binom{n-1}{b-1}}{(n + 1)^{b - 1}} $$Applying Stirling’s approximation $n! \\approx \\sqrt{2\\pi n}(n/e)^n$:\n$$ P(n, b) \\approx \\frac{n!}{(n-b)!\\cdot b! \\cdot n^b} \\xrightarrow{n \\to \\infty} 0 $$Two particularly informative regimes:\n$b \\sim n$: $P \\sim 1/n^n \\to 0$ (vanishingly small probability) $b \\sim n/2$: $P \\sim \\sqrt{2/(\\pi n)}(4/n)^{n/2} \\to 0$ (also zero) Practical rule of thumb: keep $b \\ll n$, typically $b \\leq n/10$. With 1 000 users, use at most 100 buckets; with 10 000 users, 200–500 buckets is reasonable.\nEmpty bucket rate vs bucket count n_users = df.user_id.nunique() // 2 # per group print(f'Users per group: {n_users}') for b in [10, 50, 100, 200, 500]: grp = df[df.group == 'test'] bucketed_check = make_bucket(grp, num_buck=b) filled = bucketed_check.bucket.nunique() print(f' {b:4d} buckets → {filled:4d} non-empty ({100*(b-filled)/b:.1f}% empty)') Users per group: 500 10 buckets → 10 non-empty (0.0% empty) 50 buckets → 50 non-empty (0.0% empty) 100 buckets → 99 non-empty (1.0% empty) 200 buckets → 185 non-empty (7.5% empty) 500 buckets → 320 non-empty (36.0% empty) Conclusion Bucketing is one of the simplest variance-reduction techniques available in AB testing:\nNormalises the metric distribution, making T-tests valid on far fewer data points. Reduces computation: instead of testing millions of rows, you compare $b$ bucket aggregates. Distributable: bucket assignment is a hash modulo — trivially parallelisable in any SQL or Spark query. The main constraint is bucket count: choose $b$ significantly smaller than the number of users per group to avoid empty buckets that would bias the test statistic. For our typical experiment sizes at HomeBuddy, 100–200 buckets gives a good trade-off between normalisation effectiveness and statistical efficiency.\n",
-  "wordCount" : "748",
+  "articleBody": " Background We at HomeBuddy deal with metrics that are measured at the event level but compared at the user level: each user may have dozens of sessions, purchases, or page views. Working with millions of raw rows is computationally expensive, and the raw metric distribution is typically heavy-tailed, making a T-test unreliable without a large enough sample.\nBucketing solves both problems at once: users are randomly partitioned into $b$ buckets, and the metric is aggregated within each bucket. The resulting $b$ bucket-level values are nearly normally distributed by the Central Limit Theorem, enabling a T-test with far fewer data points — and dramatically reduced storage and computation.\nPrerequisites Python 3.11.4 with NumPy, SciPy, pandas, and Plotly.\nSynthetic Data We reuse the same lognormal simulation from the Delta Method post: 1 000 unique users, 10 000 rows per group, metric sampled from $\\mathrm{LogNormal}(3, 100)$.\nData generation def generate_samples(n_users, n_samples, seed=0): np.random.seed(seed) def encoder(x): uid = hashlib.md5(str(x).encode()).hexdigest() test_flg = hash(str(x).encode()) % 2 return (uid, 'test' if test_flg else 'control') df = pd.DataFrame( list(map(encoder, np.random.randint(0, n_users, 2 * n_samples))), columns=['user_id', 'group'], ) return df.assign(metric=scipy.stats.lognorm.rvs(3, loc=100, size=2 * n_samples)) df = generate_samples(1000, 10000) df.sample(3) user_id group metric 2512 f2fc990265c712c49d51a18a32b39f0c control 100.555829 19645 98d6f58ab0dafbb86b083a001561bb34 test 100.458050 8912 07a96b1f61097ccb54be14d6a47439b0 test 100.369466 Bucketing Each user is deterministically assigned to one of $b$ buckets using the hash of their ID modulo $b$. The metric is then summed within each bucket, yielding $b$ approximately normally distributed values per group.\nBucketing function def make_bucket(df, ids='user_id', groups='group', num_buck=100): return ( df.assign(bucket=df.apply(lambda x: 1 + hash(x[ids]) % num_buck, axis=1)) .groupby([groups, 'bucket']) .agg({'metric': 'sum'}) .reset_index() ) bucketed = make_bucket(df) bucketed.sample(3) group bucket metric 180 test 83 18836.189558 2 control 3 35560.334840 169 test 72 19833.689535 Distribution Before and After Bucketing The raw metric is lognormally distributed — highly right-skewed. After bucketing into 100 groups, the bucket sums are approximately normal, justifying the T-test.\nDistribution comparison chart import plotly.graph_objs as go from plotly.subplots import make_subplots from pathlib import Path def find_git_repo(path=None): source = Path(path) if path else Path.cwd() for p in source.parents: if (p / '.git').is_dir(): return p fig = make_subplots(rows=2, cols=2, subplot_titles=('Raw Metric — Test', 'Raw Metric — Control', 'Bucket Sums — Test', 'Bucket Sums — Control')) colors = {'test': '#636efa', 'control': '#EF553B'} for col, grp in enumerate(['test', 'control'], start=1): fig.add_trace(go.Histogram( x=df[df.group == grp].metric.values, nbinsx=100, name=f'Raw {grp}', marker_color=colors[grp], showlegend=False), row=1, col=col) fig.add_trace(go.Histogram( x=bucketed[bucketed.group == grp].metric.values, name=f'Buckets {grp}', marker_color=colors[grp], showlegend=False), row=2, col=col) fig.update_layout( title={'text': 'Bucketing: Raw vs Bucket-Sum Distribution', 'x': 0.5}, template='plotly_dark', height=600) fig.show() Choosing the Number of Buckets A critical constraint: the number of users must substantially exceed the number of buckets. If $n \\approx b$, many buckets will be empty, making the statistic meaningless.\nLet $P(n, b)$ be the probability that all $b$ buckets contain at least one of $n$ users. Counting successful arrangements as inserting $b-1$ dividers in $n-1$ positions yields $\\binom{n-1}{b-1}$. Counting all arrangements (dividers can repeat) gives $(n+1)^{b-1}$. Therefore:\n$$ P(n, b) = \\frac{\\binom{n-1}{b-1}}{(n + 1)^{b - 1}} $$ Applying Stirling’s approximation $n! \\approx \\sqrt{2\\pi n}(n/e)^n$:\n$$ P(n, b) \\approx \\frac{n!}{(n-b)!\\cdot b! \\cdot n^b} \\xrightarrow{n \\to \\infty} 0 $$ Two particularly informative regimes:\n$b \\sim n$: $P \\sim 1/n^n \\to 0$ (vanishingly small probability) $b \\sim n/2$: $P \\sim \\sqrt{2/(\\pi n)}(4/n)^{n/2} \\to 0$ (also zero) Practical rule of thumb: keep $b \\ll n$, typically $b \\leq n/10$. With 1 000 users, use at most 100 buckets; with 10 000 users, 200–500 buckets is reasonable.\nEmpty bucket rate vs bucket count n_users = df.user_id.nunique() // 2 # per group print(f'Users per group: {n_users}') for b in [10, 50, 100, 200, 500]: grp = df[df.group == 'test'] bucketed_check = make_bucket(grp, num_buck=b) filled = bucketed_check.bucket.nunique() print(f' {b:4d} buckets → {filled:4d} non-empty ({100*(b-filled)/b:.1f}% empty)') Users per group: 500 10 buckets → 10 non-empty (0.0% empty) 50 buckets → 50 non-empty (0.0% empty) 100 buckets → 99 non-empty (1.0% empty) 200 buckets → 185 non-empty (7.5% empty) 500 buckets → 320 non-empty (36.0% empty) Conclusion Bucketing is one of the simplest variance-reduction techniques available in AB testing:\nNormalises the metric distribution, making T-tests valid on far fewer data points. Reduces computation: instead of testing millions of rows, you compare $b$ bucket aggregates. Distributable: bucket assignment is a hash modulo — trivially parallelisable in any SQL or Spark query. The main constraint is bucket count: choose $b$ significantly smaller than the number of users per group to avoid empty buckets that would bias the test statistic. For our typical experiment sizes at HomeBuddy, 100–200 buckets gives a good trade-off between normalisation effectiveness and statistical efficiency.\n",
+  "wordCount" : "750",
   "inLanguage": "en",
   "datePublished": "2022-08-16T00:00:00Z",
   "dateModified": "2022-08-16T00:00:00Z",
@@ -248,23 +248,23 @@ The resulting $b$ bucket-level values are nearly normally distributed by the Cen
 <p>We reuse the same lognormal simulation from the <a href="../delta-method">Delta Method</a> post: 1 000 unique users, 10 000 rows per group, metric sampled from $\mathrm{LogNormal}(3, 100)$.</p>
 <details class="code-fold">
 <summary>Data generation</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">generate_samples</span>(n_users, n_samples, seed<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>):
-</span></span><span style="display:flex;"><span>    np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(seed)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">encoder</span>(x):
-</span></span><span style="display:flex;"><span>        uid <span style="color:#f92672">=</span> hashlib<span style="color:#f92672">.</span>md5(str(x)<span style="color:#f92672">.</span>encode())<span style="color:#f92672">.</span>hexdigest()
-</span></span><span style="display:flex;"><span>        test_flg <span style="color:#f92672">=</span> hash(str(x)<span style="color:#f92672">.</span>encode()) <span style="color:#f92672">%</span> <span style="color:#ae81ff">2</span>
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> (uid, <span style="color:#e6db74">&#39;test&#39;</span> <span style="color:#66d9ef">if</span> test_flg <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#39;control&#39;</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>    df <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>DataFrame(
-</span></span><span style="display:flex;"><span>        list(map(encoder, np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>randint(<span style="color:#ae81ff">0</span>, n_users, <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> n_samples))),
-</span></span><span style="display:flex;"><span>        columns<span style="color:#f92672">=</span>[<span style="color:#e6db74">&#39;user_id&#39;</span>, <span style="color:#e6db74">&#39;group&#39;</span>],
-</span></span><span style="display:flex;"><span>    )
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> df<span style="color:#f92672">.</span>assign(metric<span style="color:#f92672">=</span>scipy<span style="color:#f92672">.</span>stats<span style="color:#f92672">.</span>lognorm<span style="color:#f92672">.</span>rvs(<span style="color:#ae81ff">3</span>, loc<span style="color:#f92672">=</span><span style="color:#ae81ff">100</span>, size<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> n_samples))
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>df <span style="color:#f92672">=</span> generate_samples(<span style="color:#ae81ff">1000</span>, <span style="color:#ae81ff">10000</span>)
-</span></span><span style="display:flex;"><span>df<span style="color:#f92672">.</span>sample(<span style="color:#ae81ff">3</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">generate_samples</span>(n_users, n_samples, seed<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>):
+</span></span><span style="display:flex"><span>    np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(seed)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">encoder</span>(x):
+</span></span><span style="display:flex"><span>        uid <span style="color:#f92672">=</span> hashlib<span style="color:#f92672">.</span>md5(str(x)<span style="color:#f92672">.</span>encode())<span style="color:#f92672">.</span>hexdigest()
+</span></span><span style="display:flex"><span>        test_flg <span style="color:#f92672">=</span> hash(str(x)<span style="color:#f92672">.</span>encode()) <span style="color:#f92672">%</span> <span style="color:#ae81ff">2</span>
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">return</span> (uid, <span style="color:#e6db74">&#39;test&#39;</span> <span style="color:#66d9ef">if</span> test_flg <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#39;control&#39;</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    df <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>DataFrame(
+</span></span><span style="display:flex"><span>        list(map(encoder, np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>randint(<span style="color:#ae81ff">0</span>, n_users, <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> n_samples))),
+</span></span><span style="display:flex"><span>        columns<span style="color:#f92672">=</span>[<span style="color:#e6db74">&#39;user_id&#39;</span>, <span style="color:#e6db74">&#39;group&#39;</span>],
+</span></span><span style="display:flex"><span>    )
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> df<span style="color:#f92672">.</span>assign(metric<span style="color:#f92672">=</span>scipy<span style="color:#f92672">.</span>stats<span style="color:#f92672">.</span>lognorm<span style="color:#f92672">.</span>rvs(<span style="color:#ae81ff">3</span>, loc<span style="color:#f92672">=</span><span style="color:#ae81ff">100</span>, size<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> n_samples))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>df <span style="color:#f92672">=</span> generate_samples(<span style="color:#ae81ff">1000</span>, <span style="color:#ae81ff">10000</span>)
+</span></span><span style="display:flex"><span>df<span style="color:#f92672">.</span>sample(<span style="color:#ae81ff">3</span>)
 </span></span></code></pre></div></details>
 <div>
 <style scoped>
@@ -279,36 +279,36 @@ The resulting $b$ bucket-level values are nearly normally distributed by the Cen
     text-align: right;
 }
 </code></pre>
-<p></style></p>
+</style>
 <table>
-  <thead>
-      <tr>
-          <th></th>
-          <th>user_id</th>
-          <th>group</th>
-          <th>metric</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td>2512</td>
-          <td>f2fc990265c712c49d51a18a32b39f0c</td>
-          <td>control</td>
-          <td>100.555829</td>
-      </tr>
-      <tr>
-          <td>19645</td>
-          <td>98d6f58ab0dafbb86b083a001561bb34</td>
-          <td>test</td>
-          <td>100.458050</td>
-      </tr>
-      <tr>
-          <td>8912</td>
-          <td>07a96b1f61097ccb54be14d6a47439b0</td>
-          <td>test</td>
-          <td>100.369466</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th></th>
+					<th>user_id</th>
+					<th>group</th>
+					<th>metric</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>2512</td>
+					<td>f2fc990265c712c49d51a18a32b39f0c</td>
+					<td>control</td>
+					<td>100.555829</td>
+			</tr>
+			<tr>
+					<td>19645</td>
+					<td>98d6f58ab0dafbb86b083a001561bb34</td>
+					<td>test</td>
+					<td>100.458050</td>
+			</tr>
+			<tr>
+					<td>8912</td>
+					<td>07a96b1f61097ccb54be14d6a47439b0</td>
+					<td>test</td>
+					<td>100.369466</td>
+			</tr>
+	</tbody>
 </table>
 </div>
 <h2 id="bucketing">Bucketing<a hidden class="anchor" aria-hidden="true" href="#bucketing">#</a></h2>
@@ -316,17 +316,17 @@ The resulting $b$ bucket-level values are nearly normally distributed by the Cen
 The metric is then <strong>summed</strong> within each bucket, yielding $b$ approximately normally distributed values per group.</p>
 <details class="code-fold">
 <summary>Bucketing function</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">make_bucket</span>(df, ids<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;user_id&#39;</span>, groups<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;group&#39;</span>, num_buck<span style="color:#f92672">=</span><span style="color:#ae81ff">100</span>):
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> (
-</span></span><span style="display:flex;"><span>        df<span style="color:#f92672">.</span>assign(bucket<span style="color:#f92672">=</span>df<span style="color:#f92672">.</span>apply(<span style="color:#66d9ef">lambda</span> x: <span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> hash(x[ids]) <span style="color:#f92672">%</span> num_buck, axis<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>))
-</span></span><span style="display:flex;"><span>        <span style="color:#f92672">.</span>groupby([groups, <span style="color:#e6db74">&#39;bucket&#39;</span>])
-</span></span><span style="display:flex;"><span>        <span style="color:#f92672">.</span>agg({<span style="color:#e6db74">&#39;metric&#39;</span>: <span style="color:#e6db74">&#39;sum&#39;</span>})
-</span></span><span style="display:flex;"><span>        <span style="color:#f92672">.</span>reset_index()
-</span></span><span style="display:flex;"><span>    )
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>bucketed <span style="color:#f92672">=</span> make_bucket(df)
-</span></span><span style="display:flex;"><span>bucketed<span style="color:#f92672">.</span>sample(<span style="color:#ae81ff">3</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">make_bucket</span>(df, ids<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;user_id&#39;</span>, groups<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;group&#39;</span>, num_buck<span style="color:#f92672">=</span><span style="color:#ae81ff">100</span>):
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> (
+</span></span><span style="display:flex"><span>        df<span style="color:#f92672">.</span>assign(bucket<span style="color:#f92672">=</span>df<span style="color:#f92672">.</span>apply(<span style="color:#66d9ef">lambda</span> x: <span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> hash(x[ids]) <span style="color:#f92672">%</span> num_buck, axis<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>))
+</span></span><span style="display:flex"><span>        <span style="color:#f92672">.</span>groupby([groups, <span style="color:#e6db74">&#39;bucket&#39;</span>])
+</span></span><span style="display:flex"><span>        <span style="color:#f92672">.</span>agg({<span style="color:#e6db74">&#39;metric&#39;</span>: <span style="color:#e6db74">&#39;sum&#39;</span>})
+</span></span><span style="display:flex"><span>        <span style="color:#f92672">.</span>reset_index()
+</span></span><span style="display:flex"><span>    )
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>bucketed <span style="color:#f92672">=</span> make_bucket(df)
+</span></span><span style="display:flex"><span>bucketed<span style="color:#f92672">.</span>sample(<span style="color:#ae81ff">3</span>)
 </span></span></code></pre></div></details>
 <div>
 <style scoped>
@@ -341,36 +341,36 @@ The metric is then <strong>summed</strong> within each bucket, yielding $b$ appr
     text-align: right;
 }
 </code></pre>
-<p></style></p>
+</style>
 <table>
-  <thead>
-      <tr>
-          <th></th>
-          <th>group</th>
-          <th>bucket</th>
-          <th>metric</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td>180</td>
-          <td>test</td>
-          <td>83</td>
-          <td>18836.189558</td>
-      </tr>
-      <tr>
-          <td>2</td>
-          <td>control</td>
-          <td>3</td>
-          <td>35560.334840</td>
-      </tr>
-      <tr>
-          <td>169</td>
-          <td>test</td>
-          <td>72</td>
-          <td>19833.689535</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th></th>
+					<th>group</th>
+					<th>bucket</th>
+					<th>metric</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>180</td>
+					<td>test</td>
+					<td>83</td>
+					<td>18836.189558</td>
+			</tr>
+			<tr>
+					<td>2</td>
+					<td>control</td>
+					<td>3</td>
+					<td>35560.334840</td>
+			</tr>
+			<tr>
+					<td>169</td>
+					<td>test</td>
+					<td>72</td>
+					<td>19833.689535</td>
+			</tr>
+	</tbody>
 </table>
 </div>
 <h2 id="distribution-before-and-after-bucketing">Distribution Before and After Bucketing<a hidden class="anchor" aria-hidden="true" href="#distribution-before-and-after-bucketing">#</a></h2>
@@ -378,35 +378,35 @@ The metric is then <strong>summed</strong> within each bucket, yielding $b$ appr
 After bucketing into 100 groups, the bucket sums are approximately normal, justifying the T-test.</p>
 <details class="code-fold">
 <summary>Distribution comparison chart</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> plotly.graph_objs <span style="color:#66d9ef">as</span> go
-</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> plotly.subplots <span style="color:#f92672">import</span> make_subplots
-</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> pathlib <span style="color:#f92672">import</span> Path
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">find_git_repo</span>(path<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
-</span></span><span style="display:flex;"><span>    source <span style="color:#f92672">=</span> Path(path) <span style="color:#66d9ef">if</span> path <span style="color:#66d9ef">else</span> Path<span style="color:#f92672">.</span>cwd()
-</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> p <span style="color:#f92672">in</span> source<span style="color:#f92672">.</span>parents:
-</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (p <span style="color:#f92672">/</span> <span style="color:#e6db74">&#39;.git&#39;</span>)<span style="color:#f92672">.</span>is_dir():
-</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> p
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>fig <span style="color:#f92672">=</span> make_subplots(rows<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>, cols<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>,
-</span></span><span style="display:flex;"><span>    subplot_titles<span style="color:#f92672">=</span>(<span style="color:#e6db74">&#39;Raw Metric — Test&#39;</span>, <span style="color:#e6db74">&#39;Raw Metric — Control&#39;</span>,
-</span></span><span style="display:flex;"><span>                    <span style="color:#e6db74">&#39;Bucket Sums — Test&#39;</span>, <span style="color:#e6db74">&#39;Bucket Sums — Control&#39;</span>))
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>colors <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#39;test&#39;</span>: <span style="color:#e6db74">&#39;#636efa&#39;</span>, <span style="color:#e6db74">&#39;control&#39;</span>: <span style="color:#e6db74">&#39;#EF553B&#39;</span>}
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> col, grp <span style="color:#f92672">in</span> enumerate([<span style="color:#e6db74">&#39;test&#39;</span>, <span style="color:#e6db74">&#39;control&#39;</span>], start<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>):
-</span></span><span style="display:flex;"><span>    fig<span style="color:#f92672">.</span>add_trace(go<span style="color:#f92672">.</span>Histogram(
-</span></span><span style="display:flex;"><span>        x<span style="color:#f92672">=</span>df[df<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> grp]<span style="color:#f92672">.</span>metric<span style="color:#f92672">.</span>values, nbinsx<span style="color:#f92672">=</span><span style="color:#ae81ff">100</span>,
-</span></span><span style="display:flex;"><span>        name<span style="color:#f92672">=</span><span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Raw </span><span style="color:#e6db74">{</span>grp<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>, marker_color<span style="color:#f92672">=</span>colors[grp], showlegend<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>), row<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, col<span style="color:#f92672">=</span>col)
-</span></span><span style="display:flex;"><span>    fig<span style="color:#f92672">.</span>add_trace(go<span style="color:#f92672">.</span>Histogram(
-</span></span><span style="display:flex;"><span>        x<span style="color:#f92672">=</span>bucketed[bucketed<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> grp]<span style="color:#f92672">.</span>metric<span style="color:#f92672">.</span>values,
-</span></span><span style="display:flex;"><span>        name<span style="color:#f92672">=</span><span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Buckets </span><span style="color:#e6db74">{</span>grp<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>, marker_color<span style="color:#f92672">=</span>colors[grp], showlegend<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>), row<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>, col<span style="color:#f92672">=</span>col)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>fig<span style="color:#f92672">.</span>update_layout(
-</span></span><span style="display:flex;"><span>    title<span style="color:#f92672">=</span>{<span style="color:#e6db74">&#39;text&#39;</span>: <span style="color:#e6db74">&#39;Bucketing: Raw vs Bucket-Sum Distribution&#39;</span>, <span style="color:#e6db74">&#39;x&#39;</span>: <span style="color:#ae81ff">0.5</span>},
-</span></span><span style="display:flex;"><span>    template<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;plotly_dark&#39;</span>, height<span style="color:#f92672">=</span><span style="color:#ae81ff">600</span>)
-</span></span><span style="display:flex;"><span>fig<span style="color:#f92672">.</span>show()
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">import</span> plotly.graph_objs <span style="color:#66d9ef">as</span> go
+</span></span><span style="display:flex"><span><span style="color:#f92672">from</span> plotly.subplots <span style="color:#f92672">import</span> make_subplots
+</span></span><span style="display:flex"><span><span style="color:#f92672">from</span> pathlib <span style="color:#f92672">import</span> Path
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">find_git_repo</span>(path<span style="color:#f92672">=</span><span style="color:#66d9ef">None</span>):
+</span></span><span style="display:flex"><span>    source <span style="color:#f92672">=</span> Path(path) <span style="color:#66d9ef">if</span> path <span style="color:#66d9ef">else</span> Path<span style="color:#f92672">.</span>cwd()
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">for</span> p <span style="color:#f92672">in</span> source<span style="color:#f92672">.</span>parents:
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">if</span> (p <span style="color:#f92672">/</span> <span style="color:#e6db74">&#39;.git&#39;</span>)<span style="color:#f92672">.</span>is_dir():
+</span></span><span style="display:flex"><span>            <span style="color:#66d9ef">return</span> p
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>fig <span style="color:#f92672">=</span> make_subplots(rows<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>, cols<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>,
+</span></span><span style="display:flex"><span>    subplot_titles<span style="color:#f92672">=</span>(<span style="color:#e6db74">&#39;Raw Metric — Test&#39;</span>, <span style="color:#e6db74">&#39;Raw Metric — Control&#39;</span>,
+</span></span><span style="display:flex"><span>                    <span style="color:#e6db74">&#39;Bucket Sums — Test&#39;</span>, <span style="color:#e6db74">&#39;Bucket Sums — Control&#39;</span>))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>colors <span style="color:#f92672">=</span> {<span style="color:#e6db74">&#39;test&#39;</span>: <span style="color:#e6db74">&#39;#636efa&#39;</span>, <span style="color:#e6db74">&#39;control&#39;</span>: <span style="color:#e6db74">&#39;#EF553B&#39;</span>}
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">for</span> col, grp <span style="color:#f92672">in</span> enumerate([<span style="color:#e6db74">&#39;test&#39;</span>, <span style="color:#e6db74">&#39;control&#39;</span>], start<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>):
+</span></span><span style="display:flex"><span>    fig<span style="color:#f92672">.</span>add_trace(go<span style="color:#f92672">.</span>Histogram(
+</span></span><span style="display:flex"><span>        x<span style="color:#f92672">=</span>df[df<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> grp]<span style="color:#f92672">.</span>metric<span style="color:#f92672">.</span>values, nbinsx<span style="color:#f92672">=</span><span style="color:#ae81ff">100</span>,
+</span></span><span style="display:flex"><span>        name<span style="color:#f92672">=</span><span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Raw </span><span style="color:#e6db74">{</span>grp<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>, marker_color<span style="color:#f92672">=</span>colors[grp], showlegend<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>), row<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, col<span style="color:#f92672">=</span>col)
+</span></span><span style="display:flex"><span>    fig<span style="color:#f92672">.</span>add_trace(go<span style="color:#f92672">.</span>Histogram(
+</span></span><span style="display:flex"><span>        x<span style="color:#f92672">=</span>bucketed[bucketed<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> grp]<span style="color:#f92672">.</span>metric<span style="color:#f92672">.</span>values,
+</span></span><span style="display:flex"><span>        name<span style="color:#f92672">=</span><span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Buckets </span><span style="color:#e6db74">{</span>grp<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>, marker_color<span style="color:#f92672">=</span>colors[grp], showlegend<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>), row<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>, col<span style="color:#f92672">=</span>col)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>fig<span style="color:#f92672">.</span>update_layout(
+</span></span><span style="display:flex"><span>    title<span style="color:#f92672">=</span>{<span style="color:#e6db74">&#39;text&#39;</span>: <span style="color:#e6db74">&#39;Bucketing: Raw vs Bucket-Sum Distribution&#39;</span>, <span style="color:#e6db74">&#39;x&#39;</span>: <span style="color:#ae81ff">0.5</span>},
+</span></span><span style="display:flex"><span>    template<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;plotly_dark&#39;</span>, height<span style="color:#f92672">=</span><span style="color:#ae81ff">600</span>)
+</span></span><span style="display:flex"><span>fig<span style="color:#f92672">.</span>show()
 </span></span></code></pre></div></details>
 
 
@@ -432,14 +432,14 @@ $$ P(n, b) \approx \frac{n!}{(n-b)!\cdot b! \cdot n^b} \xrightarrow{n \to \infty
 With 1 000 users, use at most 100 buckets; with 10 000 users, 200&ndash;500 buckets is reasonable.</p>
 <details class="code-fold">
 <summary>Empty bucket rate vs bucket count</summary>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>n_users <span style="color:#f92672">=</span> df<span style="color:#f92672">.</span>user_id<span style="color:#f92672">.</span>nunique() <span style="color:#f92672">//</span> <span style="color:#ae81ff">2</span>  <span style="color:#75715e"># per group</span>
-</span></span><span style="display:flex;"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Users per group: </span><span style="color:#e6db74">{</span>n_users<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> b <span style="color:#f92672">in</span> [<span style="color:#ae81ff">10</span>, <span style="color:#ae81ff">50</span>, <span style="color:#ae81ff">100</span>, <span style="color:#ae81ff">200</span>, <span style="color:#ae81ff">500</span>]:
-</span></span><span style="display:flex;"><span>    grp <span style="color:#f92672">=</span> df[df<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;test&#39;</span>]
-</span></span><span style="display:flex;"><span>    bucketed_check <span style="color:#f92672">=</span> make_bucket(grp, num_buck<span style="color:#f92672">=</span>b)
-</span></span><span style="display:flex;"><span>    filled <span style="color:#f92672">=</span> bucketed_check<span style="color:#f92672">.</span>bucket<span style="color:#f92672">.</span>nunique()
-</span></span><span style="display:flex;"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;  </span><span style="color:#e6db74">{</span>b<span style="color:#e6db74">:</span><span style="color:#e6db74">4d</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> buckets → </span><span style="color:#e6db74">{</span>filled<span style="color:#e6db74">:</span><span style="color:#e6db74">4d</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> non-empty  (</span><span style="color:#e6db74">{</span><span style="color:#ae81ff">100</span><span style="color:#f92672">*</span>(b<span style="color:#f92672">-</span>filled)<span style="color:#f92672">/</span>b<span style="color:#e6db74">:</span><span style="color:#e6db74">.1f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">% empty)&#39;</span>)
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>n_users <span style="color:#f92672">=</span> df<span style="color:#f92672">.</span>user_id<span style="color:#f92672">.</span>nunique() <span style="color:#f92672">//</span> <span style="color:#ae81ff">2</span>  <span style="color:#75715e"># per group</span>
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Users per group: </span><span style="color:#e6db74">{</span>n_users<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">for</span> b <span style="color:#f92672">in</span> [<span style="color:#ae81ff">10</span>, <span style="color:#ae81ff">50</span>, <span style="color:#ae81ff">100</span>, <span style="color:#ae81ff">200</span>, <span style="color:#ae81ff">500</span>]:
+</span></span><span style="display:flex"><span>    grp <span style="color:#f92672">=</span> df[df<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;test&#39;</span>]
+</span></span><span style="display:flex"><span>    bucketed_check <span style="color:#f92672">=</span> make_bucket(grp, num_buck<span style="color:#f92672">=</span>b)
+</span></span><span style="display:flex"><span>    filled <span style="color:#f92672">=</span> bucketed_check<span style="color:#f92672">.</span>bucket<span style="color:#f92672">.</span>nunique()
+</span></span><span style="display:flex"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;  </span><span style="color:#e6db74">{</span>b<span style="color:#e6db74">:</span><span style="color:#e6db74">4d</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> buckets → </span><span style="color:#e6db74">{</span>filled<span style="color:#e6db74">:</span><span style="color:#e6db74">4d</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> non-empty  (</span><span style="color:#e6db74">{</span><span style="color:#ae81ff">100</span><span style="color:#f92672">*</span>(b<span style="color:#f92672">-</span>filled)<span style="color:#f92672">/</span>b<span style="color:#e6db74">:</span><span style="color:#e6db74">.1f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">% empty)&#39;</span>)
 </span></span></code></pre></div></details>
 <pre><code>Users per group: 500
     10 buckets →   10 non-empty  (0.0% empty)
