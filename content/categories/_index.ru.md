@@ -1,5 +1,5 @@
 ---
-title: "Categories"
+title: "Категории"
 # thin listing pages: keep them out of search results and the sitemap
 robotsNoIndex: true
 sitemap:

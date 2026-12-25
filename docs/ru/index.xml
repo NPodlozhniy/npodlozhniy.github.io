@@ -6,6 +6,228 @@
     <description>Recent content on Подложный Никита</description>
     <generator>Hugo</generator>
     <language>ru-RU</language>
+    <lastBuildDate>Tue, 13 Oct 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://npodlozhniy.github.io/ru/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Ранжирование маленьких сегментов: почему в вашем топ-10 городов по паре пользователей</title>
+      <link>https://npodlozhniy.github.io/ru/posts/small-segments/</link>
+      <pubDate>Tue, 13 Oct 2026 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/small-segments/</guid>
+      <description>Отсортируйте сегменты по конверсии — и наверху окажутся крошечные. Воронкообразный график показывает почему, а симуляция сравнивает три решения: отсечение по размеру, нижнюю границу Уилсона и сжатие методом эмпирического Байеса.</description>
+    </item>
+    <item>
+      <title>Автоматизация AGILE A/B-тестов через Analytics Toolkit API</title>
+      <link>https://npodlozhniy.github.io/ru/posts/analytics-toolkit-api/</link>
+      <pubDate>Tue, 16 Jun 2026 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/analytics-toolkit-api/</guid>
+      <description>Чтобы отправлять данные эксперимента из хранилища в Analytics Toolkit, хватит двадцати строк на Python. В ответ приходит решение, останавливать ли тест, но не его обоснование. Для чего хорош Data API, где его не хватает и как получить цифры самому.</description>
+    </item>
+    <item>
+      <title>Значимость A/B-теста в BI-инструменте, где нет функции нормального распределения</title>
+      <link>https://npodlozhniy.github.io/ru/posts/bi-significance/</link>
+      <pubDate>Tue, 24 Feb 2026 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/bi-significance/</guid>
+      <description>Tableau, ThoughtSpot, Looker Studio и BigQuery из коробки не умеют превращать z-статистику в p-value. А однострочная аппроксимация нормальной функции распределения умеет — разбираем, насколько она точна, и даём готовые формулы.</description>
+    </item>
+    <item>
+      <title>Тесты на превосходство и на не меньшую эффективность в A/B-тестировании</title>
+      <link>https://npodlozhniy.github.io/ru/posts/non-inferiority-test/</link>
+      <pubDate>Thu, 11 Dec 2025 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/non-inferiority-test/</guid>
+      <description>Не каждый эксперимент должен показать улучшение — иногда достаточно доказать, что вы ничего не испортили. Практическое руководство по дизайну тестов на не меньшую эффективность (non-inferiority).</description>
+    </item>
+    <item>
+      <title>Байесовский A/B-тест НЕ защищён от подглядывания</title>
+      <link>https://npodlozhniy.github.io/ru/posts/bayesian-test/</link>
+      <pubDate>Sun, 30 Nov 2025 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/bayesian-test/</guid>
+      <description>Практическое руководство: примеры на PyMC, иерархические модели, функции потерь, HDI и безопасные правила остановки</description>
+    </item>
+    <item>
+      <title>Руководство по последовательному тестированию</title>
+      <link>https://npodlozhniy.github.io/ru/posts/sequential-testing/</link>
+      <pubDate>Wed, 25 Dec 2024 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/sequential-testing/</guid>
+      <description>Как GST часто понимают неправильно и почему его настоящая версия намного лучше AVI?</description>
+    </item>
+    <item>
+      <title>Тесты однородности: разбираемся до конца</title>
+      <link>https://npodlozhniy.github.io/ru/posts/contingency-test/</link>
+      <pubDate>Sun, 01 Dec 2024 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/contingency-test/</guid>
+      <description>Почему точный тест Фишера — пережиток прошлого, а хи-квадрат — всё, что нужно</description>
+    </item>
+    <item>
+      <title>Линеаризация: превращаем ratio-метрики в пользовательские</title>
+      <link>https://npodlozhniy.github.io/ru/posts/linearization/</link>
+      <pubDate>Tue, 01 Oct 2024 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/linearization/</guid>
+      <description>Простое алгебраическое преобразование, которое превращает ratio-метрики в независимые значения на пользователя, — и к ним сразу применимы T-тест и методы повышения чувствительности</description>
+    </item>
+    <item>
+      <title>«Созревающие» конверсии в A/B-эксперименте</title>
+      <link>https://npodlozhniy.github.io/ru/posts/maturing-conversions/</link>
+      <pubDate>Tue, 20 Aug 2024 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/maturing-conversions/</guid>
+      <description>Почему нужно уметь ждать и когда когортный подход — это ошибка</description>
+    </item>
+    <item>
+      <title>Дельта-метод для ratio-метрик в A/B-тестах</title>
+      <link>https://npodlozhniy.github.io/ru/posts/delta-method/</link>
+      <pubDate>Wed, 31 Jul 2024 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/delta-method/</guid>
+      <description>Корректная оценка дисперсии ratio-метрик дельта-методом — и почему наивные подходы незаметно ломают доверительные интервалы</description>
+    </item>
+    <item>
+      <title>Поправка Даннетта для ABC-тестов</title>
+      <link>https://npodlozhniy.github.io/ru/posts/dunnett-correction/</link>
+      <pubDate>Sun, 28 Jul 2024 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/dunnett-correction/</guid>
+      <description>Повысьте мощность многовариантных тестов и раскатывайте эксперименты гораздо быстрее</description>
+    </item>
+    <item>
+      <title>CUPED: снижаем дисперсию метрики с помощью данных до эксперимента</title>
+      <link>https://npodlozhniy.github.io/ru/posts/cuped/</link>
+      <pubDate>Thu, 18 Apr 2024 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/cuped/</guid>
+      <description>Как CUPED использует ковариаты из периода до эксперимента, чтобы срезать дисперсию метрики и повысить чувствительность A/B-тестов, — со строгим доказательством того, что работает, а что незаметно ломается</description>
+    </item>
+    <item>
+      <title>Анализ клиентских отзывов на Python</title>
+      <link>https://npodlozhniy.github.io/ru/posts/feedback-analysis/</link>
+      <pubDate>Sun, 29 Oct 2023 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/feedback-analysis/</guid>
+      <description>&lt;!-- comment it out
+&lt;script src=&#34;https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js&#34; integrity=&#34;sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==&#34; crossorigin=&#34;anonymous&#34;&gt;&lt;/script&gt;
+&lt;script src=&#34;https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js&#34; integrity=&#34;sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==&#34; crossorigin=&#34;anonymous&#34;&gt;&lt;/script&gt;
+&lt;script type=&#34;application/javascript&#34;&gt;define(&#39;jquery&#39;, [],function() {return window.jQuery;})&lt;/script&gt;
+&lt;script src=&#34;https://unpkg.com/@jupyter-widgets/html-manager@*/dist/embed-amd.js&#34; crossorigin=&#34;anonymous&#34;&gt;&lt;/script&gt;
+--&gt;
+&lt;h2 id=&#34;введение&#34;&gt;Введение&lt;/h2&gt;
+&lt;p&gt;Любая компания гордится отличным клиентским сервисом, поэтому в рамках постоянного улучшения продукта важно собирать и анализировать обратную связь после каждого обращения клиента в поддержку&lt;/p&gt;
+&lt;p&gt;Толковый аналитик в IT должен уметь быстро и эффективно провести хотя бы базовый анализ отзывов. Прочитав эту статью, вы познакомитесь с нужными понятиями и получите базовое руководство о том, как раскрыть настоящий потенциал текстовых данных&lt;/p&gt;
+&lt;p&gt;Что ж, меньше слов — давайте посмотрим, как это сделать&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Анализ временных рядов на Python</title>
+      <link>https://npodlozhniy.github.io/ru/posts/timeseries-analysis/</link>
+      <pubDate>Sat, 02 Sep 2023 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/timeseries-analysis/</guid>
+      <description>&lt;!-- comment it out
+&lt;script src=&#34;https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js&#34; integrity=&#34;sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==&#34; crossorigin=&#34;anonymous&#34;&gt;&lt;/script&gt;
+&lt;script src=&#34;https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js&#34; integrity=&#34;sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==&#34; crossorigin=&#34;anonymous&#34;&gt;&lt;/script&gt;
+&lt;script type=&#34;application/javascript&#34;&gt;define(&#39;jquery&#39;, [],function() {return window.jQuery;})&lt;/script&gt;
+&lt;script type=&#34;text/javascript&#34;&gt;
+window.PlotlyConfig = {MathJaxConfig: &#39;local&#39;};
+if (window.MathJax &amp;&amp; window.MathJax.Hub &amp;&amp; window.MathJax.Hub.Config) {window.MathJax.Hub.Config({SVG: {font: &#34;STIX-Web&#34;}});}
+if (typeof require !== &#39;undefined&#39;) {
+require.undef(&#34;plotly&#34;);
+requirejs.config({
+    paths: {
+        &#39;plotly&#39;: [&#39;https://cdn.plot.ly/plotly-2.25.2.min&#39;]
+    }
+});
+require([&#39;plotly&#39;], function(Plotly) {
+    window._Plotly = Plotly;
+});
+}
+&lt;/script&gt;
+--&gt;
+&lt;h1 id=&#34;введение&#34;&gt;Введение&lt;/h1&gt;
+&lt;p&gt;Это короткое, но полезное руководство о том, как в пару кликов проанализировать временные ряды с помощью современных библиотек Python.&lt;/p&gt;
+&lt;p&gt;Стек технологий в этом руководстве:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;duckdb&lt;/code&gt; и &lt;code&gt;pandas&lt;/code&gt; для обработки данных&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;prophet&lt;/code&gt; от Facebook для исследования данных и прогнозирования&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;plotly&lt;/code&gt; для визуализации&lt;/li&gt;
+&lt;/ul&gt;
+&lt;details&gt;
+&lt;summary&gt;Код&lt;/summary&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none&#34;&gt;&lt;code class=&#34;language-python&#34; data-lang=&#34;python&#34;&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#f92672&#34;&gt;import&lt;/span&gt; duckdb &lt;span style=&#34;color:#66d9ef&#34;&gt;as&lt;/span&gt; db
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#f92672&#34;&gt;import&lt;/span&gt; pandas &lt;span style=&#34;color:#66d9ef&#34;&gt;as&lt;/span&gt; pd
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#f92672&#34;&gt;import&lt;/span&gt; numpy &lt;span style=&#34;color:#66d9ef&#34;&gt;as&lt;/span&gt; np
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;orders &lt;span style=&#34;color:#f92672&#34;&gt;=&lt;/span&gt; pd&lt;span style=&#34;color:#f92672&#34;&gt;.&lt;/span&gt;read_csv(&lt;span style=&#34;color:#e6db74&#34;&gt;&amp;#39;orders_data.csv&amp;#39;&lt;/span&gt;)
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex&#34;&gt;&lt;span&gt;orders&lt;span style=&#34;color:#f92672&#34;&gt;.&lt;/span&gt;sample()
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/details&gt;
+&lt;div&gt;
+&lt;style scoped&gt;
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+&lt;pre&gt;&lt;code&gt;.dataframe tbody tr th {
+    vertical-align: top;
+}
+
+.dataframe thead th {
+    text-align: right;
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;/style&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;&lt;/th&gt;
+					&lt;th&gt;Created Date&lt;/th&gt;
+					&lt;th&gt;Country&lt;/th&gt;
+					&lt;th&gt;City&lt;/th&gt;
+					&lt;th&gt;Restaurant ID&lt;/th&gt;
+					&lt;th&gt;Restaurant Name&lt;/th&gt;
+					&lt;th&gt;Order State&lt;/th&gt;
+					&lt;th&gt;Cancel Reason&lt;/th&gt;
+					&lt;th&gt;Cuisine&lt;/th&gt;
+					&lt;th&gt;Platform&lt;/th&gt;
+					&lt;th&gt;Products in Order&lt;/th&gt;
+					&lt;th&gt;Order Value € (Gross)&lt;/th&gt;
+					&lt;th&gt;Delivery Fee&lt;/th&gt;
+					&lt;th&gt;Delivery Time&lt;/th&gt;
+					&lt;th&gt;Order ID&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;44255&lt;/td&gt;
+					&lt;td&gt;10.01.2020&lt;/td&gt;
+					&lt;td&gt;Portugal&lt;/td&gt;
+					&lt;td&gt;Lisbon&lt;/td&gt;
+					&lt;td&gt;6167&lt;/td&gt;
+					&lt;td&gt;H3 Armazéns do Chiado&lt;/td&gt;
+					&lt;td&gt;delivered&lt;/td&gt;
+					&lt;td&gt;NaN&lt;/td&gt;
+					&lt;td&gt;Mediterranean&lt;/td&gt;
+					&lt;td&gt;ios&lt;/td&gt;
+					&lt;td&gt;1&lt;/td&gt;
+					&lt;td&gt;€9.55&lt;/td&gt;
+					&lt;td&gt;0.0&lt;/td&gt;
+					&lt;td&gt;14.7&lt;/td&gt;
+					&lt;td&gt;379143844&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+&lt;h2 id=&#34;есть-ли-в-данных-заметные-закономерности-или-сезонность&#34;&gt;Есть ли в данных заметные закономерности или сезонность?&lt;/h2&gt;
+&lt;p&gt;Любой анализ временных рядов обычно стоит начинать с четырёх ключевых вопросов:&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Соли и слои: как запускать несколько A/B-тестов одновременно</title>
+      <link>https://npodlozhniy.github.io/ru/posts/ab-salts/</link>
+      <pubDate>Tue, 13 Sep 2022 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/ab-salts/</guid>
+      <description>Как разбиение трафика через MD5 с солями и системой слоёв позволяет запускать десятки ортогональных экспериментов без конфликтов</description>
+    </item>
+    <item>
+      <title>Бакетирование: снижение дисперсии и более быстрые A/B-тесты</title>
+      <link>https://npodlozhniy.github.io/ru/posts/bucketing/</link>
+      <pubDate>Tue, 16 Aug 2022 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/bucketing/</guid>
+      <description>Как агрегация наблюдений по бакетам нормализует скошенные метрики, снижает дисперсию и сокращает вычисления — с вероятностным обоснованием выбора числа бакетов</description>
+    </item>
+    <item>
+      <title>Бутстрап в A/B-тестировании</title>
+      <link>https://npodlozhniy.github.io/ru/posts/bootstrap/</link>
+      <pubDate>Tue, 16 Aug 2022 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/bootstrap/</guid>
+      <description>Классический и пуассоновский бутстрап как непараметрические инструменты, которые нормализуют скошенные метрики и делают T-тест корректным на малых выборках</description>
+    </item>
   </channel>
 </rss>

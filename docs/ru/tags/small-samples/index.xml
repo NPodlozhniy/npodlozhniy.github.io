@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>small-samples on Подложный Никита</title>
+    <link>https://npodlozhniy.github.io/ru/tags/small-samples/</link>
+    <description>Recent content in small-samples on Подложный Никита</description>
+    <generator>Hugo</generator>
+    <language>ru-RU</language>
+    <lastBuildDate>Tue, 13 Oct 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://npodlozhniy.github.io/ru/tags/small-samples/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Ранжирование маленьких сегментов: почему в вашем топ-10 городов по паре пользователей</title>
+      <link>https://npodlozhniy.github.io/ru/posts/small-segments/</link>
+      <pubDate>Tue, 13 Oct 2026 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/small-segments/</guid>
+      <description>Отсортируйте сегменты по конверсии — и наверху окажутся крошечные. Воронкообразный график показывает почему, а симуляция сравнивает три решения: отсечение по размеру, нижнюю границу Уилсона и сжатие методом эмпирического Байеса.</description>
+    </item>
+  </channel>
+</rss>

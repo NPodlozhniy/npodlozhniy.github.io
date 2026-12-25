@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>bucketing on Подложный Никита</title>
+    <link>https://npodlozhniy.github.io/ru/tags/bucketing/</link>
+    <description>Recent content in bucketing on Подложный Никита</description>
+    <generator>Hugo</generator>
+    <language>ru-RU</language>
+    <lastBuildDate>Tue, 16 Aug 2022 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://npodlozhniy.github.io/ru/tags/bucketing/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Бакетирование: снижение дисперсии и более быстрые A/B-тесты</title>
+      <link>https://npodlozhniy.github.io/ru/posts/bucketing/</link>
+      <pubDate>Tue, 16 Aug 2022 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/bucketing/</guid>
+      <description>Как агрегация наблюдений по бакетам нормализует скошенные метрики, снижает дисперсию и сокращает вычисления — с вероятностным обоснованием выбора числа бакетов</description>
+    </item>
+  </channel>
+</rss>

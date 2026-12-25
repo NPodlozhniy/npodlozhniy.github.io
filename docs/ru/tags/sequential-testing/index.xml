@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>sequential-testing on Подложный Никита</title>
+    <link>https://npodlozhniy.github.io/ru/tags/sequential-testing/</link>
+    <description>Recent content in sequential-testing on Подложный Никита</description>
+    <generator>Hugo</generator>
+    <language>ru-RU</language>
+    <lastBuildDate>Tue, 16 Jun 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://npodlozhniy.github.io/ru/tags/sequential-testing/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Автоматизация AGILE A/B-тестов через Analytics Toolkit API</title>
+      <link>https://npodlozhniy.github.io/ru/posts/analytics-toolkit-api/</link>
+      <pubDate>Tue, 16 Jun 2026 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/analytics-toolkit-api/</guid>
+      <description>Чтобы отправлять данные эксперимента из хранилища в Analytics Toolkit, хватит двадцати строк на Python. В ответ приходит решение, останавливать ли тест, но не его обоснование. Для чего хорош Data API, где его не хватает и как получить цифры самому.</description>
+    </item>
+    <item>
+      <title>Байесовский A/B-тест НЕ защищён от подглядывания</title>
+      <link>https://npodlozhniy.github.io/ru/posts/bayesian-test/</link>
+      <pubDate>Sun, 30 Nov 2025 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/bayesian-test/</guid>
+      <description>Практическое руководство: примеры на PyMC, иерархические модели, функции потерь, HDI и безопасные правила остановки</description>
+    </item>
+  </channel>
+</rss>

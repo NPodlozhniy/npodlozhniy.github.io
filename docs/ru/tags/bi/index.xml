@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>bi on Подложный Никита</title>
+    <link>https://npodlozhniy.github.io/ru/tags/bi/</link>
+    <description>Recent content in bi on Подложный Никита</description>
+    <generator>Hugo</generator>
+    <language>ru-RU</language>
+    <lastBuildDate>Tue, 24 Feb 2026 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://npodlozhniy.github.io/ru/tags/bi/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Значимость A/B-теста в BI-инструменте, где нет функции нормального распределения</title>
+      <link>https://npodlozhniy.github.io/ru/posts/bi-significance/</link>
+      <pubDate>Tue, 24 Feb 2026 00:00:00 +0000</pubDate>
+      <guid>https://npodlozhniy.github.io/ru/posts/bi-significance/</guid>
+      <description>Tableau, ThoughtSpot, Looker Studio и BigQuery из коробки не умеют превращать z-статистику в p-value. А однострочная аппроксимация нормальной функции распределения умеет — разбираем, насколько она точна, и даём готовые формулы.</description>
+    </item>
+  </channel>
+</rss>

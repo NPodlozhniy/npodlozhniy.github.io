@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ru" dir="auto" data-theme="dark">
+
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<title>Линеаризация: превращаем ratio-метрики в пользовательские | Подложный Никита</title>
+<meta name="description" content="Простое алгебраическое преобразование, которое превращает ratio-метрики в независимые значения на пользователя, — и к ним сразу применимы T-тест и методы повышения чувствительности">
+<meta name="author" content="Никита Подложный">
+<link rel="canonical" href="https://npodlozhniy.github.io/ru/posts/linearization/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://npodlozhniy.github.io/favicons/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://npodlozhniy.github.io/favicons/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://npodlozhniy.github.io/favicons/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://npodlozhniy.github.io/favicons/apple-touch-icon.png">
+<meta name="theme-color" content="#2e2e33">
+<link rel="alternate" hreflang="ru" href="https://npodlozhniy.github.io/ru/posts/linearization/">
+<link rel="alternate" hreflang="en" href="https://npodlozhniy.github.io/posts/linearization/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "light") {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, 
+    {
+              delimiters: [
+                  {left: '$$', right: '$$', display: true},
+                  {left: '\\[', right: '\\]', display: true},
+                  {left: '$', right: '$', display: false},
+                  {left: '\\(', right: '\\)', display: false}
+              ]
+          }
+    );"></script>
+
+
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-ESWD18X008"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-ESWD18X008');
+        }
+      </script><meta property="og:url" content="https://npodlozhniy.github.io/ru/posts/linearization/">
+  <meta property="og:site_name" content="Подложный Никита">
+  <meta property="og:title" content="Линеаризация: превращаем ratio-метрики в пользовательские">
+  <meta property="og:description" content="Простое алгебраическое преобразование, которое превращает ratio-метрики в независимые значения на пользователя, — и к ним сразу применимы T-тест и методы повышения чувствительности">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2024-10-01T00:00:00+00:00">
+    <meta property="article:modified_time" content="2024-10-01T00:00:00+00:00">
+    <meta property="article:tag" content="ab-testing">
+    <meta property="article:tag" content="ratio-metrics">
+    <meta property="article:tag" content="variance-reduction">
+    <meta property="article:tag" content="statistics">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Линеаризация: превращаем ratio-метрики в пользовательские">
+  <meta name="twitter:description" content="Простое алгебраическое преобразование, которое превращает ratio-метрики в независимые значения на пользователя, — и к ним сразу применимы T-тест и методы повышения чувствительности">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Статьи",
+      "item": "https://npodlozhniy.github.io/ru/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Линеаризация: превращаем ratio-метрики в пользовательские",
+      "item": "https://npodlozhniy.github.io/ru/posts/linearization/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Линеаризация: превращаем ratio-метрики в пользовательские",
+  "name": "Линеаризация: превращаем ratio-метрики в пользовательские",
+  "description": "Простое алгебраическое преобразование, которое превращает ratio-метрики в независимые значения на пользователя, — и к ним сразу применимы T-тест и методы повышения чувствительности",
+  "keywords": [
+    "ab-testing", "ratio-metrics", "variance-reduction", "statistics"
+  ],
+  "articleBody": "Введение В HomeBuddy мы отслеживаем много ratio-метрик: средняя длительность сессии, число страниц за визит, выручка на заказ. У всех у них одинаковая структура — в числителе сумма событий, в знаменателе число сессий (или пользователей), и оба значения у каждого пользователя свои.\n$$\\mathcal{R} = \\frac{\\sum_{u \\in A} X(u)}{\\sum_{u \\in A} Y(u)}$$ Проблема в том, что $\\mathcal{R}$ — не простое среднее независимых наблюдений. Каждый пользователь $u$ вносит в знаменатель $Y(u)$ наблюдений, и строки оказываются зависимыми. Если в лоб применить T-тест к сырым строкам, p-value получатся некорректными. Если же свернуть данные до среднего на пользователя, теряются веса: пользователь со 100 сессиями весит столько же, сколько пользователь с одной, и это искажает направление теста.\nЛинеаризация решает задачу изящным алгебраическим трюком: она даёт одно число на пользователя, которое и несмещённо оценивает $\\mathcal{R}$, и полностью совместимо со стандартным T-тестом и методами повышения чувствительности.\nЧетыре подхода к ratio-метрикам Подход Описание Проблема Наивное среднее по пользователям Среднее из средних по пользователям Искажает веса; направление теста может смениться на противоположное Бутстрап Ресэмплинг статистики-отношения Дорого считать на больших объёмах Дельта-метод Асимптотическая дисперсия для X/Y Нужны 3 агрегата на пользователя; см. отдельный пост Линеаризация Одно число на пользователя через разложение Тейлора Просто; открывает все пользовательские методы Теория Разложение Тейлора Разложим $\\mathcal{R}(X, Y)$ в окрестности средних контрольной группы $(\\mu_X, \\mu_Y)$ до первого порядка:\n$$\\mathcal{R}(X, Y) \\approx \\frac{\\mu_X}{\\mu_Y} + \\frac{1}{\\mu_Y}(X - \\mu_X) - \\frac{\\mu_X}{\\mu_Y^2}(Y - \\mu_Y)$$$$= \\frac{1}{\\mu_Y}\\left(X - \\frac{\\mu_X}{\\mu_Y}\\cdot Y\\right) + const$$ Обозначив $\\alpha = \\mu_X / \\mu_Y = \\mathcal{R}_{control}$ (отношение в контрольной группе), получаем линеаризованную метрику для пользователя:\n$$L(u) = X(u) - \\alpha \\cdot Y(u)$$ Значения $\\{L(u)\\}$ по пользователям независимы и одинаково распределены — можно сразу применять T-тест.\nПочему это работает Среднее $L$ по группе удовлетворяет равенству:\n$$\\overline{L_A} = \\overline{X_A} - \\alpha \\cdot \\overline{Y_A} = \\overline{Y_A}\\left(\\mathcal{R}_A - \\alpha\\right)$$ Так как $\\overline{Y_A} \u003e 0$, знак $\\overline{L_A}$ совпадает со знаком $(\\mathcal{R}_A - \\alpha)$. Значит, T-тест на $L$ отвергает нулевую гипотезу тогда, когда $\\mathcal{R}_{test} \\neq \\mathcal{R}_{control}$, — ровно то, что нам нужно.\nПараметр $\\alpha$ оцениваем по контрольной группе:\n$$\\hat\\alpha = \\frac{\\sum_{u \\in control} X(u)}{\\sum_{u \\in control} Y(u)}$$ Реализация Функция линеаризации def linearization(control: list[list], test: list[list]) -\u003e tuple[list, list]: \"\"\" Convert ratio-metric observations into linearized per-user scalars. Parameters ---------- control, test : list of lists, one inner list per user with all their observations Returns ------- (linearized_control, linearized_test) ” one scalar per user, T-test compatible \"\"\" total_x = sum(sum(row) for row in control) total_y = sum(len(row) for row in control) alpha = total_x / total_y # control ratio estimate linearized_control = [sum(row) - len(row) * alpha for row in control] linearized_test = [sum(row) - len(row) * alpha for row in test] return linearized_control, linearized_test Синтетические данные Симулируем A/B-тест, в котором у каждого пользователя есть устойчивая «индивидуальность», связывающая все его сессии, — именно из-за этого свойства тесты на уровне строк для ratio-метрик некорректны. Для сравнения p-value на одном прогоне тестовая группа получает прирост ratio-метрики в 5%.\nГенерация данных def generate_samples(n_users, n_samples, seed=0, effect=0.0): np.random.seed(seed) # User-level quality — each user has a fixed base that correlates all their sessions user_quality = np.random.lognormal(0, 1, n_users) def encoder(x): uid = hashlib.md5(str(x).encode()).hexdigest() # deterministic group split via MD5 (avoids Python hash randomisation) test_flg = int(uid, 16) % 2 return (uid, 'test' if test_flg else 'control', float(user_quality[x])) rows = list(map(encoder, np.random.randint(0, n_users, 2 * n_samples))) df = pd.DataFrame(rows, columns=['user_id', 'group', 'user_quality']) # Row metric = user quality * session noise (creates within-user correlation) row_noise = sts.lognorm.rvs(0.5, size=2 * n_samples) metric = df['user_quality'].values * row_noise * 100 is_test = (df['group'] == 'test').values metric[is_test] *= (1 + effect) return df[['user_id', 'group']].assign(metric=metric) df = generate_samples(100, 10000, effect=0.05) # Build per-user observation lists grouped = df.groupby(['group', 'user_id'])['metric'].apply(list) control_obs = [grouped['control'][uid] for uid in grouped['control'].index] test_obs = [grouped['test'][uid] for uid in grouped['test'].index] print(f'Control users: {len(control_obs)}, test users: {len(test_obs)}') print(f'Avg obs per control user: {np.mean([len(r) for r in control_obs]):.1f}') Control users: 48, test users: 52 Avg obs per control user: 200.2 Применяем линеаризацию и сравниваем подходы lin_control, lin_test = linearization(control_obs, test_obs) # Naive: row-level T-test (incorrect) ctrl_rows = df[df.group == 'control'].metric.values test_rows = df[df.group == 'test'].metric.values _, p_naive = sts.ttest_ind(test_rows, ctrl_rows) # Per-user average T-test (biased weighting) ctrl_avg = [np.mean(r) for r in control_obs] test_avg = [np.mean(r) for r in test_obs] _, p_avg = sts.ttest_ind(test_avg, ctrl_avg) # Linearization T-test (correct) _, p_lin = sts.ttest_ind(lin_test, lin_control) print(f'Row-level T-test p-value: {p_naive:.4f}') print(f'Per-user average p-value: {p_avg:.4f}') print(f'Linearization p-value: {p_lin:.4f}') Row-level T-test p-value: 0.0000 Per-user average p-value: 0.0715 Linearization p-value: 0.0635 Корректность и мощность Симуляция на 500 AA-тестах (без эффекта) подтверждает, что T-тест на линеаризованной метрике держит FPR на уровне $\\alpha = 5\\%$, а подход на уровне строк из-за корреляции внутри пользователя раздувает его до ~88%. Следующий за ним A/B-тест с эффектом 50% проверяет настоящую мощность — уже при контролируемом FPR.\nСимуляция AA / AB def simulate(effect=0.0, n_tests=500, alpha=0.05): row_fp, avg_fp, lin_fp = 0, 0, 0 for i in range(n_tests): d = generate_samples(100, 10000, seed=i, effect=effect) g = d.groupby(['group', 'user_id'])['metric'].apply(list) ctrl = [g['control'][u] for u in g['control'].index] tst = [g['test'][u] for u in g['test'].index] ctrl_rows = d[d.group == 'control'].metric.values test_rows = d[d.group == 'test'].metric.values _, p1 = sts.ttest_ind(test_rows, ctrl_rows) _, p2 = sts.ttest_ind([np.mean(r) for r in tst], [np.mean(r) for r in ctrl]) lc, lt = linearization(ctrl, tst) _, p3 = sts.ttest_ind(lt, lc) if p1 \u003c alpha: row_fp += 1 if p2 \u003c alpha: avg_fp += 1 if p3 \u003c alpha: lin_fp += 1 def ci(n): lo, hi = proportion_confint(n, n_tests, alpha=0.05, method='wilson') return f'{n/n_tests:.3f} [{lo:.3f},{hi:.3f}]' label = 'AA FPR' if effect == 0 else f'AB power ({effect:.0%} effect)' print(f'{label}') print(f' Row-level: {ci(row_fp)}') print(f' Per-user avg: {ci(avg_fp)}') print(f' Linearization: {ci(lin_fp)}') print() simulate(effect=0.0) simulate(effect=0.50) AA FPR Row-level: 0.884 [0.853,0.909] Per-user avg: 0.036 [0.023,0.056] Linearization: 0.038 [0.024,0.059] AB power (50% effect) Row-level: 0.972 [0.954,0.983] Per-user avg: 0.370 [0.329,0.413] Linearization: 0.378 [0.337,0.421] Линеаризация и дельта-метод И линеаризация, и дельта-метод решают задачу ratio-метрик, но по-разному и с разным результатом:\nЛинеаризация Дельта-метод Результат Одно число на пользователя (готово для T-теста) Асимптотический доверительный интервал Снижение дисперсии Да — CUPED можно применить к линеаризованной метрике Напрямую нет Смещение Небольшое: α оценивается только по контролю Асимптотически несмещённый Бакетирование/CUPED Да Нет Удобство в SQL Очень высокое Очень высокое Главное преимущество линеаризации: получив по числу на пользователя, можно применять любой пользовательский метод — CUPED, бакетирование, стратификацию. Дельта-метод сразу даёт доверительный интервал, но на этом всё.\nЗаключение Линеаризация — лёгкое преобразование, которое открывает для ratio-метрик весь арсенал пользовательских методов A/B-тестирования. Формула умещается в одну строку: L(u) = X(u) - alpha * Y(u), где alpha — отношение в контрольной группе.\nПрактические замечания:\nОценивайте $\\alpha$ только по контрольной группе — если брать и тестовые данные, появляется циклическая зависимость. В контрольной группе линеаризованная метрика по построению имеет среднее $\\approx 0$ — так и должно быть. Чтобы снизить дисперсию ещё сильнее, примените к линеаризованным значениям CUPED или бакетирование. Источники Deng, A. et al. (2018). Applying the Delta Method in Metric Analytics Видео: повышение чувствительности ratio-метрик — в том числе трюк с перевзвешиванием через квадратный корень Видео: преимущества линеаризации перед перевзвешиванием Серия Авито о снижении дисперсии — часть 1, часть 2 ",
+  "wordCount" : "1143",
+  "inLanguage": "ru",
+  "datePublished": "2024-10-01T00:00:00Z",
+  "dateModified": "2024-10-01T00:00:00Z",
+  "author":{
+    "@type": "Person",
+    "name": "Никита Подложный"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://npodlozhniy.github.io/ru/posts/linearization/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Подложный Никита",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://npodlozhniy.github.io/favicons/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://npodlozhniy.github.io/ru/" accesskey="h" title="Подложный Никита (Alt + H)">Подложный Никита</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button><span class="nav-sep">|</span>
+                    <ul class="lang-menu">
+                        <li>
+                            <a href="https://npodlozhniy.github.io/" title="English"
+                                aria-label=":en:">En</a>
+                        </li>
+                    </ul>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/" title="Главная">
+                    <span>Главная</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/posts/" title="Статьи">
+                    <span>Статьи</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/search" title="Поиск (Alt &#43; /)" accesskey=/>
+                    <span>Поиск</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/archives" title="Архив">
+                    <span>Архив</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+            <a href="/ru/">Главная</a>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <a href="/ru/posts/">Статьи</a>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+        <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+</nav>
+    <h1 class="post-title entry-hint-parent">
+      Линеаризация: превращаем ratio-метрики в пользовательские
+    </h1>
+    <div class="post-meta">
+
+<span title='2024-10-01T00:00:00+00:00'>1 октября 2024</span>&nbsp;·&nbsp;<span>6 минут</span>&nbsp;·&nbsp;<span>Никита Подложный</span>&nbsp;|&nbsp;<span>Переводы:</span>
+    <ul class="i18n_list">
+        <li>
+            <a href="https://npodlozhniy.github.io/posts/linearization/">En</a>
+        </li>
+    </ul>
+
+</div>
+  </header> <details class="toc"  open>
+    <summary accesskey="c" title="(Alt + C)">
+        <span class="title">Оглавление</span>
+    </summary>
+
+    <div class="inner"><ul>
+            <li>
+                <a href="#%d0%b2%d0%b2%d0%b5%d0%b4%d0%b5%d0%bd%d0%b8%d0%b5" aria-label="Введение">Введение</a></li>
+            <li>
+                <a href="#%d1%87%d0%b5%d1%82%d1%8b%d1%80%d0%b5-%d0%bf%d0%be%d0%b4%d1%85%d0%be%d0%b4%d0%b0-%d0%ba-ratio-%d0%bc%d0%b5%d1%82%d1%80%d0%b8%d0%ba%d0%b0%d0%bc" aria-label="Четыре подхода к ratio-метрикам">Четыре подхода к ratio-метрикам</a></li>
+            <li>
+                <a href="#%d1%82%d0%b5%d0%be%d1%80%d0%b8%d1%8f" aria-label="Теория">Теория</a><ul>
+                    
+            <li>
+                <a href="#%d1%80%d0%b0%d0%b7%d0%bb%d0%be%d0%b6%d0%b5%d0%bd%d0%b8%d0%b5-%d1%82%d0%b5%d0%b9%d0%bb%d0%be%d1%80%d0%b0" aria-label="Разложение Тейлора">Разложение Тейлора</a></li>
+            <li>
+                <a href="#%d0%bf%d0%be%d1%87%d0%b5%d0%bc%d1%83-%d1%8d%d1%82%d0%be-%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%b0%d0%b5%d1%82" aria-label="Почему это работает">Почему это работает</a></li></ul>
+            </li>
+            <li>
+                <a href="#%d1%80%d0%b5%d0%b0%d0%bb%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f" aria-label="Реализация">Реализация</a></li>
+            <li>
+                <a href="#%d1%81%d0%b8%d0%bd%d1%82%d0%b5%d1%82%d0%b8%d1%87%d0%b5%d1%81%d0%ba%d0%b8%d0%b5-%d0%b4%d0%b0%d0%bd%d0%bd%d1%8b%d0%b5" aria-label="Синтетические данные">Синтетические данные</a></li>
+            <li>
+                <a href="#%d0%ba%d0%be%d1%80%d1%80%d0%b5%d0%ba%d1%82%d0%bd%d0%be%d1%81%d1%82%d1%8c-%d0%b8-%d0%bc%d0%be%d1%89%d0%bd%d0%be%d1%81%d1%82%d1%8c" aria-label="Корректность и мощность">Корректность и мощность</a></li>
+            <li>
+                <a href="#%d0%bb%d0%b8%d0%bd%d0%b5%d0%b0%d1%80%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f-%d0%b8-%d0%b4%d0%b5%d0%bb%d1%8c%d1%82%d0%b0-%d0%bc%d0%b5%d1%82%d0%be%d0%b4" aria-label="Линеаризация и дельта-метод">Линеаризация и дельта-метод</a></li>
+            <li>
+                <a href="#%d0%b7%d0%b0%d0%ba%d0%bb%d1%8e%d1%87%d0%b5%d0%bd%d0%b8%d0%b5" aria-label="Заключение">Заключение</a></li>
+            <li>
+                <a href="#%d0%b8%d1%81%d1%82%d0%be%d1%87%d0%bd%d0%b8%d0%ba%d0%b8" aria-label="Источники">Источники</a>
+            </li>
+        </ul>
+    </div>
+</details>
+
+  <div class="post-content md-content"><h2 id="введение">Введение<a hidden class="anchor" aria-hidden="true" href="#введение">#</a></h2>
+<p>В HomeBuddy мы отслеживаем много <strong>ratio-метрик</strong>: средняя длительность сессии, число страниц за визит, выручка на заказ.
+У всех у них одинаковая структура — в числителе сумма событий, в знаменателе число сессий (или пользователей), и оба значения у каждого пользователя свои.</p>
+$$\mathcal{R} = \frac{\sum_{u \in A} X(u)}{\sum_{u \in A} Y(u)}$$<p>Проблема в том, что $\mathcal{R}$ — <strong>не</strong> простое среднее независимых наблюдений.
+Каждый пользователь $u$ вносит в знаменатель $Y(u)$ наблюдений, и строки оказываются зависимыми.
+Если в лоб применить T-тест к сырым строкам, p-value получатся некорректными.
+Если же свернуть данные до среднего на пользователя, теряются веса: пользователь со 100 сессиями весит столько же, сколько пользователь с одной, и это искажает направление теста.</p>
+<p><strong>Линеаризация</strong> решает задачу изящным алгебраическим трюком: она даёт <strong>одно число на пользователя</strong>, которое и несмещённо оценивает $\mathcal{R}$, и полностью совместимо со стандартным T-тестом и методами повышения чувствительности.</p>
+<h2 id="четыре-подхода-к-ratio-метрикам">Четыре подхода к ratio-метрикам<a hidden class="anchor" aria-hidden="true" href="#четыре-подхода-к-ratio-метрикам">#</a></h2>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: left">Подход</th>
+					<th style="text-align: left">Описание</th>
+					<th style="text-align: left">Проблема</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left"><strong>Наивное среднее по пользователям</strong></td>
+					<td style="text-align: left">Среднее из средних по пользователям</td>
+					<td style="text-align: left">Искажает веса; направление теста может смениться на противоположное</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>Бутстрап</strong></td>
+					<td style="text-align: left">Ресэмплинг статистики-отношения</td>
+					<td style="text-align: left">Дорого считать на больших объёмах</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>Дельта-метод</strong></td>
+					<td style="text-align: left">Асимптотическая дисперсия для X/Y</td>
+					<td style="text-align: left">Нужны 3 агрегата на пользователя; см. <a href="../delta-method">отдельный пост</a></td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>Линеаризация</strong></td>
+					<td style="text-align: left">Одно число на пользователя через разложение Тейлора</td>
+					<td style="text-align: left">Просто; открывает все пользовательские методы</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="теория">Теория<a hidden class="anchor" aria-hidden="true" href="#теория">#</a></h2>
+<h3 id="разложение-тейлора">Разложение Тейлора<a hidden class="anchor" aria-hidden="true" href="#разложение-тейлора">#</a></h3>
+<p>Разложим $\mathcal{R}(X, Y)$ в окрестности средних контрольной группы $(\mu_X, \mu_Y)$ до первого порядка:</p>
+$$\mathcal{R}(X, Y) \approx \frac{\mu_X}{\mu_Y} + \frac{1}{\mu_Y}(X - \mu_X) - \frac{\mu_X}{\mu_Y^2}(Y - \mu_Y)$$$$= \frac{1}{\mu_Y}\left(X - \frac{\mu_X}{\mu_Y}\cdot Y\right) + const$$<p>Обозначив $\alpha = \mu_X / \mu_Y = \mathcal{R}_{control}$ (отношение в контрольной группе), получаем <strong>линеаризованную метрику</strong> для пользователя:</p>
+$$L(u) = X(u) - \alpha \cdot Y(u)$$<p>Значения $\{L(u)\}$ по пользователям независимы и одинаково распределены — можно сразу применять T-тест.</p>
+<h3 id="почему-это-работает">Почему это работает<a hidden class="anchor" aria-hidden="true" href="#почему-это-работает">#</a></h3>
+<p>Среднее $L$ по группе удовлетворяет равенству:</p>
+$$\overline{L_A} = \overline{X_A} - \alpha \cdot \overline{Y_A} = \overline{Y_A}\left(\mathcal{R}_A - \alpha\right)$$<p>Так как $\overline{Y_A} > 0$, знак $\overline{L_A}$ совпадает со знаком $(\mathcal{R}_A - \alpha)$.
+Значит, T-тест на $L$ отвергает нулевую гипотезу тогда, когда $\mathcal{R}_{test} \neq \mathcal{R}_{control}$, — ровно то, что нам нужно.</p>
+<p>Параметр $\alpha$ оцениваем по контрольной группе:</p>
+$$\hat\alpha = \frac{\sum_{u \in control} X(u)}{\sum_{u \in control} Y(u)}$$<h2 id="реализация">Реализация<a hidden class="anchor" aria-hidden="true" href="#реализация">#</a></h2>
+<details class="code-fold">
+<summary>Функция линеаризации</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">linearization</span>(control: list[list], test: list[list]) <span style="color:#f92672">-&gt;</span> tuple[list, list]:
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Convert ratio-metric observations into linearized per-user scalars.
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Parameters
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    ----------
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    control, test : list of lists, one inner list per user with all their observations
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    Returns
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    -------
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    (linearized_control, linearized_test) ” one scalar per user, T-test compatible
+</span></span></span><span style="display:flex"><span><span style="color:#e6db74">    &#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>    total_x <span style="color:#f92672">=</span> sum(sum(row) <span style="color:#66d9ef">for</span> row <span style="color:#f92672">in</span> control)
+</span></span><span style="display:flex"><span>    total_y <span style="color:#f92672">=</span> sum(len(row) <span style="color:#66d9ef">for</span> row <span style="color:#f92672">in</span> control)
+</span></span><span style="display:flex"><span>    alpha <span style="color:#f92672">=</span> total_x <span style="color:#f92672">/</span> total_y  <span style="color:#75715e"># control ratio estimate</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    linearized_control <span style="color:#f92672">=</span> [sum(row) <span style="color:#f92672">-</span> len(row) <span style="color:#f92672">*</span> alpha <span style="color:#66d9ef">for</span> row <span style="color:#f92672">in</span> control]
+</span></span><span style="display:flex"><span>    linearized_test    <span style="color:#f92672">=</span> [sum(row) <span style="color:#f92672">-</span> len(row) <span style="color:#f92672">*</span> alpha <span style="color:#66d9ef">for</span> row <span style="color:#f92672">in</span> test]
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> linearized_control, linearized_test
+</span></span></code></pre></div></details>
+<h2 id="синтетические-данные">Синтетические данные<a hidden class="anchor" aria-hidden="true" href="#синтетические-данные">#</a></h2>
+<p>Симулируем A/B-тест, в котором у каждого пользователя есть устойчивая «индивидуальность», связывающая все его сессии, — именно из-за этого свойства тесты на уровне строк для ratio-метрик некорректны.
+Для сравнения p-value на одном прогоне тестовая группа получает прирост ratio-метрики в 5%.</p>
+<details class="code-fold">
+<summary>Генерация данных</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">generate_samples</span>(n_users, n_samples, seed<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>, effect<span style="color:#f92672">=</span><span style="color:#ae81ff">0.0</span>):
+</span></span><span style="display:flex"><span>    np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>seed(seed)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#75715e"># User-level quality — each user has a fixed base that correlates all their sessions</span>
+</span></span><span style="display:flex"><span>    user_quality <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>lognormal(<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1</span>, n_users)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">encoder</span>(x):
+</span></span><span style="display:flex"><span>        uid <span style="color:#f92672">=</span> hashlib<span style="color:#f92672">.</span>md5(str(x)<span style="color:#f92672">.</span>encode())<span style="color:#f92672">.</span>hexdigest()
+</span></span><span style="display:flex"><span>        <span style="color:#75715e"># deterministic group split via MD5 (avoids Python hash randomisation)</span>
+</span></span><span style="display:flex"><span>        test_flg <span style="color:#f92672">=</span> int(uid, <span style="color:#ae81ff">16</span>) <span style="color:#f92672">%</span> <span style="color:#ae81ff">2</span>
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">return</span> (uid, <span style="color:#e6db74">&#39;test&#39;</span> <span style="color:#66d9ef">if</span> test_flg <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#39;control&#39;</span>, float(user_quality[x]))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    rows <span style="color:#f92672">=</span> list(map(encoder, np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>randint(<span style="color:#ae81ff">0</span>, n_users, <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> n_samples)))
+</span></span><span style="display:flex"><span>    df <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>DataFrame(rows, columns<span style="color:#f92672">=</span>[<span style="color:#e6db74">&#39;user_id&#39;</span>, <span style="color:#e6db74">&#39;group&#39;</span>, <span style="color:#e6db74">&#39;user_quality&#39;</span>])
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#75715e"># Row metric = user quality * session noise (creates within-user correlation)</span>
+</span></span><span style="display:flex"><span>    row_noise <span style="color:#f92672">=</span> sts<span style="color:#f92672">.</span>lognorm<span style="color:#f92672">.</span>rvs(<span style="color:#ae81ff">0.5</span>, size<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> n_samples)
+</span></span><span style="display:flex"><span>    metric <span style="color:#f92672">=</span> df[<span style="color:#e6db74">&#39;user_quality&#39;</span>]<span style="color:#f92672">.</span>values <span style="color:#f92672">*</span> row_noise <span style="color:#f92672">*</span> <span style="color:#ae81ff">100</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    is_test <span style="color:#f92672">=</span> (df[<span style="color:#e6db74">&#39;group&#39;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;test&#39;</span>)<span style="color:#f92672">.</span>values
+</span></span><span style="display:flex"><span>    metric[is_test] <span style="color:#f92672">*=</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> effect)
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> df[[<span style="color:#e6db74">&#39;user_id&#39;</span>, <span style="color:#e6db74">&#39;group&#39;</span>]]<span style="color:#f92672">.</span>assign(metric<span style="color:#f92672">=</span>metric)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>df <span style="color:#f92672">=</span> generate_samples(<span style="color:#ae81ff">100</span>, <span style="color:#ae81ff">10000</span>, effect<span style="color:#f92672">=</span><span style="color:#ae81ff">0.05</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e"># Build per-user observation lists</span>
+</span></span><span style="display:flex"><span>grouped <span style="color:#f92672">=</span> df<span style="color:#f92672">.</span>groupby([<span style="color:#e6db74">&#39;group&#39;</span>, <span style="color:#e6db74">&#39;user_id&#39;</span>])[<span style="color:#e6db74">&#39;metric&#39;</span>]<span style="color:#f92672">.</span>apply(list)
+</span></span><span style="display:flex"><span>control_obs <span style="color:#f92672">=</span> [grouped[<span style="color:#e6db74">&#39;control&#39;</span>][uid] <span style="color:#66d9ef">for</span> uid <span style="color:#f92672">in</span> grouped[<span style="color:#e6db74">&#39;control&#39;</span>]<span style="color:#f92672">.</span>index]
+</span></span><span style="display:flex"><span>test_obs    <span style="color:#f92672">=</span> [grouped[<span style="color:#e6db74">&#39;test&#39;</span>][uid]    <span style="color:#66d9ef">for</span> uid <span style="color:#f92672">in</span> grouped[<span style="color:#e6db74">&#39;test&#39;</span>]<span style="color:#f92672">.</span>index]
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Control users: </span><span style="color:#e6db74">{</span>len(control_obs)<span style="color:#e6db74">}</span><span style="color:#e6db74">, test users: </span><span style="color:#e6db74">{</span>len(test_obs)<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Avg obs per control user: </span><span style="color:#e6db74">{</span>np<span style="color:#f92672">.</span>mean([len(r) <span style="color:#66d9ef">for</span> r <span style="color:#f92672">in</span> control_obs])<span style="color:#e6db74">:</span><span style="color:#e6db74">.1f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
+</span></span></code></pre></div></details>
+<pre><code>Control users: 48, test users: 52
+Avg obs per control user: 200.2
+</code></pre>
+<details class="code-fold">
+<summary>Применяем линеаризацию и сравниваем подходы</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>lin_control, lin_test <span style="color:#f92672">=</span> linearization(control_obs, test_obs)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e"># Naive: row-level T-test (incorrect)</span>
+</span></span><span style="display:flex"><span>ctrl_rows <span style="color:#f92672">=</span> df[df<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;control&#39;</span>]<span style="color:#f92672">.</span>metric<span style="color:#f92672">.</span>values
+</span></span><span style="display:flex"><span>test_rows <span style="color:#f92672">=</span> df[df<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;test&#39;</span>]<span style="color:#f92672">.</span>metric<span style="color:#f92672">.</span>values
+</span></span><span style="display:flex"><span>_, p_naive <span style="color:#f92672">=</span> sts<span style="color:#f92672">.</span>ttest_ind(test_rows, ctrl_rows)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e"># Per-user average T-test (biased weighting)</span>
+</span></span><span style="display:flex"><span>ctrl_avg <span style="color:#f92672">=</span> [np<span style="color:#f92672">.</span>mean(r) <span style="color:#66d9ef">for</span> r <span style="color:#f92672">in</span> control_obs]
+</span></span><span style="display:flex"><span>test_avg <span style="color:#f92672">=</span> [np<span style="color:#f92672">.</span>mean(r) <span style="color:#66d9ef">for</span> r <span style="color:#f92672">in</span> test_obs]
+</span></span><span style="display:flex"><span>_, p_avg <span style="color:#f92672">=</span> sts<span style="color:#f92672">.</span>ttest_ind(test_avg, ctrl_avg)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#75715e"># Linearization T-test (correct)</span>
+</span></span><span style="display:flex"><span>_, p_lin <span style="color:#f92672">=</span> sts<span style="color:#f92672">.</span>ttest_ind(lin_test, lin_control)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Row-level T-test p-value:      </span><span style="color:#e6db74">{</span>p_naive<span style="color:#e6db74">:</span><span style="color:#e6db74">.4f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Per-user average p-value:      </span><span style="color:#e6db74">{</span>p_avg<span style="color:#e6db74">:</span><span style="color:#e6db74">.4f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;Linearization p-value:         </span><span style="color:#e6db74">{</span>p_lin<span style="color:#e6db74">:</span><span style="color:#e6db74">.4f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
+</span></span></code></pre></div></details>
+<pre><code>Row-level T-test p-value:      0.0000
+Per-user average p-value:      0.0715
+Linearization p-value:         0.0635
+</code></pre>
+<h2 id="корректность-и-мощность">Корректность и мощность<a hidden class="anchor" aria-hidden="true" href="#корректность-и-мощность">#</a></h2>
+<p>Симуляция на 500 AA-тестах (без эффекта) подтверждает, что T-тест на линеаризованной метрике держит FPR на уровне $\alpha = 5\%$, а подход на уровне строк из-за корреляции внутри пользователя раздувает его до ~88%.
+Следующий за ним A/B-тест с эффектом 50% проверяет настоящую мощность — уже при контролируемом FPR.</p>
+<details class="code-fold">
+<summary>Симуляция AA / AB</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">simulate</span>(effect<span style="color:#f92672">=</span><span style="color:#ae81ff">0.0</span>, n_tests<span style="color:#f92672">=</span><span style="color:#ae81ff">500</span>, alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">0.05</span>):
+</span></span><span style="display:flex"><span>    row_fp, avg_fp, lin_fp <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(n_tests):
+</span></span><span style="display:flex"><span>        d <span style="color:#f92672">=</span> generate_samples(<span style="color:#ae81ff">100</span>, <span style="color:#ae81ff">10000</span>, seed<span style="color:#f92672">=</span>i, effect<span style="color:#f92672">=</span>effect)
+</span></span><span style="display:flex"><span>        g <span style="color:#f92672">=</span> d<span style="color:#f92672">.</span>groupby([<span style="color:#e6db74">&#39;group&#39;</span>, <span style="color:#e6db74">&#39;user_id&#39;</span>])[<span style="color:#e6db74">&#39;metric&#39;</span>]<span style="color:#f92672">.</span>apply(list)
+</span></span><span style="display:flex"><span>        ctrl <span style="color:#f92672">=</span> [g[<span style="color:#e6db74">&#39;control&#39;</span>][u] <span style="color:#66d9ef">for</span> u <span style="color:#f92672">in</span> g[<span style="color:#e6db74">&#39;control&#39;</span>]<span style="color:#f92672">.</span>index]
+</span></span><span style="display:flex"><span>        tst  <span style="color:#f92672">=</span> [g[<span style="color:#e6db74">&#39;test&#39;</span>][u]    <span style="color:#66d9ef">for</span> u <span style="color:#f92672">in</span> g[<span style="color:#e6db74">&#39;test&#39;</span>]<span style="color:#f92672">.</span>index]
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>        ctrl_rows <span style="color:#f92672">=</span> d[d<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;control&#39;</span>]<span style="color:#f92672">.</span>metric<span style="color:#f92672">.</span>values
+</span></span><span style="display:flex"><span>        test_rows <span style="color:#f92672">=</span> d[d<span style="color:#f92672">.</span>group <span style="color:#f92672">==</span> <span style="color:#e6db74">&#39;test&#39;</span>]<span style="color:#f92672">.</span>metric<span style="color:#f92672">.</span>values
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>        _, p1 <span style="color:#f92672">=</span> sts<span style="color:#f92672">.</span>ttest_ind(test_rows, ctrl_rows)
+</span></span><span style="display:flex"><span>        _, p2 <span style="color:#f92672">=</span> sts<span style="color:#f92672">.</span>ttest_ind([np<span style="color:#f92672">.</span>mean(r) <span style="color:#66d9ef">for</span> r <span style="color:#f92672">in</span> tst], [np<span style="color:#f92672">.</span>mean(r) <span style="color:#66d9ef">for</span> r <span style="color:#f92672">in</span> ctrl])
+</span></span><span style="display:flex"><span>        lc, lt <span style="color:#f92672">=</span> linearization(ctrl, tst)
+</span></span><span style="display:flex"><span>        _, p3 <span style="color:#f92672">=</span> sts<span style="color:#f92672">.</span>ttest_ind(lt, lc)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">if</span> p1 <span style="color:#f92672">&lt;</span> alpha: row_fp <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">if</span> p2 <span style="color:#f92672">&lt;</span> alpha: avg_fp <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">if</span> p3 <span style="color:#f92672">&lt;</span> alpha: lin_fp <span style="color:#f92672">+=</span> <span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">def</span> <span style="color:#a6e22e">ci</span>(n): 
+</span></span><span style="display:flex"><span>        lo, hi <span style="color:#f92672">=</span> proportion_confint(n, n_tests, alpha<span style="color:#f92672">=</span><span style="color:#ae81ff">0.05</span>, method<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;wilson&#39;</span>)
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">return</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;</span><span style="color:#e6db74">{</span>n<span style="color:#f92672">/</span>n_tests<span style="color:#e6db74">:</span><span style="color:#e6db74">.3f</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> [</span><span style="color:#e6db74">{</span>lo<span style="color:#e6db74">:</span><span style="color:#e6db74">.3f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">,</span><span style="color:#e6db74">{</span>hi<span style="color:#e6db74">:</span><span style="color:#e6db74">.3f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">]&#39;</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    label <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;AA FPR&#39;</span> <span style="color:#66d9ef">if</span> effect <span style="color:#f92672">==</span> <span style="color:#ae81ff">0</span> <span style="color:#66d9ef">else</span> <span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;AB power (</span><span style="color:#e6db74">{</span>effect<span style="color:#e6db74">:</span><span style="color:#e6db74">.0%</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> effect)&#39;</span>
+</span></span><span style="display:flex"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;</span><span style="color:#e6db74">{</span>label<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
+</span></span><span style="display:flex"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;  Row-level:      </span><span style="color:#e6db74">{</span>ci(row_fp)<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
+</span></span><span style="display:flex"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;  Per-user avg:   </span><span style="color:#e6db74">{</span>ci(avg_fp)<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
+</span></span><span style="display:flex"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#39;  Linearization:  </span><span style="color:#e6db74">{</span>ci(lin_fp)<span style="color:#e6db74">}</span><span style="color:#e6db74">&#39;</span>)
+</span></span><span style="display:flex"><span>    print()
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>simulate(effect<span style="color:#f92672">=</span><span style="color:#ae81ff">0.0</span>)
+</span></span><span style="display:flex"><span>simulate(effect<span style="color:#f92672">=</span><span style="color:#ae81ff">0.50</span>)
+</span></span></code></pre></div></details>
+<pre><code>AA FPR
+  Row-level:      0.884 [0.853,0.909]
+  Per-user avg:   0.036 [0.023,0.056]
+  Linearization:  0.038 [0.024,0.059]
+
+AB power (50% effect)
+  Row-level:      0.972 [0.954,0.983]
+  Per-user avg:   0.370 [0.329,0.413]
+  Linearization:  0.378 [0.337,0.421]
+</code></pre>
+<h2 id="линеаризация-и-дельта-метод">Линеаризация и дельта-метод<a hidden class="anchor" aria-hidden="true" href="#линеаризация-и-дельта-метод">#</a></h2>
+<p>И линеаризация, и <a href="../delta-method">дельта-метод</a> решают задачу ratio-метрик, но по-разному и с разным результатом:</p>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: left"></th>
+					<th style="text-align: left">Линеаризация</th>
+					<th style="text-align: left">Дельта-метод</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left"><strong>Результат</strong></td>
+					<td style="text-align: left">Одно число на пользователя (готово для T-теста)</td>
+					<td style="text-align: left">Асимптотический доверительный интервал</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>Снижение дисперсии</strong></td>
+					<td style="text-align: left">Да — CUPED можно применить к линеаризованной метрике</td>
+					<td style="text-align: left">Напрямую нет</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>Смещение</strong></td>
+					<td style="text-align: left">Небольшое: α оценивается только по контролю</td>
+					<td style="text-align: left">Асимптотически несмещённый</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>Бакетирование/CUPED</strong></td>
+					<td style="text-align: left">Да</td>
+					<td style="text-align: left">Нет</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><strong>Удобство в SQL</strong></td>
+					<td style="text-align: left">Очень высокое</td>
+					<td style="text-align: left">Очень высокое</td>
+			</tr>
+	</tbody>
+</table>
+<p>Главное преимущество линеаризации: получив по числу на пользователя, можно применять <strong>любой</strong> пользовательский метод — CUPED, бакетирование, стратификацию.
+Дельта-метод сразу даёт доверительный интервал, но на этом всё.</p>
+<h2 id="заключение">Заключение<a hidden class="anchor" aria-hidden="true" href="#заключение">#</a></h2>
+<p>Линеаризация — лёгкое преобразование, которое открывает для ratio-метрик весь арсенал пользовательских методов A/B-тестирования.
+Формула умещается в одну строку: <code>L(u) = X(u) - alpha * Y(u)</code>, где <code>alpha</code> — отношение в контрольной группе.</p>
+<p>Практические замечания:</p>
+<ul>
+<li>Оценивайте $\alpha$ <strong>только по контрольной группе</strong> — если брать и тестовые данные, появляется циклическая зависимость.</li>
+<li>В контрольной группе линеаризованная метрика по построению имеет среднее $\approx 0$ — так и должно быть.</li>
+<li>Чтобы снизить дисперсию ещё сильнее, примените к линеаризованным значениям <a href="../cuped">CUPED</a> или <a href="../bucketing">бакетирование</a>.</li>
+</ul>
+<h2 id="источники">Источники<a hidden class="anchor" aria-hidden="true" href="#источники">#</a></h2>
+<ol>
+<li>Deng, A. et al. (2018). <a href="https://arxiv.org/pdf/1803.06336.pdf">Applying the Delta Method in Metric Analytics</a></li>
+<li><a href="https://www.youtube.com/watch?v=z8CqaOQgYcI&amp;t=1204s">Видео: повышение чувствительности ratio-метрик</a> — в том числе трюк с перевзвешиванием через квадратный корень</li>
+<li><a href="https://www.youtube.com/watch?v=HpinAY5QfCo">Видео: преимущества линеаризации перед перевзвешиванием</a></li>
+<li>Серия Авито о снижении дисперсии — <a href="https://habr.com/ru/companies/avito/articles/571094/">часть 1</a>, <a href="https://habr.com/ru/companies/avito/articles/571096/">часть 2</a></li>
+</ol>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://npodlozhniy.github.io/ru/tags/ab-testing/">ab-testing</a></li>
+      <li><a href="https://npodlozhniy.github.io/ru/tags/ratio-metrics/">ratio-metrics</a></li>
+      <li><a href="https://npodlozhniy.github.io/ru/tags/variance-reduction/">variance-reduction</a></li>
+      <li><a href="https://npodlozhniy.github.io/ru/tags/statistics/">statistics</a></li>
+    </ul>
+
+<ul class="share-buttons">
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Линеаризация: превращаем ratio-метрики в пользовательские on x"
+            href="https://x.com/intent/tweet/?text=%d0%9b%d0%b8%d0%bd%d0%b5%d0%b0%d1%80%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f%3a%20%d0%bf%d1%80%d0%b5%d0%b2%d1%80%d0%b0%d1%89%d0%b0%d0%b5%d0%bc%20ratio-%d0%bc%d0%b5%d1%82%d1%80%d0%b8%d0%ba%d0%b8%20%d0%b2%20%d0%bf%d0%be%d0%bb%d1%8c%d0%b7%d0%be%d0%b2%d0%b0%d1%82%d0%b5%d0%bb%d1%8c%d1%81%d0%ba%d0%b8%d0%b5&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2flinearization%2f&amp;hashtags=ab-testing%2cratio-metrics%2cvariance-reduction%2cstatistics">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M512 62.554 L 512 449.446 C 512 483.97 483.97 512 449.446 512 L 62.554 512 C 28.03 512 0 483.97 0 449.446 L 0 62.554 C 0 28.03 28.029 0 62.554 0 L 449.446 0 C 483.971 0 512 28.03 512 62.554 Z M 269.951 190.75 L 182.567 75.216 L 56 75.216 L 207.216 272.95 L 63.9 436.783 L 125.266 436.783 L 235.9 310.383 L 332.567 436.783 L 456 436.783 L 298.367 228.367 L 432.367 75.216 L 371.033 75.216 Z M 127.633 110 L 164.101 110 L 383.481 400.065 L 349.5 400.065 Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Линеаризация: превращаем ratio-метрики в пользовательские on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2flinearization%2f&amp;title=%d0%9b%d0%b8%d0%bd%d0%b5%d0%b0%d1%80%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f%3a%20%d0%bf%d1%80%d0%b5%d0%b2%d1%80%d0%b0%d1%89%d0%b0%d0%b5%d0%bc%20ratio-%d0%bc%d0%b5%d1%82%d1%80%d0%b8%d0%ba%d0%b8%20%d0%b2%20%d0%bf%d0%be%d0%bb%d1%8c%d0%b7%d0%be%d0%b2%d0%b0%d1%82%d0%b5%d0%bb%d1%8c%d1%81%d0%ba%d0%b8%d0%b5&amp;summary=%d0%9b%d0%b8%d0%bd%d0%b5%d0%b0%d1%80%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f%3a%20%d0%bf%d1%80%d0%b5%d0%b2%d1%80%d0%b0%d1%89%d0%b0%d0%b5%d0%bc%20ratio-%d0%bc%d0%b5%d1%82%d1%80%d0%b8%d0%ba%d0%b8%20%d0%b2%20%d0%bf%d0%be%d0%bb%d1%8c%d0%b7%d0%be%d0%b2%d0%b0%d1%82%d0%b5%d0%bb%d1%8c%d1%81%d0%ba%d0%b8%d0%b5&amp;source=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2flinearization%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Линеаризация: превращаем ratio-метрики в пользовательские on facebook"
+            href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2flinearization%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-106.468,0l0,-192.915l66.6,0l12.672,-82.621l-79.272,0l0,-53.617c0,-22.603 11.073,-44.636 46.58,-44.636l36.042,0l0,-70.34c0,0 -32.71,-5.582 -63.982,-5.582c-65.288,0 -107.96,39.569 -107.96,111.204l0,62.971l-72.573,0l0,82.621l72.573,0l0,192.915l-191.104,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Линеаризация: превращаем ratio-метрики в пользовательские on telegram"
+            href="https://telegram.me/share/url?text=%d0%9b%d0%b8%d0%bd%d0%b5%d0%b0%d1%80%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f%3a%20%d0%bf%d1%80%d0%b5%d0%b2%d1%80%d0%b0%d1%89%d0%b0%d0%b5%d0%bc%20ratio-%d0%bc%d0%b5%d1%82%d1%80%d0%b8%d0%ba%d0%b8%20%d0%b2%20%d0%bf%d0%be%d0%bb%d1%8c%d0%b7%d0%be%d0%b2%d0%b0%d1%82%d0%b5%d0%bb%d1%8c%d1%81%d0%ba%d0%b8%d0%b5&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2flinearization%2f">
+            <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
+            </svg>
+        </a>
+    </li>
+</ul>
+
+  </footer><div id="disqus_thread"></div>
+<script>
+	
+    var disqus_config = function () {
+    this.page.url = 'https:\/\/npodlozhniy.github.io\/ru\/posts\/linearization\/';  
+    this.page.identifier = ''; 
+	this.language = document.documentElement.lang; 
+	};
+ 
+    (function() { 
+    var d = document, s = d.createElement('script');
+    s.src = 'https://https-npodlozhniy-github-io-2.disqus.com/embed.js';
+    s.setAttribute('data-timestamp', +new Date());
+    (d.head || d.body).appendChild(s);
+    })();
+	
+    document.addEventListener('theme-change', function(e) { 
+		if (document.readyState == 'complete') {
+			DISQUS.reset({ reload: true, config: disqus_config });
+		}
+	});
+
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://npodlozhniy.github.io/ru/">Подложный Никита</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+<script>
+    new MutationObserver(function () {
+        document.dispatchEvent(new Event('theme-change'));
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        
+        let menuScrollTimeout;
+        menu.addEventListener("scroll", function () {
+            clearTimeout(menuScrollTimeout);
+            menuScrollTimeout = setTimeout(function () {
+                localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+            }, 150);
+        }, { passive: true });
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            var id = this.getAttribute("href").substr(1);
+            const target = document.querySelector(`[id='${decodeURIComponent(id)}']`);
+            
+            if (!target) {
+                return;
+            }
+            e.preventDefault();
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                target.scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                target.scrollIntoView();
+            }
+            
+            
+            if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
+                target.setAttribute("tabindex", "-1");
+            }
+            target.focus({ preventScroll: true });
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    var scrollTicking = false;
+    
+    window.addEventListener("scroll", function () {
+        if (scrollTicking) {
+            return;
+        }
+        scrollTicking = true;
+        requestAnimationFrame(function () {
+            const scrollThreshold = window.innerHeight;
+            const shown = document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold;
+            toplink.classList.toggle("hidden", !shown);
+            scrollTicking = false;
+        });
+    }, { passive: true });
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = 'копировать';
+
+        function copyingDone() {
+            copybutton.innerHTML = 'скопировано!';
+            setTimeout(() => {
+                copybutton.innerHTML = 'копировать';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>

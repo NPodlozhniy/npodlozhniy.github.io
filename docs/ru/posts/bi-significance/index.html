@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="ru" dir="auto" data-theme="dark">
+
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<title>Значимость A/B-теста в BI-инструменте, где нет функции нормального распределения | Подложный Никита</title>
+<meta name="description" content="Tableau, ThoughtSpot, Looker Studio и BigQuery из коробки не умеют превращать z-статистику в p-value. А однострочная аппроксимация нормальной функции распределения умеет — разбираем, насколько она точна, и даём готовые формулы.">
+<meta name="author" content="Никита Подложный">
+<link rel="canonical" href="https://npodlozhniy.github.io/ru/posts/bi-significance/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://npodlozhniy.github.io/favicons/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://npodlozhniy.github.io/favicons/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://npodlozhniy.github.io/favicons/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://npodlozhniy.github.io/favicons/apple-touch-icon.png">
+<meta name="theme-color" content="#2e2e33">
+<link rel="alternate" hreflang="ru" href="https://npodlozhniy.github.io/ru/posts/bi-significance/">
+<link rel="alternate" hreflang="en" href="https://npodlozhniy.github.io/posts/bi-significance/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "light") {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, 
+    {
+              delimiters: [
+                  {left: '$$', right: '$$', display: true},
+                  {left: '\\[', right: '\\]', display: true},
+                  {left: '$', right: '$', display: false},
+                  {left: '\\(', right: '\\)', display: false}
+              ]
+          }
+    );"></script>
+
+
+
+<script src="https://cdn.plot.ly/plotly-3.5.0.min.js"></script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-ESWD18X008"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-ESWD18X008');
+        }
+      </script><meta property="og:url" content="https://npodlozhniy.github.io/ru/posts/bi-significance/">
+  <meta property="og:site_name" content="Подложный Никита">
+  <meta property="og:title" content="Значимость A/B-теста в BI-инструменте, где нет функции нормального распределения">
+  <meta property="og:description" content="Tableau, ThoughtSpot, Looker Studio и BigQuery из коробки не умеют превращать z-статистику в p-value. А однострочная аппроксимация нормальной функции распределения умеет — разбираем, насколько она точна, и даём готовые формулы.">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-02-24T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-02-24T00:00:00+00:00">
+    <meta property="article:tag" content="ab-testing">
+    <meta property="article:tag" content="hypothesis-testing">
+    <meta property="article:tag" content="bi">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Значимость A/B-теста в BI-инструменте, где нет функции нормального распределения">
+  <meta name="twitter:description" content="Tableau, ThoughtSpot, Looker Studio и BigQuery из коробки не умеют превращать z-статистику в p-value. А однострочная аппроксимация нормальной функции распределения умеет — разбираем, насколько она точна, и даём готовые формулы.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Статьи",
+      "item": "https://npodlozhniy.github.io/ru/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Значимость A/B-теста в BI-инструменте, где нет функции нормального распределения",
+      "item": "https://npodlozhniy.github.io/ru/posts/bi-significance/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Значимость A/B-теста в BI-инструменте, где нет функции нормального распределения",
+  "name": "Значимость A\/B-теста в BI-инструменте, где нет функции нормального распределения",
+  "description": "Tableau, ThoughtSpot, Looker Studio и BigQuery из коробки не умеют превращать z-статистику в p-value. А однострочная аппроксимация нормальной функции распределения умеет — разбираем, насколько она точна, и даём готовые формулы.",
+  "keywords": [
+    "ab-testing", "hypothesis-testing", "bi"
+  ],
+  "articleBody": " Введение Рано или поздно каждый аналитик получает такую просьбу: «А можно прямо на дашборде видеть, значим тест или нет?» Данные уже есть — пользователи и конверсии по вариантам, а z-тест для двух долей — это несколько строк арифметики. Подвох в самом последнем шаге: чтобы превратить z-статистику в p-value, нужна функция стандартного нормального распределения $\\Phi$, а во многих BI-инструментах её просто нет.\nВпервые я упёрся в эту стену в ThoughtSpot. Обходным путём стала «лесенка» из условий, сгенерированная на Python: длинная формула if ... else if ..., сопоставляющая пороги z-статистики и p-value. Она работала, но это была простыня текста, которую никто не мог проверить, и различала она только область ниже $p = 0.01$.\nЕсть способ куда чище: аппроксимация $\\Phi$ в явном виде, которой нужны только exp, abs и арифметика. В этом посте я проверяю, насколько точны популярные аппроксимации, и даю формулы, которые можно вставить в SQL, Tableau, ThoughtSpot и Looker Studio.\nКаким инструментам это нужно Я проверил официальные справочники функций (декабрь 2026):\nИнструмент Встроенная нормальная функция распределения Что есть вместо неё Excel, Google Sheets NORM.S.DIST(z, TRUE) не нужно Power BI (DAX) NORM.S.DIST(z, TRUE) не нужно Looker norm_s_dist(z, yes), только в табличных вычислениях аппроксимация в мерах LookML PostgreSQL нет, но есть erf $\\Phi(z) = (1 + erf(z / \\sqrt{2})) / 2$ Tableau нет EXP, SQRT, ABS, ^ ThoughtSpot нет exp, sqrt, abs, pow BigQuery нет EXP, SQRT, ABS Looker Studio нет, и EXP тоже нет POWER(2.718281828459045, x) Так что если ваш дашборд живёт в одной из четырёх нижних строк — читайте дальше.\nТест Для метрики конверсии, где в каждой группе $x$ сконвертировавшихся пользователей из $n$, классический z-тест для двух долей использует объединённую конверсию при нулевой гипотезе:\n$$\\hat p_A = \\frac{x_A}{n_A}, \\quad \\hat p_B = \\frac{x_B}{n_B}, \\quad \\hat p = \\frac{x_A + x_B}{n_A + n_B}$$$$Z = \\frac{\\hat p_B - \\hat p_A}{\\sqrt{\\hat p (1 - \\hat p) \\left( \\frac{1}{n_A} + \\frac{1}{n_B} \\right)}}, \\qquad p = 2 \\left( 1 - \\Phi(|Z|) \\right)$$ Для непрерывной метрики, например выручки на пользователя, BI-инструмент не может держать сырые значения в формуле, но три агрегата на группу у него есть всегда: COUNT(x), SUM(x) и SUM(x*x). Этого достаточно для среднего и дисперсии, а значит, и для z-статистики Уэлча:\n$$\\bar x = \\frac{\\sum x}{n}, \\quad s^2 = \\frac{\\sum x^2 - n \\bar x^2}{n - 1}, \\qquad Z = \\frac{\\bar x_B - \\bar x_A}{\\sqrt{s_A^2 / n_A + s_B^2 / n_B}}$$ При тысячах пользователей в группе t-распределение неотличимо от нормального, так что дело довершает та же $\\Phi$. Всё вплоть до $Z$ — арифметика, которую поддерживает любой инструмент; $\\Phi$ — единственный недостающий кусок.\nИмпорты import sqlite3 from pathlib import Path import numpy as np import pandas as pd import plotly.graph_objects as go from scipy.stats import norm Аппроксимация нормальной функции распределения Три известные формулы в явном виде, все собраны из exp и арифметики:\nЛогистическая, классика психометрики: $\\Phi(z) \\approx \\frac{1}{1 + e^{-1.702 z}}$ Bowling et al. (2009), логистическая с кубическим членом: $\\Phi(z) \\approx \\frac{1}{1 + e^{-0.07056 z^3 - 1.5976 z}}$, авторы приводят максимальную абсолютную ошибку $1.4 \\cdot 10^{-4}$ Абрамовиц и Стиган, 26.2.17: многочлен от $t = 1 / (1 + 0.2316419 |z|)$, умноженный на плотность нормального распределения, с ошибкой меньше $7.5 \\cdot 10^{-8}$: $$1 - \\Phi(z) \\approx \\varphi(z) \\left( b_1 t + b_2 t^2 + b_3 t^3 + b_4 t^4 + b_5 t^5 \\right), \\quad \\varphi(z) = \\frac{e^{-z^2 / 2}}{\\sqrt{2 \\pi}}$$ Обе логистические формы симметричны, поэтому двусторонний p-value записывается в одну строку:\n$$p \\approx \\frac{2}{1 + e^{0.07056 |Z|^3 + 1.5976 |Z|}}$$ def p_logistic(z): return 2 / (1 + np.exp(1.702 * np.abs(z))) def p_bowling(z): z = np.abs(z) return 2 / (1 + np.exp(0.07056 * z**3 + 1.5976 * z)) AS_COEFFICIENTS = (0.319381530, -0.356563782, 1.781477937, -1.821255978, 1.330274429) def p_abramowitz_stegun(z): z = np.abs(z) t = 1 / (1 + 0.2316419 * z) polynomial = sum(b * t ** (k + 1) for k, b in enumerate(AS_COEFFICIENTS)) return 2 * np.exp(-z**2 / 2) / np.sqrt(2 * np.pi) * polynomial def p_exact(z): return 2 * norm.sf(np.abs(z)) approximations = { \"Logistic\": p_logistic, \"Bowling et al.\": p_bowling, \"Abramowitz-Stegun\": p_abramowitz_stegun, } p-value, от которых зависит решение, живут в хвосте, поэтому сначала посмотрим на привычные критические значения.\np-value в привычных критических точках critical = pd.Series({\"alpha = 0.10\": 1.6449, \"alpha = 0.05\": 1.9600, \"alpha = 0.01\": 2.5758, \"alpha = 0.001\": 3.2905}) table = pd.DataFrame({\"z\": critical, \"exact\": p_exact(critical)}) for name, f in approximations.items(): table[name] = f(critical) table.style.format({\"z\": \"{:.4f}\", \"exact\": \"{:.5f}\", **{name: \"{:.5f}\" for name in approximations}}) z exact Logistic Bowling et al. Abramowitz-Stegun alpha = 0.10 1.6449 0.09999 0.11469 0.10024 0.09999 alpha = 0.05 1.9600 0.05000 0.06872 0.05005 0.05000 alpha = 0.01 2.5758 0.01000 0.02464 0.00973 0.01000 alpha = 0.001 3.2905 0.00100 0.00737 0.00084 0.00100 Простая логистическая формула выглядит изящно, но для принятия решений не годится: при $Z = 1.96$ она выдаёт $p = 0.069$, и все пограничные победители пропадают с дашборда. Формула Боулинга точна при $\\alpha = 0.05$ и ошибается на несколько процентов при $\\alpha = 0.01$. Абрамовиц — Стиган везде совпадает со scipy до пятого знака.\nНа графике ниже — относительная ошибка p-value на всём диапазоне.\nГрафик относительной ошибки z = np.linspace(0.01, 4.5, 900) exact = p_exact(z) colors = [\"#EF553B\", \"#636EFA\", \"#00CC96\"] fig = go.Figure() for (name, f), color in zip(approximations.items(), colors): fig.add_trace(go.Scatter( x=z, y=np.abs(f(z) - exact) / exact, name=name, mode=\"lines\", line=dict(color=color, width=2), hovertemplate=\"z = %{x:.2f}\u003cbr\u003erelative error = %{y:.2%}\u003cextra\u003e\" + name + \"\u003c/extra\u003e\", )) for value, label in [(1.96, \"p = 0.05\"), (2.5758, \"p = 0.01\"), (3.2905, \"p = 0.001\")]: fig.add_vline(x=value, line=dict(color=\"gray\", width=1, dash=\"dot\"), annotation_text=label, annotation_position=\"top\") fig.update_yaxes(type=\"log\", title_text=\"|approximate p - exact p| / exact p\", tickformat=\".0e\") fig.update_xaxes(title_text=\"|Z|\") fig.update_layout( title={\"x\": 0.5, \"text\": \"Relative error of the two-sided p-value\"}, hovermode=\"x unified\", template=\"plotly_dark\", legend=dict(orientation=\"h\", yanchor=\"bottom\", y=-0.3, xanchor=\"center\", x=0.5), ); Можно спросить иначе: как часто аппроксимация меняет решение по сравнению с точным p-value? Я сгенерировал миллион z-статистик из $N(0, 1.5^2)$ — смесь нулевых и умеренных эффектов, у которой много массы около критического значения, — и сравнил решения при $\\alpha = 0.05$ и при строгом $\\alpha = 0.001$.\nСмена решений rng = np.random.default_rng(2026) z_scores = rng.normal(0, 1.5, 1_000_000) flips = pd.DataFrame({ f\"alpha = {alpha}\": { name: np.mean((f(z_scores) \u003c alpha) != (p_exact(z_scores) \u003c alpha)) for name, f in approximations.items() } for alpha in [0.05, 0.001] }) flips.style.format(\"{:.4%}\") alpha = 0.05 alpha = 0.001 Logistic 3.9577% 2.5539% Bowling et al. 0.0095% 0.2178% Abramowitz-Stegun 0.0000% 0.0001% Отсюда практическое правило:\nBowling et al. для повседневного дашборда при $\\alpha = 0.05$: одна строка, и лишь одно решение из десяти тысяч расходится с точным, да и то на третьем знаке p-value. Вообще без p-value, когда порог далеко в хвосте, например алерт на SRM (нарушение соотношения групп) при $p \u003c 0.001$ или $\\alpha$ с поправкой Бонферрони. Для фиксированного порога сравнивайте $|Z|$ с критическим значением — константой, посчитанной один раз, например $3.29$ для двустороннего $0.001$. Готовые формулы Посчитать $Z$ — обычная арифметика, с которой любой инструмент справится стандартными агрегатами; не хватает только p-value. Вот формула для столбца или вычисляемого поля с именем Z в синтаксисе каждого инструмента.\nSQL, BigQuery, Redshift или любое другое хранилище:\n2 / (1 + exp(0.07056 * abs(z) * abs(z) * abs(z) + 1.5976 * abs(z))) as p_value Tableau:\n2 / (1 + EXP(0.07056 * ABS([Z])^3 + 1.5976 * ABS([Z]))) ThoughtSpot, где формула может ссылаться на другую формулу по имени:\n2 / ( 1 + exp ( 0.07056 * pow ( abs ( z ) , 3 ) + 1.5976 * abs ( z ) ) ) Looker Studio, где нет EXP, но $e^x$ — это просто POWER с числом Эйлера в основании:\n2 / (1 + POWER(2.718281828459045, 0.07056 * POWER(ABS(Z), 3) + 1.5976 * ABS(Z))) SQLite идёт в комплекте с Python, так что запустим SQL-версию на симулированном эксперименте и сравним со scipy.\nSQL-формула на симулированном эксперименте rng = np.random.default_rng(4) n_users = 40_000 users = pd.DataFrame({\"variant\": rng.choice([\"A\", \"B\"], n_users)}) users[\"converted\"] = rng.binomial(1, np.where(users[\"variant\"] == \"A\", 0.100, 0.106)) arms = users.groupby(\"variant\")[\"converted\"].agg(n=\"count\", x=\"sum\") n_a, x_a, n_b, x_b = *arms.loc[\"A\"], *arms.loc[\"B\"] p_pool = (x_a + x_b) / (n_a + n_b) z = (x_b / n_b - x_a / n_a) / np.sqrt(p_pool * (1 - p_pool) * (1 / n_a + 1 / n_b)) QUERY = \"select z, 2 / (1 + exp(0.07056 * abs(z) * abs(z) * abs(z) + 1.5976 * abs(z))) as p_value from experiment\" with sqlite3.connect(\":memory:\") as connection: pd.DataFrame({\"z\": [z]}).to_sql(\"experiment\", connection, index=False) result = pd.read_sql(QUERY, connection) result.insert(0, \"users A\", n_a) result.insert(1, \"users B\", n_b) result[\"p_value_scipy\"] = p_exact(result[\"z\"]) result users A users B z p_value p_value_scipy 0 20079 19921 1.975536 0.048248 0.048207 Результат намеренно пограничный, прямо на пороге 5%, и однострочная формула совпадает со scipy до четвёртого знака.\nНе только p-value Когда с p-value разобрались, остальная часть приличной карточки эксперимента — обычная арифметика.\nДоверительный интервал для разности. Для интервала берите необъединённую стандартную ошибку, а критическое значение — константа, $1.96$ для 95%:\n$$\\hat p_B - \\hat p_A \\pm 1.96 \\sqrt{\\frac{\\hat p_A (1 - \\hat p_A)}{n_A} + \\frac{\\hat p_B (1 - \\hat p_B)}{n_B}}$$ Относительный прирост. Заказчики хотят видеть «+7%», а не «+0.7 п. п.». Если поделить интервал выше на $\\hat p_A$, теряется неопределённость знаменателя, а на маленьких выборках она заметна. Правильный интервал даёт дельта-метод, и это всё ещё арифметика — формулу см. в посте про дельта-метод.\nSRM. Если сплит был 50/50, число пользователей в A распределено биномиально, так что\n$$Z_{SRM} = \\frac{n_A - n_B}{\\sqrt{n_A + n_B}}$$ Обычный порог алерта — $p \u003c 0.001$, далеко в хвосте, где однострочная формула ошибается примерно на 16%, поэтому здесь вместо p-value сравнивайте $|Z_{SRM}|$ с $3.29$.\nПроверка SRM на симулированном эксперименте z_srm = (n_a - n_b) / np.sqrt(n_a + n_b) print(f\"users A = {n_a}, users B = {n_b}, Z = {z_srm:.3f}, alarm: {abs(z_srm) \u003e 3.29}\") print(f\"for reference, the exact SRM p-value is {p_exact(z_srm):.3f}\") users A = 20079, users B = 19921, Z = 0.790, alarm: False for reference, the exact SRM p-value is 0.430 Ловушки, которые формула не исправит Колонка со значимостью на дашборде — это удобно, но она же делает несколько ошибок очень лёгкими:\nПодглядывание (peeking). Дашборд обновляется каждый день, и кто-нибудь остановит тест в первое же утро, когда ячейка позеленеет. Если каждый день смотреть на p-value для фиксированного горизонта, доля ложноположительных результатов в разы превышает номинальный $\\alpha$. Либо показывайте вердикт только после того, как набран запланированный размер выборки, либо заранее посчитайте границы группового последовательного теста и сравнивайте $Z$ с ними, как описано в гайде по последовательному тестированию. Много вариантов, много метрик. Десять метрик при $\\alpha = 0.05$ дают 40% вероятности хотя бы одного ложного победителя. Корректируйте порог: для нескольких вариантов против одного контроля самый мощный вариант — поправка Даннета, а со скорректированным $\\alpha$ вы снова в хвосте, так что сравнивайте $|Z|$ со скорректированным критическим значением. Единица анализа. Формулы выше предполагают одну строку на пользователя. Конверсия на сессию или выручка на заказ — это ratio-метрики, наблюдения в них не независимы, и дисперсию нужно считать через линеаризацию или дельта-метод, иначе p-value будут слишком оптимистичными. Снижение дисперсии. p-value в BI — самый простой, без CUPED, так что он будет менее чувствительным, чем анализ в вашей платформе экспериментов. Это инструмент мониторинга, а финальные итоги всё равно заслуживают нормального ноутбука. Заключение Отсутствие нормальной функции распределения — не повод городить таблицу соответствий или выгружать данные в эксель. Одна строка, $p \\approx 2 / (1 + e^{0.07056 |Z|^3 + 1.5976 |Z|})$, даёт p-value с точностью до третьего знака в любом инструменте, где есть exp, а для порогов далеко в хвосте с задачей справляется заранее посчитанное критическое значение, безо всякого p-value. Только помните: p-value, до которого всегда одно обновление, провоцирует подглядывание, так что решите, когда будете смотреть, ещё до старта теста.\nИсточники Bowling, S. R., Khasawneh, M. T., Kaewkuekool, S., Cho, B. R. (2009). A logistic approximation to the cumulative normal distribution. Journal of Industrial Engineering and Management, 2(1), 114-127. Abramowitz, M., Stegun, I. A. (1964). Handbook of Mathematical Functions, формула 26.2.17. Справочник функций формул ThoughtSpot Числовые функции Tableau Список функций Looker Studio ",
+  "wordCount" : "1921",
+  "inLanguage": "ru",
+  "datePublished": "2026-02-24T00:00:00Z",
+  "dateModified": "2026-02-24T00:00:00Z",
+  "author":{
+    "@type": "Person",
+    "name": "Никита Подложный"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://npodlozhniy.github.io/ru/posts/bi-significance/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Подложный Никита",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://npodlozhniy.github.io/favicons/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://npodlozhniy.github.io/ru/" accesskey="h" title="Подложный Никита (Alt + H)">Подложный Никита</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button><span class="nav-sep">|</span>
+                    <ul class="lang-menu">
+                        <li>
+                            <a href="https://npodlozhniy.github.io/" title="English"
+                                aria-label=":en:">En</a>
+                        </li>
+                    </ul>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/" title="Главная">
+                    <span>Главная</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/posts/" title="Статьи">
+                    <span>Статьи</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/search" title="Поиск (Alt &#43; /)" accesskey=/>
+                    <span>Поиск</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/archives" title="Архив">
+                    <span>Архив</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+            <a href="/ru/">Главная</a>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <a href="/ru/posts/">Статьи</a>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+        <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+</nav>
+    <h1 class="post-title entry-hint-parent">
+      Значимость A/B-теста в BI-инструменте, где нет функции нормального распределения
+    </h1>
+    <div class="post-meta">
+
+<span title='2026-02-24T00:00:00+00:00'>24 февраля 2026</span>&nbsp;·&nbsp;<span>10 минут</span>&nbsp;·&nbsp;<span>Никита Подложный</span>&nbsp;|&nbsp;<span>Переводы:</span>
+    <ul class="i18n_list">
+        <li>
+            <a href="https://npodlozhniy.github.io/posts/bi-significance/">En</a>
+        </li>
+    </ul>
+
+</div>
+  </header> <details class="toc"  open>
+    <summary accesskey="c" title="(Alt + C)">
+        <span class="title">Оглавление</span>
+    </summary>
+
+    <div class="inner"><ul>
+            <li>
+                <a href="#%d0%b2%d0%b2%d0%b5%d0%b4%d0%b5%d0%bd%d0%b8%d0%b5" aria-label="Введение">Введение</a><ul>
+                    
+            <li>
+                <a href="#%d0%ba%d0%b0%d0%ba%d0%b8%d0%bc-%d0%b8%d0%bd%d1%81%d1%82%d1%80%d1%83%d0%bc%d0%b5%d0%bd%d1%82%d0%b0%d0%bc-%d1%8d%d1%82%d0%be-%d0%bd%d1%83%d0%b6%d0%bd%d0%be" aria-label="Каким инструментам это нужно">Каким инструментам это нужно</a></li></ul>
+            </li>
+            <li>
+                <a href="#%d1%82%d0%b5%d1%81%d1%82" aria-label="Тест">Тест</a></li>
+            <li>
+                <a href="#%d0%b0%d0%bf%d0%bf%d1%80%d0%be%d0%ba%d1%81%d0%b8%d0%bc%d0%b0%d1%86%d0%b8%d1%8f-%d0%bd%d0%be%d1%80%d0%bc%d0%b0%d0%bb%d1%8c%d0%bd%d0%be%d0%b9-%d1%84%d1%83%d0%bd%d0%ba%d1%86%d0%b8%d0%b8-%d1%80%d0%b0%d1%81%d0%bf%d1%80%d0%b5%d0%b4%d0%b5%d0%bb%d0%b5%d0%bd%d0%b8%d1%8f" aria-label="Аппроксимация нормальной функции распределения">Аппроксимация нормальной функции распределения</a></li>
+            <li>
+                <a href="#%d0%b3%d0%be%d1%82%d0%be%d0%b2%d1%8b%d0%b5-%d1%84%d0%be%d1%80%d0%bc%d1%83%d0%bb%d1%8b" aria-label="Готовые формулы">Готовые формулы</a></li>
+            <li>
+                <a href="#%d0%bd%d0%b5-%d1%82%d0%be%d0%bb%d1%8c%d0%ba%d0%be-p-value" aria-label="Не только p-value">Не только p-value</a></li>
+            <li>
+                <a href="#%d0%bb%d0%be%d0%b2%d1%83%d1%88%d0%ba%d0%b8-%d0%ba%d0%be%d1%82%d0%be%d1%80%d1%8b%d0%b5-%d1%84%d0%be%d1%80%d0%bc%d1%83%d0%bb%d0%b0-%d0%bd%d0%b5-%d0%b8%d1%81%d0%bf%d1%80%d0%b0%d0%b2%d0%b8%d1%82" aria-label="Ловушки, которые формула не исправит">Ловушки, которые формула не исправит</a></li>
+            <li>
+                <a href="#%d0%b7%d0%b0%d0%ba%d0%bb%d1%8e%d1%87%d0%b5%d0%bd%d0%b8%d0%b5" aria-label="Заключение">Заключение</a></li>
+            <li>
+                <a href="#%d0%b8%d1%81%d1%82%d0%be%d1%87%d0%bd%d0%b8%d0%ba%d0%b8" aria-label="Источники">Источники</a>
+            </li>
+        </ul>
+    </div>
+</details>
+
+  <div class="post-content md-content"><!-- comment it out
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous" data-relocate-top="true"></script>
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+-->
+<h2 id="введение">Введение<a hidden class="anchor" aria-hidden="true" href="#введение">#</a></h2>
+<p>Рано или поздно каждый аналитик получает такую просьбу: <em>«А можно прямо на дашборде видеть, значим тест или нет?»</em>
+Данные уже есть — пользователи и конверсии по вариантам, а z-тест для двух долей — это несколько строк арифметики.
+Подвох в самом последнем шаге: чтобы превратить z-статистику в p-value, нужна функция стандартного нормального распределения $\Phi$, а во многих BI-инструментах её просто нет.</p>
+<p>Впервые я упёрся в эту стену в ThoughtSpot.
+Обходным путём стала «лесенка» из условий, сгенерированная на Python: длинная формула <code>if ... else if ...</code>, сопоставляющая пороги z-статистики и p-value.
+Она работала, но это была простыня текста, которую никто не мог проверить, и различала она только область ниже $p = 0.01$.</p>
+<p>Есть способ куда чище: аппроксимация $\Phi$ в явном виде, которой нужны только <code>exp</code>, <code>abs</code> и арифметика.
+В этом посте я проверяю, насколько точны популярные аппроксимации, и даю формулы, которые можно вставить в SQL, Tableau, ThoughtSpot и Looker Studio.</p>
+<h3 id="каким-инструментам-это-нужно">Каким инструментам это нужно<a hidden class="anchor" aria-hidden="true" href="#каким-инструментам-это-нужно">#</a></h3>
+<p>Я проверил официальные справочники функций (декабрь 2026):</p>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: left">Инструмент</th>
+					<th style="text-align: left">Встроенная нормальная функция распределения</th>
+					<th style="text-align: left">Что есть вместо неё</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left">Excel, Google Sheets</td>
+					<td style="text-align: left"><code>NORM.S.DIST(z, TRUE)</code></td>
+					<td style="text-align: left">не нужно</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">Power BI (DAX)</td>
+					<td style="text-align: left"><code>NORM.S.DIST(z, TRUE)</code></td>
+					<td style="text-align: left">не нужно</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">Looker</td>
+					<td style="text-align: left"><code>norm_s_dist(z, yes)</code>, только в табличных вычислениях</td>
+					<td style="text-align: left">аппроксимация в мерах LookML</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">PostgreSQL</td>
+					<td style="text-align: left">нет, но есть <code>erf</code></td>
+					<td style="text-align: left">$\Phi(z) = (1 + erf(z / \sqrt{2})) / 2$</td>
+			</tr>
+			<tr>
+					<td style="text-align: left">Tableau</td>
+					<td style="text-align: left">нет</td>
+					<td style="text-align: left"><code>EXP</code>, <code>SQRT</code>, <code>ABS</code>, <code>^</code></td>
+			</tr>
+			<tr>
+					<td style="text-align: left">ThoughtSpot</td>
+					<td style="text-align: left">нет</td>
+					<td style="text-align: left"><code>exp</code>, <code>sqrt</code>, <code>abs</code>, <code>pow</code></td>
+			</tr>
+			<tr>
+					<td style="text-align: left">BigQuery</td>
+					<td style="text-align: left">нет</td>
+					<td style="text-align: left"><code>EXP</code>, <code>SQRT</code>, <code>ABS</code></td>
+			</tr>
+			<tr>
+					<td style="text-align: left">Looker Studio</td>
+					<td style="text-align: left">нет, и <code>EXP</code> тоже нет</td>
+					<td style="text-align: left"><code>POWER(2.718281828459045, x)</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>Так что если ваш дашборд живёт в одной из четырёх нижних строк — читайте дальше.</p>
+<h2 id="тест">Тест<a hidden class="anchor" aria-hidden="true" href="#тест">#</a></h2>
+<p>Для метрики конверсии, где в каждой группе $x$ сконвертировавшихся пользователей из $n$, классический z-тест для двух долей использует объединённую конверсию при нулевой гипотезе:</p>
+$$\hat p_A = \frac{x_A}{n_A}, \quad \hat p_B = \frac{x_B}{n_B}, \quad \hat p = \frac{x_A + x_B}{n_A + n_B}$$$$Z = \frac{\hat p_B - \hat p_A}{\sqrt{\hat p (1 - \hat p) \left( \frac{1}{n_A} + \frac{1}{n_B} \right)}}, \qquad p = 2 \left( 1 - \Phi(|Z|) \right)$$<p>Для непрерывной метрики, например выручки на пользователя, BI-инструмент не может держать сырые значения в формуле, но три агрегата на группу у него есть всегда: <code>COUNT(x)</code>, <code>SUM(x)</code> и <code>SUM(x*x)</code>.
+Этого достаточно для среднего и дисперсии, а значит, и для z-статистики Уэлча:</p>
+$$\bar x = \frac{\sum x}{n}, \quad s^2 = \frac{\sum x^2 - n \bar x^2}{n - 1}, \qquad Z = \frac{\bar x_B - \bar x_A}{\sqrt{s_A^2 / n_A + s_B^2 / n_B}}$$<p>При тысячах пользователей в группе t-распределение неотличимо от нормального, так что дело довершает та же $\Phi$.
+Всё вплоть до $Z$ — арифметика, которую поддерживает любой инструмент; $\Phi$ — единственный недостающий кусок.</p>
+<details class="code-fold">
+<summary>Импорты</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">import</span> sqlite3
+</span></span><span style="display:flex"><span><span style="color:#f92672">from</span> pathlib <span style="color:#f92672">import</span> Path
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">import</span> numpy <span style="color:#66d9ef">as</span> np
+</span></span><span style="display:flex"><span><span style="color:#f92672">import</span> pandas <span style="color:#66d9ef">as</span> pd
+</span></span><span style="display:flex"><span><span style="color:#f92672">import</span> plotly.graph_objects <span style="color:#66d9ef">as</span> go
+</span></span><span style="display:flex"><span><span style="color:#f92672">from</span> scipy.stats <span style="color:#f92672">import</span> norm
+</span></span></code></pre></div></details>
+<h2 id="аппроксимация-нормальной-функции-распределения">Аппроксимация нормальной функции распределения<a hidden class="anchor" aria-hidden="true" href="#аппроксимация-нормальной-функции-распределения">#</a></h2>
+<p>Три известные формулы в явном виде, все собраны из <code>exp</code> и арифметики:</p>
+<ol>
+<li><strong>Логистическая</strong>, классика психометрики: $\Phi(z) \approx \frac{1}{1 + e^{-1.702 z}}$</li>
+<li><strong>Bowling et al. (2009)</strong>, логистическая с кубическим членом: $\Phi(z) \approx \frac{1}{1 + e^{-0.07056 z^3 - 1.5976 z}}$, авторы приводят максимальную абсолютную ошибку $1.4 \cdot 10^{-4}$</li>
+<li><strong>Абрамовиц и Стиган, 26.2.17</strong>: многочлен от $t = 1 / (1 + 0.2316419 |z|)$, умноженный на плотность нормального распределения, с ошибкой меньше $7.5 \cdot 10^{-8}$:</li>
+</ol>
+$$1 - \Phi(z) \approx \varphi(z) \left( b_1 t + b_2 t^2 + b_3 t^3 + b_4 t^4 + b_5 t^5 \right), \quad \varphi(z) = \frac{e^{-z^2 / 2}}{\sqrt{2 \pi}}$$<p>Обе логистические формы симметричны, поэтому двусторонний p-value записывается в одну строку:</p>
+$$p \approx \frac{2}{1 + e^{0.07056 |Z|^3 + 1.5976 |Z|}}$$<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">p_logistic</span>(z):
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">/</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> np<span style="color:#f92672">.</span>exp(<span style="color:#ae81ff">1.702</span> <span style="color:#f92672">*</span> np<span style="color:#f92672">.</span>abs(z)))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">p_bowling</span>(z):
+</span></span><span style="display:flex"><span>    z <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>abs(z)
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">/</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> np<span style="color:#f92672">.</span>exp(<span style="color:#ae81ff">0.07056</span> <span style="color:#f92672">*</span> z<span style="color:#f92672">**</span><span style="color:#ae81ff">3</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">1.5976</span> <span style="color:#f92672">*</span> z))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>AS_COEFFICIENTS <span style="color:#f92672">=</span> (<span style="color:#ae81ff">0.319381530</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">0.356563782</span>, <span style="color:#ae81ff">1.781477937</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">1.821255978</span>, <span style="color:#ae81ff">1.330274429</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">p_abramowitz_stegun</span>(z):
+</span></span><span style="display:flex"><span>    z <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>abs(z)
+</span></span><span style="display:flex"><span>    t <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">/</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> <span style="color:#ae81ff">0.2316419</span> <span style="color:#f92672">*</span> z)
+</span></span><span style="display:flex"><span>    polynomial <span style="color:#f92672">=</span> sum(b <span style="color:#f92672">*</span> t <span style="color:#f92672">**</span> (k <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>) <span style="color:#66d9ef">for</span> k, b <span style="color:#f92672">in</span> enumerate(AS_COEFFICIENTS))
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> np<span style="color:#f92672">.</span>exp(<span style="color:#f92672">-</span>z<span style="color:#f92672">**</span><span style="color:#ae81ff">2</span> <span style="color:#f92672">/</span> <span style="color:#ae81ff">2</span>) <span style="color:#f92672">/</span> np<span style="color:#f92672">.</span>sqrt(<span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> np<span style="color:#f92672">.</span>pi) <span style="color:#f92672">*</span> polynomial
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">p_exact</span>(z):
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> norm<span style="color:#f92672">.</span>sf(np<span style="color:#f92672">.</span>abs(z))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>approximations <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;Logistic&#34;</span>: p_logistic,
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;Bowling et al.&#34;</span>: p_bowling,
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;Abramowitz-Stegun&#34;</span>: p_abramowitz_stegun,
+</span></span><span style="display:flex"><span>}
+</span></span></code></pre></div><p>p-value, от которых зависит решение, живут в хвосте, поэтому сначала посмотрим на привычные критические значения.</p>
+<details class="code-fold">
+<summary>p-value в привычных критических точках</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>critical <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>Series({<span style="color:#e6db74">&#34;alpha = 0.10&#34;</span>: <span style="color:#ae81ff">1.6449</span>, <span style="color:#e6db74">&#34;alpha = 0.05&#34;</span>: <span style="color:#ae81ff">1.9600</span>, <span style="color:#e6db74">&#34;alpha = 0.01&#34;</span>: <span style="color:#ae81ff">2.5758</span>, <span style="color:#e6db74">&#34;alpha = 0.001&#34;</span>: <span style="color:#ae81ff">3.2905</span>})
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>table <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>DataFrame({<span style="color:#e6db74">&#34;z&#34;</span>: critical, <span style="color:#e6db74">&#34;exact&#34;</span>: p_exact(critical)})
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">for</span> name, f <span style="color:#f92672">in</span> approximations<span style="color:#f92672">.</span>items():
+</span></span><span style="display:flex"><span>    table[name] <span style="color:#f92672">=</span> f(critical)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>table<span style="color:#f92672">.</span>style<span style="color:#f92672">.</span>format({<span style="color:#e6db74">&#34;z&#34;</span>: <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:.4f}</span><span style="color:#e6db74">&#34;</span>, <span style="color:#e6db74">&#34;exact&#34;</span>: <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:.5f}</span><span style="color:#e6db74">&#34;</span>, <span style="color:#f92672">**</span>{name: <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:.5f}</span><span style="color:#e6db74">&#34;</span> <span style="color:#66d9ef">for</span> name <span style="color:#f92672">in</span> approximations}})
+</span></span></code></pre></div></details>
+<style type="text/css">
+</style>
+<table>
+	<thead>
+			<tr>
+					<th> </th>
+					<th>z</th>
+					<th>exact</th>
+					<th>Logistic</th>
+					<th>Bowling et al.</th>
+					<th>Abramowitz-Stegun</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>alpha = 0.10</td>
+					<td>1.6449</td>
+					<td>0.09999</td>
+					<td>0.11469</td>
+					<td>0.10024</td>
+					<td>0.09999</td>
+			</tr>
+			<tr>
+					<td>alpha = 0.05</td>
+					<td>1.9600</td>
+					<td>0.05000</td>
+					<td>0.06872</td>
+					<td>0.05005</td>
+					<td>0.05000</td>
+			</tr>
+			<tr>
+					<td>alpha = 0.01</td>
+					<td>2.5758</td>
+					<td>0.01000</td>
+					<td>0.02464</td>
+					<td>0.00973</td>
+					<td>0.01000</td>
+			</tr>
+			<tr>
+					<td>alpha = 0.001</td>
+					<td>3.2905</td>
+					<td>0.00100</td>
+					<td>0.00737</td>
+					<td>0.00084</td>
+					<td>0.00100</td>
+			</tr>
+	</tbody>
+</table>
+<p>Простая логистическая формула выглядит изящно, но для принятия решений не годится: при $Z = 1.96$ она выдаёт $p = 0.069$, и все пограничные победители пропадают с дашборда.
+Формула Боулинга точна при $\alpha = 0.05$ и ошибается на несколько процентов при $\alpha = 0.01$.
+Абрамовиц — Стиган везде совпадает со scipy до пятого знака.</p>
+<p>На графике ниже — относительная ошибка p-value на всём диапазоне.</p>
+<details class="code-fold">
+<summary>График относительной ошибки</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>z <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>linspace(<span style="color:#ae81ff">0.01</span>, <span style="color:#ae81ff">4.5</span>, <span style="color:#ae81ff">900</span>)
+</span></span><span style="display:flex"><span>exact <span style="color:#f92672">=</span> p_exact(z)
+</span></span><span style="display:flex"><span>colors <span style="color:#f92672">=</span> [<span style="color:#e6db74">&#34;#EF553B&#34;</span>, <span style="color:#e6db74">&#34;#636EFA&#34;</span>, <span style="color:#e6db74">&#34;#00CC96&#34;</span>]
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>fig <span style="color:#f92672">=</span> go<span style="color:#f92672">.</span>Figure()
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">for</span> (name, f), color <span style="color:#f92672">in</span> zip(approximations<span style="color:#f92672">.</span>items(), colors):
+</span></span><span style="display:flex"><span>    fig<span style="color:#f92672">.</span>add_trace(go<span style="color:#f92672">.</span>Scatter(
+</span></span><span style="display:flex"><span>        x<span style="color:#f92672">=</span>z, y<span style="color:#f92672">=</span>np<span style="color:#f92672">.</span>abs(f(z) <span style="color:#f92672">-</span> exact) <span style="color:#f92672">/</span> exact, name<span style="color:#f92672">=</span>name, mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;lines&#34;</span>,
+</span></span><span style="display:flex"><span>        line<span style="color:#f92672">=</span>dict(color<span style="color:#f92672">=</span>color, width<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>),
+</span></span><span style="display:flex"><span>        hovertemplate<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;z = %</span><span style="color:#e6db74">{x:.2f}</span><span style="color:#e6db74">&lt;br&gt;relative error = %</span><span style="color:#e6db74">{y:.2%}</span><span style="color:#e6db74">&lt;extra&gt;&#34;</span> <span style="color:#f92672">+</span> name <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;&lt;/extra&gt;&#34;</span>,
+</span></span><span style="display:flex"><span>    ))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">for</span> value, label <span style="color:#f92672">in</span> [(<span style="color:#ae81ff">1.96</span>, <span style="color:#e6db74">&#34;p = 0.05&#34;</span>), (<span style="color:#ae81ff">2.5758</span>, <span style="color:#e6db74">&#34;p = 0.01&#34;</span>), (<span style="color:#ae81ff">3.2905</span>, <span style="color:#e6db74">&#34;p = 0.001&#34;</span>)]:
+</span></span><span style="display:flex"><span>    fig<span style="color:#f92672">.</span>add_vline(x<span style="color:#f92672">=</span>value, line<span style="color:#f92672">=</span>dict(color<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;gray&#34;</span>, width<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, dash<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;dot&#34;</span>),
+</span></span><span style="display:flex"><span>                  annotation_text<span style="color:#f92672">=</span>label, annotation_position<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;top&#34;</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>fig<span style="color:#f92672">.</span>update_yaxes(type<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;log&#34;</span>, title_text<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;|approximate p - exact p| / exact p&#34;</span>, tickformat<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;.0e&#34;</span>)
+</span></span><span style="display:flex"><span>fig<span style="color:#f92672">.</span>update_xaxes(title_text<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;|Z|&#34;</span>)
+</span></span><span style="display:flex"><span>fig<span style="color:#f92672">.</span>update_layout(
+</span></span><span style="display:flex"><span>    title<span style="color:#f92672">=</span>{<span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#ae81ff">0.5</span>, <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#34;Relative error of the two-sided p-value&#34;</span>},
+</span></span><span style="display:flex"><span>    hovermode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;x unified&#34;</span>, template<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;plotly_dark&#34;</span>,
+</span></span><span style="display:flex"><span>    legend<span style="color:#f92672">=</span>dict(orientation<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;h&#34;</span>, yanchor<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;bottom&#34;</span>, y<span style="color:#f92672">=-</span><span style="color:#ae81ff">0.3</span>, xanchor<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;center&#34;</span>, x<span style="color:#f92672">=</span><span style="color:#ae81ff">0.5</span>),
+</span></span><span style="display:flex"><span>);
+</span></span></code></pre></div></details>
+
+
+<div id="plotly-001"></div>
+
+<script>
+  Plotly.newPlot(document.getElementById("plotly-001"), {"data":[{"hovertemplate":"z = %{x:.2f}\u003cbr\u003erelative error = %{y:.2%}\u003cextra\u003eLogistic\u003c/extra\u003e","line":{"color":"#EF553B","width":2},"mode":"lines","name":"Logistic","type":"scatter","x":{"bdata":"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","dtype":"f8"},"y":{"bdata":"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","dtype":"f8"}},{"hovertemplate":"z = %{x:.2f}\u003cbr\u003erelative error = %{y:.2%}\u003cextra\u003eBowling et al.\u003c/extra\u003e","line":{"color":"#636EFA","width":2},"mode":"lines","name":"Bowling et al.","type":"scatter","x":{"bdata":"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","dtype":"f8"},"y":{"bdata":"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","dtype":"f8"}},{"hovertemplate":"z = %{x:.2f}\u003cbr\u003erelative error = %{y:.2%}\u003cextra\u003eAbramowitz-Stegun\u003c/extra\u003e","line":{"color":"#00CC96","width":2},"mode":"lines","name":"Abramowitz-Stegun","type":"scatter","x":{"bdata":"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","dtype":"f8"},"y":{"bdata":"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","dtype":"f8"}}],"layout":{"annotations":[{"showarrow":false,"text":"p = 0.05","x":1.96,"xanchor":"center","xref":"x","y":1,"yanchor":"bottom","yref":"y domain"},{"showarrow":false,"text":"p = 0.01","x":2.5758,"xanchor":"center","xref":"x","y":1,"yanchor":"bottom","yref":"y domain"},{"showarrow":false,"text":"p = 0.001","x":3.2905,"xanchor":"center","xref":"x","y":1,"yanchor":"bottom","yref":"y domain"}],"hovermode":"x unified","legend":{"orientation":"h","x":0.5,"xanchor":"center","y":-0.3,"yanchor":"bottom"},"shapes":[{"line":{"color":"gray","dash":"dot","width":1},"type":"line","x0":1.96,"x1":1.96,"xref":"x","y0":0,"y1":1,"yref":"y domain"},{"line":{"color":"gray","dash":"dot","width":1},"type":"line","x0":2.5758,"x1":2.5758,"xref":"x","y0":0,"y1":1,"yref":"y domain"},{"line":{"color":"gray","dash":"dot","width":1},"type":"line","x0":3.2905,"x1":3.2905,"xref":"x","y0":0,"y1":1,"yref":"y domain"}],"template":{"data":{"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]],"type":"contour"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]],"type":"heatmap"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]],"type":"histogram2d"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]],"type":"histogram2dcontour"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]],"sequentialminus":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"title":{"text":"Relative error of the two-sided p-value","x":0.5},"xaxis":{"title":{"text":"|Z|"}},"yaxis":{"tickformat":".0e","title":{"text":"|approximate p - exact p| / exact p"},"type":"log"}}});
+</script>
+<p>Можно спросить иначе: как часто аппроксимация меняет решение по сравнению с точным p-value?
+Я сгенерировал миллион z-статистик из $N(0, 1.5^2)$ — смесь нулевых и умеренных эффектов, у которой много массы около критического значения, — и сравнил решения при $\alpha = 0.05$ и при строгом $\alpha = 0.001$.</p>
+<details class="code-fold">
+<summary>Смена решений</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>rng <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>default_rng(<span style="color:#ae81ff">2026</span>)
+</span></span><span style="display:flex"><span>z_scores <span style="color:#f92672">=</span> rng<span style="color:#f92672">.</span>normal(<span style="color:#ae81ff">0</span>, <span style="color:#ae81ff">1.5</span>, <span style="color:#ae81ff">1_000_000</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>flips <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>DataFrame({
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;alpha = </span><span style="color:#e6db74">{</span>alpha<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>: {
+</span></span><span style="display:flex"><span>        name: np<span style="color:#f92672">.</span>mean((f(z_scores) <span style="color:#f92672">&lt;</span> alpha) <span style="color:#f92672">!=</span> (p_exact(z_scores) <span style="color:#f92672">&lt;</span> alpha)) <span style="color:#66d9ef">for</span> name, f <span style="color:#f92672">in</span> approximations<span style="color:#f92672">.</span>items()
+</span></span><span style="display:flex"><span>    }
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">for</span> alpha <span style="color:#f92672">in</span> [<span style="color:#ae81ff">0.05</span>, <span style="color:#ae81ff">0.001</span>]
+</span></span><span style="display:flex"><span>})
+</span></span><span style="display:flex"><span>flips<span style="color:#f92672">.</span>style<span style="color:#f92672">.</span>format(<span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:.4%}</span><span style="color:#e6db74">&#34;</span>)
+</span></span></code></pre></div></details>
+<style type="text/css">
+</style>
+<table>
+	<thead>
+			<tr>
+					<th> </th>
+					<th>alpha = 0.05</th>
+					<th>alpha = 0.001</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Logistic</td>
+					<td>3.9577%</td>
+					<td>2.5539%</td>
+			</tr>
+			<tr>
+					<td>Bowling et al.</td>
+					<td>0.0095%</td>
+					<td>0.2178%</td>
+			</tr>
+			<tr>
+					<td>Abramowitz-Stegun</td>
+					<td>0.0000%</td>
+					<td>0.0001%</td>
+			</tr>
+	</tbody>
+</table>
+<p>Отсюда практическое правило:</p>
+<ul>
+<li><strong>Bowling et al.</strong> для повседневного дашборда при $\alpha = 0.05$: одна строка, и лишь одно решение из десяти тысяч расходится с точным, да и то на третьем знаке p-value.</li>
+<li><strong>Вообще без p-value</strong>, когда порог далеко в хвосте, например алерт на SRM (нарушение соотношения групп) при $p < 0.001$ или $\alpha$ с поправкой Бонферрони.
+Для фиксированного порога сравнивайте $|Z|$ с критическим значением — константой, посчитанной один раз, например $3.29$ для двустороннего $0.001$.</li>
+</ul>
+<h2 id="готовые-формулы">Готовые формулы<a hidden class="anchor" aria-hidden="true" href="#готовые-формулы">#</a></h2>
+<p>Посчитать $Z$ — обычная арифметика, с которой любой инструмент справится стандартными агрегатами; не хватает только p-value.
+Вот формула для столбца или вычисляемого поля с именем <code>Z</code> в синтаксисе каждого инструмента.</p>
+<p><strong>SQL</strong>, BigQuery, Redshift или любое другое хранилище:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-sql" data-lang="sql"><span style="display:flex"><span><span style="color:#ae81ff">2</span> <span style="color:#f92672">/</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> exp(<span style="color:#ae81ff">0.07056</span> <span style="color:#f92672">*</span> <span style="color:#66d9ef">abs</span>(z) <span style="color:#f92672">*</span> <span style="color:#66d9ef">abs</span>(z) <span style="color:#f92672">*</span> <span style="color:#66d9ef">abs</span>(z) <span style="color:#f92672">+</span> <span style="color:#ae81ff">1.5976</span> <span style="color:#f92672">*</span> <span style="color:#66d9ef">abs</span>(z))) <span style="color:#66d9ef">as</span> p_value
+</span></span></code></pre></div><p><strong>Tableau</strong>:</p>
+<pre><code>2 / (1 + EXP(0.07056 * ABS([Z])^3 + 1.5976 * ABS([Z])))
+</code></pre>
+<p><strong>ThoughtSpot</strong>, где формула может ссылаться на другую формулу по имени:</p>
+<pre><code>2 / ( 1 + exp ( 0.07056 * pow ( abs ( z ) , 3 ) + 1.5976 * abs ( z ) ) )
+</code></pre>
+<p><strong>Looker Studio</strong>, где нет <code>EXP</code>, но $e^x$ — это просто <code>POWER</code> с числом Эйлера в основании:</p>
+<pre><code>2 / (1 + POWER(2.718281828459045, 0.07056 * POWER(ABS(Z), 3) + 1.5976 * ABS(Z)))
+</code></pre>
+<p>SQLite идёт в комплекте с Python, так что запустим SQL-версию на симулированном эксперименте и сравним со scipy.</p>
+<details class="code-fold">
+<summary>SQL-формула на симулированном эксперименте</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>rng <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>default_rng(<span style="color:#ae81ff">4</span>)
+</span></span><span style="display:flex"><span>n_users <span style="color:#f92672">=</span> <span style="color:#ae81ff">40_000</span>
+</span></span><span style="display:flex"><span>users <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>DataFrame({<span style="color:#e6db74">&#34;variant&#34;</span>: rng<span style="color:#f92672">.</span>choice([<span style="color:#e6db74">&#34;A&#34;</span>, <span style="color:#e6db74">&#34;B&#34;</span>], n_users)})
+</span></span><span style="display:flex"><span>users[<span style="color:#e6db74">&#34;converted&#34;</span>] <span style="color:#f92672">=</span> rng<span style="color:#f92672">.</span>binomial(<span style="color:#ae81ff">1</span>, np<span style="color:#f92672">.</span>where(users[<span style="color:#e6db74">&#34;variant&#34;</span>] <span style="color:#f92672">==</span> <span style="color:#e6db74">&#34;A&#34;</span>, <span style="color:#ae81ff">0.100</span>, <span style="color:#ae81ff">0.106</span>))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>arms <span style="color:#f92672">=</span> users<span style="color:#f92672">.</span>groupby(<span style="color:#e6db74">&#34;variant&#34;</span>)[<span style="color:#e6db74">&#34;converted&#34;</span>]<span style="color:#f92672">.</span>agg(n<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;count&#34;</span>, x<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;sum&#34;</span>)
+</span></span><span style="display:flex"><span>n_a, x_a, n_b, x_b <span style="color:#f92672">=</span> <span style="color:#f92672">*</span>arms<span style="color:#f92672">.</span>loc[<span style="color:#e6db74">&#34;A&#34;</span>], <span style="color:#f92672">*</span>arms<span style="color:#f92672">.</span>loc[<span style="color:#e6db74">&#34;B&#34;</span>]
+</span></span><span style="display:flex"><span>p_pool <span style="color:#f92672">=</span> (x_a <span style="color:#f92672">+</span> x_b) <span style="color:#f92672">/</span> (n_a <span style="color:#f92672">+</span> n_b)
+</span></span><span style="display:flex"><span>z <span style="color:#f92672">=</span> (x_b <span style="color:#f92672">/</span> n_b <span style="color:#f92672">-</span> x_a <span style="color:#f92672">/</span> n_a) <span style="color:#f92672">/</span> np<span style="color:#f92672">.</span>sqrt(p_pool <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> p_pool) <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">/</span> n_a <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">/</span> n_b))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>QUERY <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;select z, 2 / (1 + exp(0.07056 * abs(z) * abs(z) * abs(z) + 1.5976 * abs(z))) as p_value from experiment&#34;</span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">with</span> sqlite3<span style="color:#f92672">.</span>connect(<span style="color:#e6db74">&#34;:memory:&#34;</span>) <span style="color:#66d9ef">as</span> connection:
+</span></span><span style="display:flex"><span>    pd<span style="color:#f92672">.</span>DataFrame({<span style="color:#e6db74">&#34;z&#34;</span>: [z]})<span style="color:#f92672">.</span>to_sql(<span style="color:#e6db74">&#34;experiment&#34;</span>, connection, index<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>)
+</span></span><span style="display:flex"><span>    result <span style="color:#f92672">=</span> pd<span style="color:#f92672">.</span>read_sql(QUERY, connection)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>result<span style="color:#f92672">.</span>insert(<span style="color:#ae81ff">0</span>, <span style="color:#e6db74">&#34;users A&#34;</span>, n_a)
+</span></span><span style="display:flex"><span>result<span style="color:#f92672">.</span>insert(<span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;users B&#34;</span>, n_b)
+</span></span><span style="display:flex"><span>result[<span style="color:#e6db74">&#34;p_value_scipy&#34;</span>] <span style="color:#f92672">=</span> p_exact(result[<span style="color:#e6db74">&#34;z&#34;</span>])
+</span></span><span style="display:flex"><span>result
+</span></span></code></pre></div></details>
+<div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+<pre><code>.dataframe tbody tr th {
+    vertical-align: top;
+}
+
+.dataframe thead th {
+    text-align: right;
+}
+</code></pre>
+</style>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>users A</th>
+					<th>users B</th>
+					<th>z</th>
+					<th>p_value</th>
+					<th>p_value_scipy</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>0</td>
+					<td>20079</td>
+					<td>19921</td>
+					<td>1.975536</td>
+					<td>0.048248</td>
+					<td>0.048207</td>
+			</tr>
+	</tbody>
+</table>
+</div>
+<p>Результат намеренно пограничный, прямо на пороге 5%, и однострочная формула совпадает со scipy до четвёртого знака.</p>
+<h2 id="не-только-p-value">Не только p-value<a hidden class="anchor" aria-hidden="true" href="#не-только-p-value">#</a></h2>
+<p>Когда с p-value разобрались, остальная часть приличной карточки эксперимента — обычная арифметика.</p>
+<p><strong>Доверительный интервал для разности.</strong> Для интервала берите необъединённую стандартную ошибку, а критическое значение — константа, $1.96$ для 95%:</p>
+$$\hat p_B - \hat p_A \pm 1.96 \sqrt{\frac{\hat p_A (1 - \hat p_A)}{n_A} + \frac{\hat p_B (1 - \hat p_B)}{n_B}}$$<p><strong>Относительный прирост.</strong> Заказчики хотят видеть «+7%», а не «+0.7 п. п.».
+Если поделить интервал выше на $\hat p_A$, теряется неопределённость знаменателя, а на маленьких выборках она заметна.
+Правильный интервал даёт дельта-метод, и это всё ещё арифметика — формулу см. в <a href="../delta-method/">посте про дельта-метод</a>.</p>
+<p><strong>SRM.</strong> Если сплит был 50/50, число пользователей в A распределено биномиально, так что</p>
+$$Z_{SRM} = \frac{n_A - n_B}{\sqrt{n_A + n_B}}$$<p>Обычный порог алерта — $p < 0.001$, далеко в хвосте, где однострочная формула ошибается примерно на 16%, поэтому здесь вместо p-value сравнивайте $|Z_{SRM}|$ с $3.29$.</p>
+<details class="code-fold">
+<summary>Проверка SRM на симулированном эксперименте</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>z_srm <span style="color:#f92672">=</span> (n_a <span style="color:#f92672">-</span> n_b) <span style="color:#f92672">/</span> np<span style="color:#f92672">.</span>sqrt(n_a <span style="color:#f92672">+</span> n_b)
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;users A = </span><span style="color:#e6db74">{</span>n_a<span style="color:#e6db74">}</span><span style="color:#e6db74">, users B = </span><span style="color:#e6db74">{</span>n_b<span style="color:#e6db74">}</span><span style="color:#e6db74">, Z = </span><span style="color:#e6db74">{</span>z_srm<span style="color:#e6db74">:</span><span style="color:#e6db74">.3f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">, alarm: </span><span style="color:#e6db74">{</span>abs(z_srm) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">3.29</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;for reference, the exact SRM p-value is </span><span style="color:#e6db74">{</span>p_exact(z_srm)<span style="color:#e6db74">:</span><span style="color:#e6db74">.3f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
+</span></span></code></pre></div></details>
+<pre><code>users A = 20079, users B = 19921, Z = 0.790, alarm: False
+for reference, the exact SRM p-value is 0.430
+</code></pre>
+<h2 id="ловушки-которые-формула-не-исправит">Ловушки, которые формула не исправит<a hidden class="anchor" aria-hidden="true" href="#ловушки-которые-формула-не-исправит">#</a></h2>
+<p>Колонка со значимостью на дашборде — это удобно, но она же делает несколько ошибок очень лёгкими:</p>
+<ol>
+<li><strong>Подглядывание (peeking).</strong> Дашборд обновляется каждый день, и кто-нибудь остановит тест в первое же утро, когда ячейка позеленеет.
+Если каждый день смотреть на p-value для фиксированного горизонта, доля ложноположительных результатов в разы превышает номинальный $\alpha$.
+Либо показывайте вердикт только после того, как набран запланированный размер выборки, либо заранее посчитайте границы группового последовательного теста и сравнивайте $Z$ с ними, как описано в <a href="../sequential-testing/">гайде по последовательному тестированию</a>.</li>
+<li><strong>Много вариантов, много метрик.</strong> Десять метрик при $\alpha = 0.05$ дают 40% вероятности хотя бы одного ложного победителя.
+Корректируйте порог: для нескольких вариантов против одного контроля самый мощный вариант — <a href="../dunnett-correction/">поправка Даннета</a>, а со скорректированным $\alpha$ вы снова в хвосте, так что сравнивайте $|Z|$ со скорректированным критическим значением.</li>
+<li><strong>Единица анализа.</strong> Формулы выше предполагают одну строку на пользователя.
+Конверсия на сессию или выручка на заказ — это ratio-метрики, наблюдения в них не независимы, и дисперсию нужно считать через <a href="../linearization/">линеаризацию</a> или дельта-метод, иначе p-value будут слишком оптимистичными.</li>
+<li><strong>Снижение дисперсии.</strong> p-value в BI — самый простой, без <a href="../cuped/">CUPED</a>, так что он будет менее чувствительным, чем анализ в вашей платформе экспериментов.
+Это инструмент мониторинга, а финальные итоги всё равно заслуживают нормального ноутбука.</li>
+</ol>
+<h2 id="заключение">Заключение<a hidden class="anchor" aria-hidden="true" href="#заключение">#</a></h2>
+<p>Отсутствие нормальной функции распределения — не повод городить таблицу соответствий или выгружать данные в эксель.
+Одна строка, $p \approx 2 / (1 + e^{0.07056 |Z|^3 + 1.5976 |Z|})$, даёт p-value с точностью до третьего знака в любом инструменте, где есть <code>exp</code>, а для порогов далеко в хвосте с задачей справляется заранее посчитанное критическое значение, безо всякого p-value.
+Только помните: p-value, до которого всегда одно обновление, провоцирует подглядывание, так что решите, когда будете смотреть, ещё до старта теста.</p>
+<h2 id="источники">Источники<a hidden class="anchor" aria-hidden="true" href="#источники">#</a></h2>
+<ol>
+<li>Bowling, S. R., Khasawneh, M. T., Kaewkuekool, S., Cho, B. R. (2009). <a href="https://www.jiem.org/index.php/jiem/article/view/60">A logistic approximation to the cumulative normal distribution</a>. Journal of Industrial Engineering and Management, 2(1), 114-127.</li>
+<li>Abramowitz, M., Stegun, I. A. (1964). Handbook of Mathematical Functions, формула 26.2.17.</li>
+<li><a href="https://docs.thoughtspot.com/cloud/latest/formula-reference">Справочник функций формул ThoughtSpot</a></li>
+<li><a href="https://help.tableau.com/current/pro/desktop/en-us/functions_functions_number.htm">Числовые функции Tableau</a></li>
+<li><a href="https://support.google.com/looker-studio/table/6379764">Список функций Looker Studio</a></li>
+</ol>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://npodlozhniy.github.io/ru/tags/ab-testing/">ab-testing</a></li>
+      <li><a href="https://npodlozhniy.github.io/ru/tags/hypothesis-testing/">hypothesis-testing</a></li>
+      <li><a href="https://npodlozhniy.github.io/ru/tags/bi/">bi</a></li>
+    </ul>
+
+<ul class="share-buttons">
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Значимость A/B-теста в BI-инструменте, где нет функции нормального распределения on x"
+            href="https://x.com/intent/tweet/?text=%d0%97%d0%bd%d0%b0%d1%87%d0%b8%d0%bc%d0%be%d1%81%d1%82%d1%8c%20A%2fB-%d1%82%d0%b5%d1%81%d1%82%d0%b0%20%d0%b2%20BI-%d0%b8%d0%bd%d1%81%d1%82%d1%80%d1%83%d0%bc%d0%b5%d0%bd%d1%82%d0%b5%2c%20%d0%b3%d0%b4%d0%b5%20%d0%bd%d0%b5%d1%82%20%d1%84%d1%83%d0%bd%d0%ba%d1%86%d0%b8%d0%b8%20%d0%bd%d0%be%d1%80%d0%bc%d0%b0%d0%bb%d1%8c%d0%bd%d0%be%d0%b3%d0%be%20%d1%80%d0%b0%d1%81%d0%bf%d1%80%d0%b5%d0%b4%d0%b5%d0%bb%d0%b5%d0%bd%d0%b8%d1%8f&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fbi-significance%2f&amp;hashtags=ab-testing%2chypothesis-testing%2cbi">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M512 62.554 L 512 449.446 C 512 483.97 483.97 512 449.446 512 L 62.554 512 C 28.03 512 0 483.97 0 449.446 L 0 62.554 C 0 28.03 28.029 0 62.554 0 L 449.446 0 C 483.971 0 512 28.03 512 62.554 Z M 269.951 190.75 L 182.567 75.216 L 56 75.216 L 207.216 272.95 L 63.9 436.783 L 125.266 436.783 L 235.9 310.383 L 332.567 436.783 L 456 436.783 L 298.367 228.367 L 432.367 75.216 L 371.033 75.216 Z M 127.633 110 L 164.101 110 L 383.481 400.065 L 349.5 400.065 Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Значимость A/B-теста в BI-инструменте, где нет функции нормального распределения on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fbi-significance%2f&amp;title=%d0%97%d0%bd%d0%b0%d1%87%d0%b8%d0%bc%d0%be%d1%81%d1%82%d1%8c%20A%2fB-%d1%82%d0%b5%d1%81%d1%82%d0%b0%20%d0%b2%20BI-%d0%b8%d0%bd%d1%81%d1%82%d1%80%d1%83%d0%bc%d0%b5%d0%bd%d1%82%d0%b5%2c%20%d0%b3%d0%b4%d0%b5%20%d0%bd%d0%b5%d1%82%20%d1%84%d1%83%d0%bd%d0%ba%d1%86%d0%b8%d0%b8%20%d0%bd%d0%be%d1%80%d0%bc%d0%b0%d0%bb%d1%8c%d0%bd%d0%be%d0%b3%d0%be%20%d1%80%d0%b0%d1%81%d0%bf%d1%80%d0%b5%d0%b4%d0%b5%d0%bb%d0%b5%d0%bd%d0%b8%d1%8f&amp;summary=%d0%97%d0%bd%d0%b0%d1%87%d0%b8%d0%bc%d0%be%d1%81%d1%82%d1%8c%20A%2fB-%d1%82%d0%b5%d1%81%d1%82%d0%b0%20%d0%b2%20BI-%d0%b8%d0%bd%d1%81%d1%82%d1%80%d1%83%d0%bc%d0%b5%d0%bd%d1%82%d0%b5%2c%20%d0%b3%d0%b4%d0%b5%20%d0%bd%d0%b5%d1%82%20%d1%84%d1%83%d0%bd%d0%ba%d1%86%d0%b8%d0%b8%20%d0%bd%d0%be%d1%80%d0%bc%d0%b0%d0%bb%d1%8c%d0%bd%d0%be%d0%b3%d0%be%20%d1%80%d0%b0%d1%81%d0%bf%d1%80%d0%b5%d0%b4%d0%b5%d0%bb%d0%b5%d0%bd%d0%b8%d1%8f&amp;source=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fbi-significance%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Значимость A/B-теста в BI-инструменте, где нет функции нормального распределения on facebook"
+            href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fbi-significance%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-106.468,0l0,-192.915l66.6,0l12.672,-82.621l-79.272,0l0,-53.617c0,-22.603 11.073,-44.636 46.58,-44.636l36.042,0l0,-70.34c0,0 -32.71,-5.582 -63.982,-5.582c-65.288,0 -107.96,39.569 -107.96,111.204l0,62.971l-72.573,0l0,82.621l72.573,0l0,192.915l-191.104,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Значимость A/B-теста в BI-инструменте, где нет функции нормального распределения on telegram"
+            href="https://telegram.me/share/url?text=%d0%97%d0%bd%d0%b0%d1%87%d0%b8%d0%bc%d0%be%d1%81%d1%82%d1%8c%20A%2fB-%d1%82%d0%b5%d1%81%d1%82%d0%b0%20%d0%b2%20BI-%d0%b8%d0%bd%d1%81%d1%82%d1%80%d1%83%d0%bc%d0%b5%d0%bd%d1%82%d0%b5%2c%20%d0%b3%d0%b4%d0%b5%20%d0%bd%d0%b5%d1%82%20%d1%84%d1%83%d0%bd%d0%ba%d1%86%d0%b8%d0%b8%20%d0%bd%d0%be%d1%80%d0%bc%d0%b0%d0%bb%d1%8c%d0%bd%d0%be%d0%b3%d0%be%20%d1%80%d0%b0%d1%81%d0%bf%d1%80%d0%b5%d0%b4%d0%b5%d0%bb%d0%b5%d0%bd%d0%b8%d1%8f&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fbi-significance%2f">
+            <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
+            </svg>
+        </a>
+    </li>
+</ul>
+
+  </footer><div id="disqus_thread"></div>
+<script>
+	
+    var disqus_config = function () {
+    this.page.url = 'https:\/\/npodlozhniy.github.io\/ru\/posts\/bi-significance\/';  
+    this.page.identifier = ''; 
+	this.language = document.documentElement.lang; 
+	};
+ 
+    (function() { 
+    var d = document, s = d.createElement('script');
+    s.src = 'https://https-npodlozhniy-github-io-2.disqus.com/embed.js';
+    s.setAttribute('data-timestamp', +new Date());
+    (d.head || d.body).appendChild(s);
+    })();
+	
+    document.addEventListener('theme-change', function(e) { 
+		if (document.readyState == 'complete') {
+			DISQUS.reset({ reload: true, config: disqus_config });
+		}
+	});
+
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://npodlozhniy.github.io/ru/">Подложный Никита</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+<script>
+    new MutationObserver(function () {
+        document.dispatchEvent(new Event('theme-change'));
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        
+        let menuScrollTimeout;
+        menu.addEventListener("scroll", function () {
+            clearTimeout(menuScrollTimeout);
+            menuScrollTimeout = setTimeout(function () {
+                localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+            }, 150);
+        }, { passive: true });
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            var id = this.getAttribute("href").substr(1);
+            const target = document.querySelector(`[id='${decodeURIComponent(id)}']`);
+            
+            if (!target) {
+                return;
+            }
+            e.preventDefault();
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                target.scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                target.scrollIntoView();
+            }
+            
+            
+            if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
+                target.setAttribute("tabindex", "-1");
+            }
+            target.focus({ preventScroll: true });
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    var scrollTicking = false;
+    
+    window.addEventListener("scroll", function () {
+        if (scrollTicking) {
+            return;
+        }
+        scrollTicking = true;
+        requestAnimationFrame(function () {
+            const scrollThreshold = window.innerHeight;
+            const shown = document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold;
+            toplink.classList.toggle("hidden", !shown);
+            scrollTicking = false;
+        });
+    }, { passive: true });
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = 'копировать';
+
+        function copyingDone() {
+            copybutton.innerHTML = 'скопировано!';
+            setTimeout(() => {
+                copybutton.innerHTML = 'копировать';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>

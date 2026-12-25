@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="ru" dir="auto" data-theme="dark">
+
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<title>Автоматизация AGILE A/B-тестов через Analytics Toolkit API | Подложный Никита</title>
+<meta name="description" content="Чтобы отправлять данные эксперимента из хранилища в Analytics Toolkit, хватит двадцати строк на Python. В ответ приходит решение, останавливать ли тест, но не его обоснование. Для чего хорош Data API, где его не хватает и как получить цифры самому.">
+<meta name="author" content="Никита Подложный">
+<link rel="canonical" href="https://npodlozhniy.github.io/ru/posts/analytics-toolkit-api/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://npodlozhniy.github.io/favicons/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://npodlozhniy.github.io/favicons/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://npodlozhniy.github.io/favicons/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://npodlozhniy.github.io/favicons/apple-touch-icon.png">
+<meta name="theme-color" content="#2e2e33">
+<link rel="alternate" hreflang="ru" href="https://npodlozhniy.github.io/ru/posts/analytics-toolkit-api/">
+<link rel="alternate" hreflang="en" href="https://npodlozhniy.github.io/posts/analytics-toolkit-api/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "light") {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, 
+    {
+              delimiters: [
+                  {left: '$$', right: '$$', display: true},
+                  {left: '\\[', right: '\\]', display: true},
+                  {left: '$', right: '$', display: false},
+                  {left: '\\(', right: '\\)', display: false}
+              ]
+          }
+    );"></script>
+
+
+
+<script src="https://cdn.plot.ly/plotly-3.5.0.min.js"></script>
+
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-ESWD18X008"></script>
+      <script>
+        var doNotTrack = false;
+        if ( true ) {
+          var dnt = (navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack);
+          var doNotTrack = (dnt == "1" || dnt == "yes");
+        }
+        if (!doNotTrack) {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-ESWD18X008');
+        }
+      </script><meta property="og:url" content="https://npodlozhniy.github.io/ru/posts/analytics-toolkit-api/">
+  <meta property="og:site_name" content="Подложный Никита">
+  <meta property="og:title" content="Автоматизация AGILE A/B-тестов через Analytics Toolkit API">
+  <meta property="og:description" content="Чтобы отправлять данные эксперимента из хранилища в Analytics Toolkit, хватит двадцати строк на Python. В ответ приходит решение, останавливать ли тест, но не его обоснование. Для чего хорош Data API, где его не хватает и как получить цифры самому.">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-06-16T00:00:00+00:00">
+    <meta property="article:modified_time" content="2026-06-16T00:00:00+00:00">
+    <meta property="article:tag" content="ab-testing">
+    <meta property="article:tag" content="sequential-testing">
+    <meta property="article:tag" content="experimentation-platform">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Автоматизация AGILE A/B-тестов через Analytics Toolkit API">
+  <meta name="twitter:description" content="Чтобы отправлять данные эксперимента из хранилища в Analytics Toolkit, хватит двадцати строк на Python. В ответ приходит решение, останавливать ли тест, но не его обоснование. Для чего хорош Data API, где его не хватает и как получить цифры самому.">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Статьи",
+      "item": "https://npodlozhniy.github.io/ru/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Автоматизация AGILE A/B-тестов через Analytics Toolkit API",
+      "item": "https://npodlozhniy.github.io/ru/posts/analytics-toolkit-api/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Автоматизация AGILE A/B-тестов через Analytics Toolkit API",
+  "name": "Автоматизация AGILE A\/B-тестов через Analytics Toolkit API",
+  "description": "Чтобы отправлять данные эксперимента из хранилища в Analytics Toolkit, хватит двадцати строк на Python. В ответ приходит решение, останавливать ли тест, но не его обоснование. Для чего хорош Data API, где его не хватает и как получить цифры самому.",
+  "keywords": [
+    "ab-testing", "sequential-testing", "experimentation-platform"
+  ],
+  "articleBody": " Предыстория Analytics Toolkit — статистическая платформа для A/B-тестирования, известная прежде всего своим AGILE — реализацией группового последовательного тестирования. Вы задаёте дизайн теста — уровень значимости, мощность и минимальный интересующий эффект, — а инструмент рассчитывает максимальный размер выборки, число промежуточных анализов и два набора границ: пересечение верхней останавливает тест по эффективности, нижней — по бесперспективности (futility). Теория за этим та же, что и в моём руководстве по последовательному тестированию.\nСам инструмент надёжный, проблемой для нас был процесс вокруг него. Каждую неделю кто-то должен был выгружать из хранилища пользователей и конверсии по вариантам и вбивать их в веб-интерфейс, тест за тестом. Это чревато ошибками и не масштабируется, поэтому я решил разобраться с API.\nТри API, три тарифа Согласно документации (проверял в декабре 2026 года), API всего три:\nAPI Что делает Тариф Data API Отправляет данные в существующий AGILE-тест и возвращает решение Agency, Enterprise Setup API Создаёт тесты программно Enterprise Reporting API Возвращает статистику: прирост, p-value, доверительный интервал, границы Enterprise Этот пост — про Data API, тот, что доступен на тарифе Agency: именно такой тариф был у нас. Эндпоинт и хэш для аутентификации общие для всего аккаунта, их можно найти в разделе Account \u003e Sources \u0026 APIs. Кроме того, у каждого теста есть свой ID, и тест принимает данные из API, только если при его создании источником данных был выбран «Analytics Toolkit API».\nОтправка данных Полный справочник по запросам доступен внутри аккаунта. Вот минимальная версия, которая у нас заработала, — для конверсионной метрики с любым числом групп, где группа 0 — контрольная:\nimport json import os import requests ENDPOINT = os.environ[\"ATK_ENDPOINT\"] # Account \u003e Sources \u0026 APIs AUTH = os.environ[\"ATK_AUTH\"] # keep the hash out of the notebook STATUS = { \"ContinueSampling\": \"the statistic is within the bounds, sampling should continue\", \"StopEfficacy\": \"the test has stopped for efficacy\", \"StopFutility\": \"the test has stopped for futility\", \"PendingAction\": \"the futility boundary was crossed, user should be prompted to decide what happens with the test\", \"StopMaxStages\": \"the test was stopped due to reaching the maximum allowed number of stages\", } def push_test_data(test_id: int, users: list[int], conversions: list[int]) -\u003e dict: \"\"\"Send users (ss) and conversions (e) per arm, arm 0 is the control.\"\"\" test_data = { **{f\"ss{arm}\": n for arm, n in enumerate(users)}, **{f\"e{arm}\": x for arm, x in enumerate(conversions)}, } payload = { \"auth\": AUTH, \"testId\": test_id, \"dataType\": 1, # 1 for binomial, 2 for continuous \"cumulative\": 1, # how the batch combines with the stored data, see the reference \"testData\": json.dumps(test_data), } response = requests.post(ENDPOINT, data=payload, timeout=30).json() if response.get(\"dataEntry\") != \"Success\": raise RuntimeError(response.get(\"msg\", response)) if response.get(\"testWarning\"): print(f\"Warning: {response['testWarning']}\") # e.g. sample ratio mismatch print(f\"{response['dataEntryMsg']} {response['testResult']}: {STATUS[response['testResult']]}\") return response А вот всё, что приходит в ответ, — из реального вызова для теста, который только что пересёк границу бесперспективности:\n{'dataEntry': 'Success', 'dataEntryMsg': 'Data for test NNNNN, batch 7 stored successfully.', 'statCalc': 'Success', 'testResult': 'StopFutility', 'testWarning': ''} Когда тест завершён, любая следующая отправка отклоняется:\n{'error': 'A005', 'msg': 'Invalid Test: The selected test has already ended. No further data will be accepted.'} Обратите внимание на слово batch в сообщении. В групповом последовательном дизайне каждая порция данных — это промежуточный анализ, поэтому отправлять данные нужно по расписанию анализов из дизайна, скажем, раз в неделю, а не по расписанию обновления вашего дашборда.\nГде он хорош Никакого ручного ввода. Задача по расписанию, которая берёт данные из хранилища и отправляет накопленные числа по каждой группе, — это двадцать строк кода, и вместе с рутиной она убирает и ошибки копипасты.\nАлерты по решениям. Ответ — это решение, поэтому он естественно превращается в уведомление: пишем в Slack, когда статус меняется с ContinueSampling на любой другой. Отдельно стоит упомянуть PendingAction: он появляется, когда пересечена необязывающая (non-binding) граница бесперспективности. Данные говорят, что эффект вряд ли проявится, но остановка — это бизнес-решение, и посмотреть должен человек.\nЕдиный источник правды. Решение для каждого теста принимает один и тот же движок по одному и тому же дизайну, а в аккаунте хранится лог последних вызовов и их результатов — удобно, когда кто-то спрашивает, почему тест остановили.\nБесплатная проверка на адекватность. При каждой отправке testWarning сообщает о проблемах вроде SRM (sample ratio mismatch, нарушение соотношения групп).\nГде его не хватает Он возвращает вердикт, а не цифры. Ни p-value, ни оценки эффекта, ни доверительного интервала, ни границ. Дашборд может сказать «продолжаем», но не может сказать, насколько тест близок к границе, а первый вопрос после «у нас победитель» — всегда «на сколько?», и этого числа в ответе нет. Статистику отдаёт Reporting API — на тарифе Enterprise.\nКаждый тест проектируется вручную. Без Setup API каждый эксперимент всё равно приходится создавать в интерфейсе, а для каждого нового дизайна — новой метрики или другого числа групп — конфигурацию нужно заново продумать и проверить. Для нас это и стало решающим аргументом: раз тест всё равно настраивается вручную, скопировать числа в интерфейс — дело минуты, и автоматизация одного только ввода данных экономит немного.\nЭто чёрный ящик для остального стека. Решение нельзя воспроизвести в собственных отчётах, и ничто в вашем хранилище не знает, с какими границами сравнивается тест.\nТак что если вам нужно только решение, Data API со своей задачей справляется. Если же вашим дашбордам нужны цифры, либо переходите на Enterprise, либо считайте их сами — это проще, чем кажется.\nСчитаем цифры сами В основе AGILE — групповой последовательный тест с функциями расходования для обеих ошибок: ошибки I рода для границы эффективности и ошибки II рода для границы бесперспективности, как описано в white paper AGILE. Такой же дизайн есть в seqabpy — Python-библиотеке, которая выросла из моего исследования последовательного тестирования. Конкретные функции расходования в вашем аккаунте могут отличаться, поэтому, если нужно совпасть с конкретным тестом, берите границы с экрана дизайна этого теста. Здесь же важно другое — как мало кода нужно, чтобы получить эти цифры.\n#!pip install seqabpy from seqabpy import gatsby Импорты from pathlib import Path import numpy as np import pandas as pd import plotly.graph_objects as go from scipy.stats import norm Дизайн Типичная настройка: односторонний тест с $\\alpha = 0.05$ и мощностью 80%, чтобы обнаружить относительный прирост 10% при конверсии 10%, с пятью еженедельными анализами. calculate_sequential_bounds возвращает границы бесперспективности и эффективности в z-шкале:\nALPHA, BETA = 0.05, 0.20 N_ANALYSES = 5 information = np.linspace(1 / N_ANALYSES, 1, N_ANALYSES) futility, efficacy = gatsby.calculate_sequential_bounds(information, alpha=ALPHA, beta=BETA) pd.DataFrame( {\"information\": information, \"futility\": futility, \"efficacy\": efficacy}, index=pd.Index(range(1, N_ANALYSES + 1), name=\"analysis\"), ).round(3) information futility efficacy analysis 1 0.2 -1.431 4.229 2 0.4 -0.027 2.888 3 0.6 0.721 2.298 4 0.8 1.247 1.962 5 1.0 1.740 1.740 Откуда берётся размер выборки Границы заданы в z-шкале, поэтому от метрики они не зависят, а вот размер выборки — зависит. Связывает их дрейф.\nПри $n$ пользователях в каждой группе и истинной разнице $\\delta = p_B - p_A$ z-статистика распределена приблизительно нормально с единичной дисперсией и средним\n$$E[Z] = \\frac{\\delta}{\\sqrt{\\sigma_A^2 / n + \\sigma_B^2 / n}} = \\frac{\\delta \\sqrt{n}}{\\sqrt{\\sigma_A^2 + \\sigma_B^2}}, \\qquad \\sigma^2 = p (1 - p)$$ То есть среднее растёт как корень из размера выборки. Если $N$ — максимальный размер выборки на группу, а $t_k = n_k / N$ — доля информации на просмотре $k$, то при альтернативе\n$$Z_k \\sim N(\\eta \\sqrt{t_k}, 1), \\qquad \\eta = \\frac{\\delta \\sqrt{N}}{\\sqrt{\\sigma_A^2 + \\sigma_B^2}}$$ Дрейф $\\eta$ — это ожидаемое значение z-статистики на финальном анализе, если эффект реален. Это свойство дизайна, и когда дрейф известен, размер выборки получается, если выразить из определения $N$:\n$$N = \\frac{\\eta^2 \\left( \\sigma_A^2 + \\sigma_B^2 \\right)}{\\delta^2}$$ Для теста с фиксированным горизонтом дрейф — привычное $\\eta_0 = z_{1-\\alpha} + z_{1-\\beta}$: тест отвергает гипотезу при $Z \u003e z_{1-\\alpha}$, а при $Z \\sim N(\\eta_0, 1)$ это происходит с вероятностью $1 - \\beta$. Последовательному дизайну нужен дрейф побольше: на ранних просмотрах его границы эффективности выше $z_{1-\\alpha}$, а тест с реальным эффектом иногда останавливается по бесперспективности.\nКак находится дрейф. Границы бесперспективности строятся по функции расходования ошибки II рода $\\beta(t)$ так же, как границы эффективности — по $\\alpha(t)$: граница $l_k$ подбирается так, чтобы при реальном эффекте вероятность впервые пересечь её на просмотре $k$ равнялась бюджету ошибки II рода на этом просмотре, $\\beta(t_k) - \\beta(t_{k-1})$. Эти вероятности зависят от $\\eta$, поэтому границы можно рассчитать только для заданного дрейфа, и алгоритм его ищет: calculate_sequential_bounds использует бисекцию между $\\eta_0$ и $\\sqrt{2} \\eta_0$. Если $\\eta$ слишком мал, на последнем просмотре граница бесперспективности всё ещё ниже границы эффективности, и суммарная ошибка II рода больше $\\beta$. Если слишком велик, граница бесперспективности пересекает границу эффективности слишком рано. Правильный дрейф — тот, при котором обе границы сходятся ровно на финальном анализе, $l_K = u_K$, а суммарная ошибка II рода в точности равна $\\beta$.\nПочему дрейф можно восстановить по первой границе бесперспективности. Функция возвращает границы, но не дрейф, так что его придётся восстановить. На первом просмотре истории ещё нет: вероятность остановки по бесперспективности — это обычная одномерная нормальная вероятность, а не многомерная,\n$$P(Z_1 \u003c l_1) = \\Phi \\left( l_1 - \\eta \\sqrt{t_1} \\right) = \\beta(t_1)$$ поэтому для первой границы есть явная формула, $l_1 = \\Phi^{-1}(\\beta(t_1)) + \\eta \\sqrt{t_1}$, и из неё можно выразить дрейф:\n$$\\eta = \\frac{l_1 - \\Phi^{-1}(\\beta(t_1))}{\\sqrt{t_1}}$$ Начиная со второго просмотра каждая граница зависит от траекторий, переживших предыдущие просмотры, и явной формулы там нет — поэтому считывать дрейф удобнее всего именно с первой границы.\n_, beta_spending = gatsby.alpha_spending_function(information, iuse=1, alpha=BETA) eta = (futility[0] - norm.ppf(beta_spending[0])) / np.sqrt(information[0]) eta_fixed = norm.ppf(1 - ALPHA) + norm.ppf(1 - BETA) print(f\"drift of the sequential design: {eta:.4f}\") print(f\"drift of a fixed-horizon test: {eta_fixed:.4f}\") print(f\"sample size inflation factor: {(eta / eta_fixed) ** 2:.3f}\") drift of the sequential design: 2.6997 drift of a fixed-horizon test: 2.4865 sample size inflation factor: 1.179 Коэффициент увеличения выборки $(\\eta / \\eta_0)^2$ зависит только от $\\alpha$, $\\beta$, числа просмотров и функций расходования, но не от метрики, так что его полезно знать для дизайнов, которыми вы пользуетесь чаще всего.\nПроверим, что этот дрейф действительно даёт обещанные уровни ошибок. В нормальном приближении z-статистики на просмотрах — это масштабированное броуновское движение, $Z_k = (W(t_k) + \\eta t_k) / \\sqrt{t_k}$, так что симулировать миллион траекторий дёшево:\ndef operating_characteristics(drift, n_paths=1_000_000, seed=0): rng = np.random.default_rng(seed) steps = rng.normal(size=(n_paths, N_ANALYSES)) * np.sqrt(np.diff(information, prepend=0)) z = (np.cumsum(steps, axis=1) + drift * information) / np.sqrt(information) crossed_efficacy = z \u003e= efficacy crossed = crossed_efficacy | (z \u003c= futility) crossed[:, -1] = True first = crossed.argmax(axis=1) return crossed_efficacy[np.arange(n_paths), first].mean() pd.DataFrame({ \"drift\": [0, eta_fixed, eta], \"probability to stop for efficacy\": [operating_characteristics(d) for d in (0, eta_fixed, eta)], }, index=[\"no effect\", \"fixed-test drift\", \"sequential drift\"]).round(4) drift probability to stop for efficacy no effect 0.0000 0.0430 fixed-test drift 2.4865 0.7395 sequential drift 2.6997 0.8000 Без эффекта тест останавливается по эффективности менее чем в 5% случаев — чуть реже $\\alpha$, потому что следование границе бесперспективности только отнимает шансы отвергнуть гипотезу. С дрейфом фиксированного теста мощность не дотягивает до 80%, а с восстановленным дрейфом попадает точно в цель.\nТеперь размер выборки для относительного прироста 10% при конверсии 10%:\nP_CONTROL, RELATIVE_MDE = 0.10, 0.10 p_treatment = P_CONTROL * (1 + RELATIVE_MDE) variance = P_CONTROL * (1 - P_CONTROL) + p_treatment * (1 - p_treatment) delta = p_treatment - P_CONTROL N_MAX = int(np.ceil(variance * (eta / delta) ** 2)) N_FIXED = int(np.ceil(variance * (eta_fixed / delta) ** 2)) print(f\"maximum sample size: {N_MAX:,} users per arm, {N_MAX / N_FIXED - 1:.0%} more than a fixed test ({N_FIXED:,})\") maximum sample size: 13,695 users per arm, 18% more than a fixed test (11,618) Один тест, просмотр за просмотром Теперь просимулируем один эксперимент с истинным приростом 12% и на каждом еженедельном просмотре посчитаем, какое решение принимает Data API, и всё, о чём он молчит: z-статистику, расстояние до обеих границ, оценку эффекта и повторную доверительную границу (repeated confidence bound).\nО последней стоит сказать пару слов. Обычный 95% доверительный интервал, посчитанный на каждом просмотре, страдает от той же проблемы подглядывания (peeking), что и p-value. Повторная граница использует вместо 1.645 границу эффективности $u_k$ текущего просмотра, $\\hat p_B - \\hat p_A - u_k \\cdot SE$, и границы всех просмотров одновременно выполняются с уровнем доверия 95%. Удобно, что тест останавливается по эффективности ровно тогда, когда эта нижняя граница пересекает ноль, — с точностью до разницы между объединённой и раздельной (pooled и unpooled) стандартной ошибкой.\ndef monitor(users_a, conv_a, users_b, conv_b): \"\"\"Everything the Data API decides, and the numbers behind the decision.\"\"\" p_a, p_b = conv_a / users_a, conv_b / users_b pooled = (conv_a + conv_b) / (users_a + users_b) z = (p_b - p_a) / np.sqrt(pooled * (1 - pooled) * (1 / users_a + 1 / users_b)) se = np.sqrt(p_a * (1 - p_a) / users_a + p_b * (1 - p_b) / users_b) rows, stopped = [], False for k in range(len(z)): if stopped: break if z[k] \u003e= efficacy[k]: status, stopped = \"StopEfficacy\", True elif k == len(z) - 1: status, stopped = \"StopFutility\", True elif z[k] \u003c= futility[k]: status, stopped = \"PendingAction\", True # non-binding futility: a human decides else: status = \"ContinueSampling\" rows.append({ \"analysis\": k + 1, \"users per arm\": users_a[k], \"control\": p_a[k], \"treatment\": p_b[k], \"lift\": p_b[k] / p_a[k] - 1, \"z\": z[k], \"futility\": futility[k], \"efficacy\": efficacy[k], \"repeated lower bound\": p_b[k] - p_a[k] - efficacy[k] * se[k], \"status\": status, }) return pd.DataFrame(rows).set_index(\"analysis\") rng = np.random.default_rng(1) looks = (information * N_MAX).astype(int) increments = np.diff(looks, prepend=0) conv_a = np.cumsum(rng.binomial(increments, P_CONTROL)) conv_b = np.cumsum(rng.binomial(increments, P_CONTROL * 1.12)) report = monitor(looks, conv_a, looks, conv_b) report.style.format({ \"users per arm\": \"{:,}\", \"control\": \"{:.2%}\", \"treatment\": \"{:.2%}\", \"lift\": \"{:+.1%}\", \"z\": \"{:.2f}\", \"futility\": \"{:.2f}\", \"efficacy\": \"{:.2f}\", \"repeated lower bound\": \"{:+.2%}\", }) users per arm control treatment lift z futility efficacy repeated lower bound status analysis 1 2,739 9.82% 10.77% +9.7% 1.16 -1.43 4.23 -2.52% ContinueSampling 2 5,478 9.51% 10.79% +13.4% 2.21 -0.03 2.89 -0.39% ContinueSampling 3 8,217 9.70% 10.92% +12.5% 2.57 0.72 2.30 +0.13% StopEfficacy График: z-статистика и границы analyses = np.arange(1, N_ANALYSES + 1) fig = go.Figure() for values, name, color in [(efficacy, \"Efficacy boundary\", \"#00CC96\"), (futility, \"Futility boundary\", \"#EF553B\")]: fig.add_trace(go.Scatter( x=analyses, y=values, name=name, mode=\"lines+markers\", line=dict(color=color, width=2, dash=\"dash\"), marker=dict(size=8), hovertemplate=\"analysis %{x}\u003cbr\u003ez = %{y:.2f}\u003cextra\u003e\" + name + \"\u003c/extra\u003e\", )) fig.add_trace(go.Scatter( x=report.index, y=report[\"z\"], name=\"Observed z\", mode=\"lines+markers\", line=dict(color=\"#636EFA\", width=2), marker=dict(size=10), customdata=report[[\"lift\", \"status\"]], hovertemplate=\"analysis %{x}\u003cbr\u003ez = %{y:.2f}\u003cbr\u003elift = %{customdata[0]:+.1%}\u003cbr\u003e%{customdata[1]}\u003cextra\u003e\u003c/extra\u003e\", )) fig.update_xaxes(title_text=\"Analysis\", dtick=1) fig.update_yaxes(title_text=\"z-statistic\") fig.update_layout( title={\"x\": 0.5, \"text\": \"The decision and the numbers behind it\"}, template=\"plotly_dark\", legend=dict(orientation=\"h\", yanchor=\"bottom\", y=-0.3, xanchor=\"center\", x=0.5), ); На первом просмотре прирост уже почти +10%, но $z = 1.16$ намного ниже границы эффективности 4.23. На втором просмотре $z = 2.21$ прошёл бы наивный односторонний тест на уровне 5% — именно в такие моменты ежедневный p-value на дашборде приводит к слишком ранней остановке теста, — но дизайн требует 2.89, поэтому API продолжает отвечать ContinueSampling. На третьем просмотре $z = 2.57$ пересекает 2.30, и ответ — StopEfficacy.\nВот здесь таблица и оправдывает своё существование. Наблюдаемый прирост +12.5%, а повторная нижняя граница для разницы — всего +0.13 процентного пункта: изменение лучше контроля, но истинный эффект может оказаться намного меньше наблюдаемого. Именно это число стоит поставить рядом со словом «победитель» в отчёте, и в ответе API его нет. И помните, что эффект, наблюдаемый при ранней остановке, смещён вверх: тесту, который остановился рано, скорее всего, ещё и повезло сверх истинного эффекта.\nРаботает ли это Дизайн хорош ровно настолько, насколько хороши его уровни ошибок, поэтому, прежде чем доверять собственным цифрам, проверим их симуляцией: 100,000 A/A-тестов и 100,000 тестов с истинным приростом 10%, с остановкой на первой пересечённой границе.\ndef simulate(p_b, n_tests=100_000, follow_futility=True, seed=1): rng = np.random.default_rng(seed) xa = np.cumsum(rng.binomial(increments, P_CONTROL, (n_tests, N_ANALYSES)), axis=1) xb = np.cumsum(rng.binomial(increments, p_b, (n_tests, N_ANALYSES)), axis=1) pooled = (xa + xb) / (2 * looks) z = (xb - xa) / looks / np.sqrt(pooled * (1 - pooled) * 2 / looks) crossed_efficacy = z \u003e= efficacy crossed = crossed_efficacy | (z \u003c= futility) if follow_futility else crossed_efficacy.copy() crossed[:, -1] = True # the last analysis always ends the test first = crossed.argmax(axis=1) rejected = crossed_efficacy[np.arange(n_tests), first] return rejected.mean(), looks[first].mean() rows = [] for label, p_b in [(\"A/A test\", P_CONTROL), (\"10% lift\", p_treatment)]: for follow in (True, False): rate, avg_n = simulate(p_b, follow_futility=follow) rows.append({\"scenario\": label, \"futility\": \"followed\" if follow else \"ignored\", \"share of significant tests\": rate, \"average users per arm\": avg_n}) pd.DataFrame(rows).set_index([\"scenario\", \"futility\"]).style.format( {\"share of significant tests\": \"{:.1%}\", \"average users per arm\": \"{:,.0f}\"} ) share of significant tests average users per arm scenario futility A/A test followed 4.4% 7,403 ignored 5.0% 13,581 10% lift followed 80.1% 9,539 ignored 84.5% 10,329 Оба уровня ошибок там, где их обещал дизайн: 5% ложноположительных результатов, если игнорировать границу бесперспективности, чуть меньше, если ей следовать, и 80% мощности. И та самая причина вообще связываться с последовательным тестированием: если следовать обеим границам, A/A-тест в среднем заканчивается после 7,400 пользователей на группу, а тест с реальным эффектом — после 9,500, против 11,618 у теста с фиксированным горизонтом и той же мощностью.\nНесколько расширений Больше двух групп. API принимает любое число пар ss/e, а статистика должна учитывать множественные сравнения с контролем — самый мощный способ это сделать даёт поправка Даннета. Интервал для относительного прироста. Повторная граница выше — для абсолютной разницы, а для относительной стандартную ошибку даёт дельта-метод. Тесты «не навреди». Если цель — показать, что изменение не хуже, сдвиньте нулевую гипотезу на допустимый порог (margin), как описано в посте про тест на не меньшую эффективность; границы при этом не меняются. Дашборды. z-статистика и границы — это простая арифметика, так что они легко переносятся в BI-инструмент, а в посте о значимости в BI-инструментах показано, как получить там p-value без функции нормального распределения (normal CDF). Заключение Analytics Toolkit Data API хорошо подходит для одной задачи: по расписанию подавать данные из хранилища в AGILE-тесты и присылать алерт, когда принято решение. Это не статистический движок для остального стека: ответ — вердикт без цифр, а на тарифе Agency каждый тест по-прежнему проектируется вручную.\nЕсли этого достаточно, двадцать строк на Python избавят от еженедельной копипасты. Если нужны цифры, то границы и размер выборки группового последовательного дизайна — это несколько вызовов open-source библиотеки, а у самостоятельного расчёта есть бонус: вы видите и можете проверить каждое число, стоящее за решением.\nИсточники Analytics Toolkit: API для загрузки данных A/B-тестов Analytics Toolkit: API для настройки A/B-тестов и API для отчётов Georgiev, G. Z. (2017). Efficient A/B Testing in Conversion Rate Optimization: The AGILE Statistical Method Jennison, C., Turnbull, B. W. (2000). Group Sequential Methods with Applications to Clinical Trials. Chapman and Hall/CRC. ",
+  "wordCount" : "2949",
+  "inLanguage": "ru",
+  "datePublished": "2026-06-16T00:00:00Z",
+  "dateModified": "2026-06-16T00:00:00Z",
+  "author":{
+    "@type": "Person",
+    "name": "Никита Подложный"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://npodlozhniy.github.io/ru/posts/analytics-toolkit-api/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Подложный Никита",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://npodlozhniy.github.io/favicons/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://npodlozhniy.github.io/ru/" accesskey="h" title="Подложный Никита (Alt + H)">Подложный Никита</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button><span class="nav-sep">|</span>
+                    <ul class="lang-menu">
+                        <li>
+                            <a href="https://npodlozhniy.github.io/" title="English"
+                                aria-label=":en:">En</a>
+                        </li>
+                    </ul>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/" title="Главная">
+                    <span>Главная</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/posts/" title="Статьи">
+                    <span>Статьи</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/search" title="Поиск (Alt &#43; /)" accesskey=/>
+                    <span>Поиск</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://npodlozhniy.github.io/ru/archives" title="Архив">
+                    <span>Архив</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+            <a href="/ru/">Главная</a>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <a href="/ru/posts/">Статьи</a>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+        <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+</nav>
+    <h1 class="post-title entry-hint-parent">
+      Автоматизация AGILE A/B-тестов через Analytics Toolkit API
+    </h1>
+    <div class="post-meta">
+
+<span title='2026-06-16T00:00:00+00:00'>16 июня 2026</span>&nbsp;·&nbsp;<span>14 минут</span>&nbsp;·&nbsp;<span>Никита Подложный</span>&nbsp;|&nbsp;<span>Переводы:</span>
+    <ul class="i18n_list">
+        <li>
+            <a href="https://npodlozhniy.github.io/posts/analytics-toolkit-api/">En</a>
+        </li>
+    </ul>
+
+</div>
+  </header> <details class="toc"  open>
+    <summary accesskey="c" title="(Alt + C)">
+        <span class="title">Оглавление</span>
+    </summary>
+
+    <div class="inner"><ul>
+            <li>
+                <a href="#%d0%bf%d1%80%d0%b5%d0%b4%d1%8b%d1%81%d1%82%d0%be%d1%80%d0%b8%d1%8f" aria-label="Предыстория">Предыстория</a></li>
+            <li>
+                <a href="#%d1%82%d1%80%d0%b8-api-%d1%82%d1%80%d0%b8-%d1%82%d0%b0%d1%80%d0%b8%d1%84%d0%b0" aria-label="Три API, три тарифа">Три API, три тарифа</a></li>
+            <li>
+                <a href="#%d0%be%d1%82%d0%bf%d1%80%d0%b0%d0%b2%d0%ba%d0%b0-%d0%b4%d0%b0%d0%bd%d0%bd%d1%8b%d1%85" aria-label="Отправка данных">Отправка данных</a></li>
+            <li>
+                <a href="#%d0%b3%d0%b4%d0%b5-%d0%be%d0%bd-%d1%85%d0%be%d1%80%d0%be%d1%88" aria-label="Где он хорош">Где он хорош</a></li>
+            <li>
+                <a href="#%d0%b3%d0%b4%d0%b5-%d0%b5%d0%b3%d0%be-%d0%bd%d0%b5-%d1%85%d0%b2%d0%b0%d1%82%d0%b0%d0%b5%d1%82" aria-label="Где его не хватает">Где его не хватает</a></li>
+            <li>
+                <a href="#%d1%81%d1%87%d0%b8%d1%82%d0%b0%d0%b5%d0%bc-%d1%86%d0%b8%d1%84%d1%80%d1%8b-%d1%81%d0%b0%d0%bc%d0%b8" aria-label="Считаем цифры сами">Считаем цифры сами</a><ul>
+                    
+            <li>
+                <a href="#%d0%b4%d0%b8%d0%b7%d0%b0%d0%b9%d0%bd" aria-label="Дизайн">Дизайн</a></li>
+            <li>
+                <a href="#%d0%be%d1%82%d0%ba%d1%83%d0%b4%d0%b0-%d0%b1%d0%b5%d1%80%d1%91%d1%82%d1%81%d1%8f-%d1%80%d0%b0%d0%b7%d0%bc%d0%b5%d1%80-%d0%b2%d1%8b%d0%b1%d0%be%d1%80%d0%ba%d0%b8" aria-label="Откуда берётся размер выборки">Откуда берётся размер выборки</a></li>
+            <li>
+                <a href="#%d0%be%d0%b4%d0%b8%d0%bd-%d1%82%d0%b5%d1%81%d1%82-%d0%bf%d1%80%d0%be%d1%81%d0%bc%d0%be%d1%82%d1%80-%d0%b7%d0%b0-%d0%bf%d1%80%d0%be%d1%81%d0%bc%d0%be%d1%82%d1%80%d0%be%d0%bc" aria-label="Один тест, просмотр за просмотром">Один тест, просмотр за просмотром</a></li>
+            <li>
+                <a href="#%d1%80%d0%b0%d0%b1%d0%be%d1%82%d0%b0%d0%b5%d1%82-%d0%bb%d0%b8-%d1%8d%d1%82%d0%be" aria-label="Работает ли это">Работает ли это</a></li>
+            <li>
+                <a href="#%d0%bd%d0%b5%d1%81%d0%ba%d0%be%d0%bb%d1%8c%d0%ba%d0%be-%d1%80%d0%b0%d1%81%d1%88%d0%b8%d1%80%d0%b5%d0%bd%d0%b8%d0%b9" aria-label="Несколько расширений">Несколько расширений</a></li></ul>
+            </li>
+            <li>
+                <a href="#%d0%b7%d0%b0%d0%ba%d0%bb%d1%8e%d1%87%d0%b5%d0%bd%d0%b8%d0%b5" aria-label="Заключение">Заключение</a></li>
+            <li>
+                <a href="#%d0%b8%d1%81%d1%82%d0%be%d1%87%d0%bd%d0%b8%d0%ba%d0%b8" aria-label="Источники">Источники</a>
+            </li>
+        </ul>
+    </div>
+</details>
+
+  <div class="post-content md-content"><!-- comment it out
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous" data-relocate-top="true"></script>
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+-->
+<h2 id="предыстория">Предыстория<a hidden class="anchor" aria-hidden="true" href="#предыстория">#</a></h2>
+<p><a href="https://www.analytics-toolkit.com/">Analytics Toolkit</a> — статистическая платформа для A/B-тестирования, известная прежде всего своим <strong>AGILE</strong> — реализацией группового последовательного тестирования.
+Вы задаёте дизайн теста — уровень значимости, мощность и минимальный интересующий эффект, — а инструмент рассчитывает максимальный размер выборки, число промежуточных анализов и два набора границ: пересечение верхней останавливает тест по эффективности, нижней — по бесперспективности (futility).
+Теория за этим та же, что и в <a href="../sequential-testing/">моём руководстве по последовательному тестированию</a>.</p>
+<p>Сам инструмент надёжный, проблемой для нас был процесс вокруг него.
+Каждую неделю кто-то должен был выгружать из хранилища пользователей и конверсии по вариантам и вбивать их в веб-интерфейс, тест за тестом.
+Это чревато ошибками и не масштабируется, поэтому я решил разобраться с API.</p>
+<h2 id="три-api-три-тарифа">Три API, три тарифа<a hidden class="anchor" aria-hidden="true" href="#три-api-три-тарифа">#</a></h2>
+<p>Согласно документации (проверял в декабре 2026 года), API всего три:</p>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: left">API</th>
+					<th style="text-align: left">Что делает</th>
+					<th style="text-align: left">Тариф</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: left"><a href="https://www.analytics-toolkit.com/learning-center/how-to/custom-api-ab-test-data/">Data API</a></td>
+					<td style="text-align: left">Отправляет данные в существующий AGILE-тест и возвращает решение</td>
+					<td style="text-align: left">Agency, Enterprise</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><a href="https://www.analytics-toolkit.com/learning-center/how-to/ab-test-setup-api/">Setup API</a></td>
+					<td style="text-align: left">Создаёт тесты программно</td>
+					<td style="text-align: left">Enterprise</td>
+			</tr>
+			<tr>
+					<td style="text-align: left"><a href="https://www.analytics-toolkit.com/learning-center/how-to/ab-test-reporting-api/">Reporting API</a></td>
+					<td style="text-align: left">Возвращает статистику: прирост, p-value, доверительный интервал, границы</td>
+					<td style="text-align: left">Enterprise</td>
+			</tr>
+	</tbody>
+</table>
+<p>Этот пост — про Data API, тот, что доступен на тарифе Agency: именно такой тариф был у нас.
+Эндпоинт и хэш для аутентификации общие для всего аккаунта, их можно найти в разделе <em>Account &gt; Sources &amp; APIs</em>.
+Кроме того, у каждого теста есть свой ID, и тест принимает данные из API, только если при его создании источником данных был выбран «Analytics Toolkit API».</p>
+<h2 id="отправка-данных">Отправка данных<a hidden class="anchor" aria-hidden="true" href="#отправка-данных">#</a></h2>
+<p>Полный справочник по запросам доступен внутри аккаунта.
+Вот минимальная версия, которая у нас заработала, — для конверсионной метрики с любым числом групп, где группа 0 — контрольная:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">import</span> json
+</span></span><span style="display:flex"><span><span style="color:#f92672">import</span> os
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">import</span> requests
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>ENDPOINT <span style="color:#f92672">=</span> os<span style="color:#f92672">.</span>environ[<span style="color:#e6db74">&#34;ATK_ENDPOINT&#34;</span>]  <span style="color:#75715e"># Account &gt; Sources &amp; APIs</span>
+</span></span><span style="display:flex"><span>AUTH <span style="color:#f92672">=</span> os<span style="color:#f92672">.</span>environ[<span style="color:#e6db74">&#34;ATK_AUTH&#34;</span>]  <span style="color:#75715e"># keep the hash out of the notebook</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>STATUS <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;ContinueSampling&#34;</span>: <span style="color:#e6db74">&#34;the statistic is within the bounds, sampling should continue&#34;</span>,
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;StopEfficacy&#34;</span>: <span style="color:#e6db74">&#34;the test has stopped for efficacy&#34;</span>,
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;StopFutility&#34;</span>: <span style="color:#e6db74">&#34;the test has stopped for futility&#34;</span>,
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;PendingAction&#34;</span>: <span style="color:#e6db74">&#34;the futility boundary was crossed, user should be prompted to decide what happens with the test&#34;</span>,
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;StopMaxStages&#34;</span>: <span style="color:#e6db74">&#34;the test was stopped due to reaching the maximum allowed number of stages&#34;</span>,
+</span></span><span style="display:flex"><span>}
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">push_test_data</span>(test_id: int, users: list[int], conversions: list[int]) <span style="color:#f92672">-&gt;</span> dict:
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;Send users (ss) and conversions (e) per arm, arm 0 is the control.&#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>    test_data <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex"><span>        <span style="color:#f92672">**</span>{<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;ss</span><span style="color:#e6db74">{</span>arm<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>: n <span style="color:#66d9ef">for</span> arm, n <span style="color:#f92672">in</span> enumerate(users)},
+</span></span><span style="display:flex"><span>        <span style="color:#f92672">**</span>{<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;e</span><span style="color:#e6db74">{</span>arm<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>: x <span style="color:#66d9ef">for</span> arm, x <span style="color:#f92672">in</span> enumerate(conversions)},
+</span></span><span style="display:flex"><span>    }
+</span></span><span style="display:flex"><span>    payload <span style="color:#f92672">=</span> {
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#34;auth&#34;</span>: AUTH,
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#34;testId&#34;</span>: test_id,
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#34;dataType&#34;</span>: <span style="color:#ae81ff">1</span>,  <span style="color:#75715e"># 1 for binomial, 2 for continuous</span>
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#34;cumulative&#34;</span>: <span style="color:#ae81ff">1</span>,  <span style="color:#75715e"># how the batch combines with the stored data, see the reference</span>
+</span></span><span style="display:flex"><span>        <span style="color:#e6db74">&#34;testData&#34;</span>: json<span style="color:#f92672">.</span>dumps(test_data),
+</span></span><span style="display:flex"><span>    }
+</span></span><span style="display:flex"><span>    response <span style="color:#f92672">=</span> requests<span style="color:#f92672">.</span>post(ENDPOINT, data<span style="color:#f92672">=</span>payload, timeout<span style="color:#f92672">=</span><span style="color:#ae81ff">30</span>)<span style="color:#f92672">.</span>json()
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">if</span> response<span style="color:#f92672">.</span>get(<span style="color:#e6db74">&#34;dataEntry&#34;</span>) <span style="color:#f92672">!=</span> <span style="color:#e6db74">&#34;Success&#34;</span>:
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">raise</span> <span style="color:#a6e22e">RuntimeError</span>(response<span style="color:#f92672">.</span>get(<span style="color:#e6db74">&#34;msg&#34;</span>, response))
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">if</span> response<span style="color:#f92672">.</span>get(<span style="color:#e6db74">&#34;testWarning&#34;</span>):
+</span></span><span style="display:flex"><span>        print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;Warning: </span><span style="color:#e6db74">{</span>response[<span style="color:#e6db74">&#39;testWarning&#39;</span>]<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)  <span style="color:#75715e"># e.g. sample ratio mismatch</span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{</span>response[<span style="color:#e6db74">&#39;dataEntryMsg&#39;</span>]<span style="color:#e6db74">}</span><span style="color:#e6db74"> </span><span style="color:#e6db74">{</span>response[<span style="color:#e6db74">&#39;testResult&#39;</span>]<span style="color:#e6db74">}</span><span style="color:#e6db74">: </span><span style="color:#e6db74">{</span>STATUS[response[<span style="color:#e6db74">&#39;testResult&#39;</span>]]<span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> response
+</span></span></code></pre></div><p>А вот всё, что приходит в ответ, — из реального вызова для теста, который только что пересёк границу бесперспективности:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>{<span style="color:#e6db74">&#39;dataEntry&#39;</span>: <span style="color:#e6db74">&#39;Success&#39;</span>,
+</span></span><span style="display:flex"><span> <span style="color:#e6db74">&#39;dataEntryMsg&#39;</span>: <span style="color:#e6db74">&#39;Data for test NNNNN, batch 7 stored successfully.&#39;</span>,
+</span></span><span style="display:flex"><span> <span style="color:#e6db74">&#39;statCalc&#39;</span>: <span style="color:#e6db74">&#39;Success&#39;</span>,
+</span></span><span style="display:flex"><span> <span style="color:#e6db74">&#39;testResult&#39;</span>: <span style="color:#e6db74">&#39;StopFutility&#39;</span>,
+</span></span><span style="display:flex"><span> <span style="color:#e6db74">&#39;testWarning&#39;</span>: <span style="color:#e6db74">&#39;&#39;</span>}
+</span></span></code></pre></div><p>Когда тест завершён, любая следующая отправка отклоняется:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>{<span style="color:#e6db74">&#39;error&#39;</span>: <span style="color:#e6db74">&#39;A005&#39;</span>,
+</span></span><span style="display:flex"><span> <span style="color:#e6db74">&#39;msg&#39;</span>: <span style="color:#e6db74">&#39;Invalid Test: The selected test has already ended. No further data will be accepted.&#39;</span>}
+</span></span></code></pre></div><p>Обратите внимание на слово <em>batch</em> в сообщении.
+В групповом последовательном дизайне каждая порция данных — это промежуточный анализ, поэтому отправлять данные нужно по расписанию анализов из дизайна, скажем, раз в неделю, а не по расписанию обновления вашего дашборда.</p>
+<h2 id="где-он-хорош">Где он хорош<a hidden class="anchor" aria-hidden="true" href="#где-он-хорош">#</a></h2>
+<p><strong>Никакого ручного ввода.</strong> Задача по расписанию, которая берёт данные из хранилища и отправляет накопленные числа по каждой группе, — это двадцать строк кода, и вместе с рутиной она убирает и ошибки копипасты.</p>
+<p><strong>Алерты по решениям.</strong> Ответ — это решение, поэтому он естественно превращается в уведомление: пишем в Slack, когда статус меняется с <code>ContinueSampling</code> на любой другой.
+Отдельно стоит упомянуть <code>PendingAction</code>: он появляется, когда пересечена необязывающая (non-binding) граница бесперспективности. Данные говорят, что эффект вряд ли проявится, но остановка — это бизнес-решение, и посмотреть должен человек.</p>
+<p><strong>Единый источник правды.</strong> Решение для каждого теста принимает один и тот же движок по одному и тому же дизайну, а в аккаунте хранится лог последних вызовов и их результатов — удобно, когда кто-то спрашивает, почему тест остановили.</p>
+<p><strong>Бесплатная проверка на адекватность.</strong> При каждой отправке <code>testWarning</code> сообщает о проблемах вроде SRM (sample ratio mismatch, нарушение соотношения групп).</p>
+<h2 id="где-его-не-хватает">Где его не хватает<a hidden class="anchor" aria-hidden="true" href="#где-его-не-хватает">#</a></h2>
+<p><strong>Он возвращает вердикт, а не цифры.</strong> Ни p-value, ни оценки эффекта, ни доверительного интервала, ни границ.
+Дашборд может сказать «продолжаем», но не может сказать, насколько тест близок к границе, а первый вопрос после «у нас победитель» — всегда «на сколько?», и этого числа в ответе нет.
+Статистику отдаёт Reporting API — на тарифе Enterprise.</p>
+<p><strong>Каждый тест проектируется вручную.</strong> Без Setup API каждый эксперимент всё равно приходится создавать в интерфейсе, а для каждого нового дизайна — новой метрики или другого числа групп — конфигурацию нужно заново продумать и проверить.
+Для нас это и стало решающим аргументом: раз тест всё равно настраивается вручную, скопировать числа в интерфейс — дело минуты, и автоматизация одного только ввода данных экономит немного.</p>
+<p><strong>Это чёрный ящик для остального стека.</strong> Решение нельзя воспроизвести в собственных отчётах, и ничто в вашем хранилище не знает, с какими границами сравнивается тест.</p>
+<p>Так что если вам нужно только решение, Data API со своей задачей справляется.
+Если же вашим дашбордам нужны цифры, либо переходите на Enterprise, либо считайте их сами — это проще, чем кажется.</p>
+<h2 id="считаем-цифры-сами">Считаем цифры сами<a hidden class="anchor" aria-hidden="true" href="#считаем-цифры-сами">#</a></h2>
+<p>В основе AGILE — групповой последовательный тест с функциями расходования для обеих ошибок: ошибки I рода для границы эффективности и ошибки II рода для границы бесперспективности, как описано в <a href="https://www.analytics-toolkit.com/pdf/Efficient_AB_Testing_in_Conversion_Rate_Optimization_-_The_AGILE_Statistical_Method_2017.pdf">white paper AGILE</a>.
+Такой же дизайн есть в <a href="https://github.com/NPodlozhniy/seqabpy">seqabpy</a> — Python-библиотеке, которая выросла из моего исследования последовательного тестирования.
+Конкретные функции расходования в вашем аккаунте могут отличаться, поэтому, если нужно совпасть с конкретным тестом, берите границы с экрана дизайна этого теста. Здесь же важно другое — как мало кода нужно, чтобы получить эти цифры.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#75715e">#!pip install seqabpy</span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">from</span> seqabpy <span style="color:#f92672">import</span> gatsby
+</span></span></code></pre></div><details class="code-fold">
+<summary>Импорты</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#f92672">from</span> pathlib <span style="color:#f92672">import</span> Path
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span><span style="color:#f92672">import</span> numpy <span style="color:#66d9ef">as</span> np
+</span></span><span style="display:flex"><span><span style="color:#f92672">import</span> pandas <span style="color:#66d9ef">as</span> pd
+</span></span><span style="display:flex"><span><span style="color:#f92672">import</span> plotly.graph_objects <span style="color:#66d9ef">as</span> go
+</span></span><span style="display:flex"><span><span style="color:#f92672">from</span> scipy.stats <span style="color:#f92672">import</span> norm
+</span></span></code></pre></div></details>
+<h3 id="дизайн">Дизайн<a hidden class="anchor" aria-hidden="true" href="#дизайн">#</a></h3>
+<p>Типичная настройка: односторонний тест с $\alpha = 0.05$ и мощностью 80%, чтобы обнаружить относительный прирост 10% при конверсии 10%, с пятью еженедельными анализами.
+<code>calculate_sequential_bounds</code> возвращает границы бесперспективности и эффективности в z-шкале:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>ALPHA, BETA <span style="color:#f92672">=</span> <span style="color:#ae81ff">0.05</span>, <span style="color:#ae81ff">0.20</span>
+</span></span><span style="display:flex"><span>N_ANALYSES <span style="color:#f92672">=</span> <span style="color:#ae81ff">5</span>
+</span></span><span style="display:flex"><span>information <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>linspace(<span style="color:#ae81ff">1</span> <span style="color:#f92672">/</span> N_ANALYSES, <span style="color:#ae81ff">1</span>, N_ANALYSES)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>futility, efficacy <span style="color:#f92672">=</span> gatsby<span style="color:#f92672">.</span>calculate_sequential_bounds(information, alpha<span style="color:#f92672">=</span>ALPHA, beta<span style="color:#f92672">=</span>BETA)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>pd<span style="color:#f92672">.</span>DataFrame(
+</span></span><span style="display:flex"><span>    {<span style="color:#e6db74">&#34;information&#34;</span>: information, <span style="color:#e6db74">&#34;futility&#34;</span>: futility, <span style="color:#e6db74">&#34;efficacy&#34;</span>: efficacy},
+</span></span><span style="display:flex"><span>    index<span style="color:#f92672">=</span>pd<span style="color:#f92672">.</span>Index(range(<span style="color:#ae81ff">1</span>, N_ANALYSES <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>), name<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;analysis&#34;</span>),
+</span></span><span style="display:flex"><span>)<span style="color:#f92672">.</span>round(<span style="color:#ae81ff">3</span>)
+</span></span></code></pre></div><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+<pre><code>.dataframe tbody tr th {
+    vertical-align: top;
+}
+
+.dataframe thead th {
+    text-align: right;
+}
+</code></pre>
+</style>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>information</th>
+					<th>futility</th>
+					<th>efficacy</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>analysis</td>
+					<td></td>
+					<td></td>
+					<td></td>
+			</tr>
+			<tr>
+					<td>1</td>
+					<td>0.2</td>
+					<td>-1.431</td>
+					<td>4.229</td>
+			</tr>
+			<tr>
+					<td>2</td>
+					<td>0.4</td>
+					<td>-0.027</td>
+					<td>2.888</td>
+			</tr>
+			<tr>
+					<td>3</td>
+					<td>0.6</td>
+					<td>0.721</td>
+					<td>2.298</td>
+			</tr>
+			<tr>
+					<td>4</td>
+					<td>0.8</td>
+					<td>1.247</td>
+					<td>1.962</td>
+			</tr>
+			<tr>
+					<td>5</td>
+					<td>1.0</td>
+					<td>1.740</td>
+					<td>1.740</td>
+			</tr>
+	</tbody>
+</table>
+</div>
+<h3 id="откуда-берётся-размер-выборки">Откуда берётся размер выборки<a hidden class="anchor" aria-hidden="true" href="#откуда-берётся-размер-выборки">#</a></h3>
+<p>Границы заданы в z-шкале, поэтому от метрики они не зависят, а вот размер выборки — зависит.
+Связывает их <strong>дрейф</strong>.</p>
+<p>При $n$ пользователях в каждой группе и истинной разнице $\delta = p_B - p_A$ z-статистика распределена приблизительно нормально с единичной дисперсией и средним</p>
+$$E[Z] = \frac{\delta}{\sqrt{\sigma_A^2 / n + \sigma_B^2 / n}} = \frac{\delta \sqrt{n}}{\sqrt{\sigma_A^2 + \sigma_B^2}}, \qquad \sigma^2 = p (1 - p)$$<p>То есть среднее растёт как корень из размера выборки.
+Если $N$ — максимальный размер выборки на группу, а $t_k = n_k / N$ — доля информации на просмотре $k$, то при альтернативе</p>
+$$Z_k \sim N(\eta \sqrt{t_k}, 1), \qquad \eta = \frac{\delta \sqrt{N}}{\sqrt{\sigma_A^2 + \sigma_B^2}}$$<p>Дрейф $\eta$ — это ожидаемое значение z-статистики на финальном анализе, если эффект реален.
+Это свойство дизайна, и когда дрейф известен, размер выборки получается, если выразить из определения $N$:</p>
+$$N = \frac{\eta^2 \left( \sigma_A^2 + \sigma_B^2 \right)}{\delta^2}$$<p>Для теста с фиксированным горизонтом дрейф — привычное $\eta_0 = z_{1-\alpha} + z_{1-\beta}$: тест отвергает гипотезу при $Z > z_{1-\alpha}$, а при $Z \sim N(\eta_0, 1)$ это происходит с вероятностью $1 - \beta$.
+Последовательному дизайну нужен дрейф побольше: на ранних просмотрах его границы эффективности выше $z_{1-\alpha}$, а тест с реальным эффектом иногда останавливается по бесперспективности.</p>
+<p><strong>Как находится дрейф.</strong> Границы бесперспективности строятся по функции расходования ошибки II рода $\beta(t)$ так же, как границы эффективности — по $\alpha(t)$:
+граница $l_k$ подбирается так, чтобы при реальном эффекте вероятность впервые пересечь её на просмотре $k$ равнялась бюджету ошибки II рода на этом просмотре, $\beta(t_k) - \beta(t_{k-1})$.
+Эти вероятности зависят от $\eta$, поэтому границы можно рассчитать только для заданного дрейфа, и алгоритм его ищет: <code>calculate_sequential_bounds</code> использует бисекцию между $\eta_0$ и $\sqrt{2} \eta_0$.
+Если $\eta$ слишком мал, на последнем просмотре граница бесперспективности всё ещё ниже границы эффективности, и суммарная ошибка II рода больше $\beta$.
+Если слишком велик, граница бесперспективности пересекает границу эффективности слишком рано.
+Правильный дрейф — тот, при котором обе границы сходятся ровно на финальном анализе, $l_K = u_K$, а суммарная ошибка II рода в точности равна $\beta$.</p>
+<p><strong>Почему дрейф можно восстановить по первой границе бесперспективности.</strong> Функция возвращает границы, но не дрейф, так что его придётся восстановить.
+На первом просмотре истории ещё нет: вероятность остановки по бесперспективности — это обычная одномерная нормальная вероятность, а не многомерная,</p>
+$$P(Z_1 < l_1) = \Phi \left( l_1 - \eta \sqrt{t_1} \right) = \beta(t_1)$$<p>поэтому для первой границы есть явная формула, $l_1 = \Phi^{-1}(\beta(t_1)) + \eta \sqrt{t_1}$, и из неё можно выразить дрейф:</p>
+$$\eta = \frac{l_1 - \Phi^{-1}(\beta(t_1))}{\sqrt{t_1}}$$<p>Начиная со второго просмотра каждая граница зависит от траекторий, переживших предыдущие просмотры, и явной формулы там нет — поэтому считывать дрейф удобнее всего именно с первой границы.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>_, beta_spending <span style="color:#f92672">=</span> gatsby<span style="color:#f92672">.</span>alpha_spending_function(information, iuse<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>, alpha<span style="color:#f92672">=</span>BETA)
+</span></span><span style="display:flex"><span>eta <span style="color:#f92672">=</span> (futility[<span style="color:#ae81ff">0</span>] <span style="color:#f92672">-</span> norm<span style="color:#f92672">.</span>ppf(beta_spending[<span style="color:#ae81ff">0</span>])) <span style="color:#f92672">/</span> np<span style="color:#f92672">.</span>sqrt(information[<span style="color:#ae81ff">0</span>])
+</span></span><span style="display:flex"><span>eta_fixed <span style="color:#f92672">=</span> norm<span style="color:#f92672">.</span>ppf(<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> ALPHA) <span style="color:#f92672">+</span> norm<span style="color:#f92672">.</span>ppf(<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> BETA)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;drift of the sequential design: </span><span style="color:#e6db74">{</span>eta<span style="color:#e6db74">:</span><span style="color:#e6db74">.4f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;drift of a fixed-horizon test:  </span><span style="color:#e6db74">{</span>eta_fixed<span style="color:#e6db74">:</span><span style="color:#e6db74">.4f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;sample size inflation factor:   </span><span style="color:#e6db74">{</span>(eta <span style="color:#f92672">/</span> eta_fixed) <span style="color:#f92672">**</span> <span style="color:#ae81ff">2</span><span style="color:#e6db74">:</span><span style="color:#e6db74">.3f</span><span style="color:#e6db74">}</span><span style="color:#e6db74">&#34;</span>)
+</span></span></code></pre></div><pre><code>drift of the sequential design: 2.6997
+drift of a fixed-horizon test:  2.4865
+sample size inflation factor:   1.179
+</code></pre>
+<p>Коэффициент увеличения выборки $(\eta / \eta_0)^2$ зависит только от $\alpha$, $\beta$, числа просмотров и функций расходования, но не от метрики, так что его полезно знать для дизайнов, которыми вы пользуетесь чаще всего.</p>
+<p>Проверим, что этот дрейф действительно даёт обещанные уровни ошибок.
+В нормальном приближении z-статистики на просмотрах — это масштабированное броуновское движение, $Z_k = (W(t_k) + \eta t_k) / \sqrt{t_k}$, так что симулировать миллион траекторий дёшево:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">operating_characteristics</span>(drift, n_paths<span style="color:#f92672">=</span><span style="color:#ae81ff">1_000_000</span>, seed<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>):
+</span></span><span style="display:flex"><span>    rng <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>default_rng(seed)
+</span></span><span style="display:flex"><span>    steps <span style="color:#f92672">=</span> rng<span style="color:#f92672">.</span>normal(size<span style="color:#f92672">=</span>(n_paths, N_ANALYSES)) <span style="color:#f92672">*</span> np<span style="color:#f92672">.</span>sqrt(np<span style="color:#f92672">.</span>diff(information, prepend<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>))
+</span></span><span style="display:flex"><span>    z <span style="color:#f92672">=</span> (np<span style="color:#f92672">.</span>cumsum(steps, axis<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>) <span style="color:#f92672">+</span> drift <span style="color:#f92672">*</span> information) <span style="color:#f92672">/</span> np<span style="color:#f92672">.</span>sqrt(information)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    crossed_efficacy <span style="color:#f92672">=</span> z <span style="color:#f92672">&gt;=</span> efficacy
+</span></span><span style="display:flex"><span>    crossed <span style="color:#f92672">=</span> crossed_efficacy <span style="color:#f92672">|</span> (z <span style="color:#f92672">&lt;=</span> futility)
+</span></span><span style="display:flex"><span>    crossed[:, <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>] <span style="color:#f92672">=</span> <span style="color:#66d9ef">True</span>
+</span></span><span style="display:flex"><span>    first <span style="color:#f92672">=</span> crossed<span style="color:#f92672">.</span>argmax(axis<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> crossed_efficacy[np<span style="color:#f92672">.</span>arange(n_paths), first]<span style="color:#f92672">.</span>mean()
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>pd<span style="color:#f92672">.</span>DataFrame({
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;drift&#34;</span>: [<span style="color:#ae81ff">0</span>, eta_fixed, eta],
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;probability to stop for efficacy&#34;</span>: [operating_characteristics(d) <span style="color:#66d9ef">for</span> d <span style="color:#f92672">in</span> (<span style="color:#ae81ff">0</span>, eta_fixed, eta)],
+</span></span><span style="display:flex"><span>}, index<span style="color:#f92672">=</span>[<span style="color:#e6db74">&#34;no effect&#34;</span>, <span style="color:#e6db74">&#34;fixed-test drift&#34;</span>, <span style="color:#e6db74">&#34;sequential drift&#34;</span>])<span style="color:#f92672">.</span>round(<span style="color:#ae81ff">4</span>)
+</span></span></code></pre></div><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+<pre><code>.dataframe tbody tr th {
+    vertical-align: top;
+}
+
+.dataframe thead th {
+    text-align: right;
+}
+</code></pre>
+</style>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>drift</th>
+					<th>probability to stop for efficacy</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>no effect</td>
+					<td>0.0000</td>
+					<td>0.0430</td>
+			</tr>
+			<tr>
+					<td>fixed-test drift</td>
+					<td>2.4865</td>
+					<td>0.7395</td>
+			</tr>
+			<tr>
+					<td>sequential drift</td>
+					<td>2.6997</td>
+					<td>0.8000</td>
+			</tr>
+	</tbody>
+</table>
+</div>
+<p>Без эффекта тест останавливается по эффективности менее чем в 5% случаев — чуть реже $\alpha$, потому что следование границе бесперспективности только отнимает шансы отвергнуть гипотезу.
+С дрейфом фиксированного теста мощность не дотягивает до 80%, а с восстановленным дрейфом попадает точно в цель.</p>
+<p>Теперь размер выборки для относительного прироста 10% при конверсии 10%:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>P_CONTROL, RELATIVE_MDE <span style="color:#f92672">=</span> <span style="color:#ae81ff">0.10</span>, <span style="color:#ae81ff">0.10</span>
+</span></span><span style="display:flex"><span>p_treatment <span style="color:#f92672">=</span> P_CONTROL <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">+</span> RELATIVE_MDE)
+</span></span><span style="display:flex"><span>variance <span style="color:#f92672">=</span> P_CONTROL <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> P_CONTROL) <span style="color:#f92672">+</span> p_treatment <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> p_treatment)
+</span></span><span style="display:flex"><span>delta <span style="color:#f92672">=</span> p_treatment <span style="color:#f92672">-</span> P_CONTROL
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>N_MAX <span style="color:#f92672">=</span> int(np<span style="color:#f92672">.</span>ceil(variance <span style="color:#f92672">*</span> (eta <span style="color:#f92672">/</span> delta) <span style="color:#f92672">**</span> <span style="color:#ae81ff">2</span>))
+</span></span><span style="display:flex"><span>N_FIXED <span style="color:#f92672">=</span> int(np<span style="color:#f92672">.</span>ceil(variance <span style="color:#f92672">*</span> (eta_fixed <span style="color:#f92672">/</span> delta) <span style="color:#f92672">**</span> <span style="color:#ae81ff">2</span>))
+</span></span><span style="display:flex"><span>print(<span style="color:#e6db74">f</span><span style="color:#e6db74">&#34;maximum sample size: </span><span style="color:#e6db74">{</span>N_MAX<span style="color:#e6db74">:</span><span style="color:#e6db74">,</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> users per arm, </span><span style="color:#e6db74">{</span>N_MAX <span style="color:#f92672">/</span> N_FIXED <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span><span style="color:#e6db74">:</span><span style="color:#e6db74">.0%</span><span style="color:#e6db74">}</span><span style="color:#e6db74"> more than a fixed test (</span><span style="color:#e6db74">{</span>N_FIXED<span style="color:#e6db74">:</span><span style="color:#e6db74">,</span><span style="color:#e6db74">}</span><span style="color:#e6db74">)&#34;</span>)
+</span></span></code></pre></div><pre><code>maximum sample size: 13,695 users per arm, 18% more than a fixed test (11,618)
+</code></pre>
+<h3 id="один-тест-просмотр-за-просмотром">Один тест, просмотр за просмотром<a hidden class="anchor" aria-hidden="true" href="#один-тест-просмотр-за-просмотром">#</a></h3>
+<p>Теперь просимулируем один эксперимент с истинным приростом 12% и на каждом еженедельном просмотре посчитаем, какое решение принимает Data API, и всё, о чём он молчит:
+z-статистику, расстояние до обеих границ, оценку эффекта и <strong>повторную доверительную границу</strong> (repeated confidence bound).</p>
+<p>О последней стоит сказать пару слов.
+Обычный 95% доверительный интервал, посчитанный на каждом просмотре, страдает от той же проблемы подглядывания (peeking), что и p-value.
+Повторная граница использует вместо 1.645 границу эффективности $u_k$ текущего просмотра, $\hat p_B - \hat p_A - u_k \cdot SE$, и границы всех просмотров одновременно выполняются с уровнем доверия 95%.
+Удобно, что тест останавливается по эффективности ровно тогда, когда эта нижняя граница пересекает ноль, — с точностью до разницы между объединённой и раздельной (pooled и unpooled) стандартной ошибкой.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">monitor</span>(users_a, conv_a, users_b, conv_b):
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;&#34;&#34;Everything the Data API decides, and the numbers behind the decision.&#34;&#34;&#34;</span>
+</span></span><span style="display:flex"><span>    p_a, p_b <span style="color:#f92672">=</span> conv_a <span style="color:#f92672">/</span> users_a, conv_b <span style="color:#f92672">/</span> users_b
+</span></span><span style="display:flex"><span>    pooled <span style="color:#f92672">=</span> (conv_a <span style="color:#f92672">+</span> conv_b) <span style="color:#f92672">/</span> (users_a <span style="color:#f92672">+</span> users_b)
+</span></span><span style="display:flex"><span>    z <span style="color:#f92672">=</span> (p_b <span style="color:#f92672">-</span> p_a) <span style="color:#f92672">/</span> np<span style="color:#f92672">.</span>sqrt(pooled <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> pooled) <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">/</span> users_a <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">/</span> users_b))
+</span></span><span style="display:flex"><span>    se <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>sqrt(p_a <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> p_a) <span style="color:#f92672">/</span> users_a <span style="color:#f92672">+</span> p_b <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> p_b) <span style="color:#f92672">/</span> users_b)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    rows, stopped <span style="color:#f92672">=</span> [], <span style="color:#66d9ef">False</span>
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">for</span> k <span style="color:#f92672">in</span> range(len(z)):
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">if</span> stopped:
+</span></span><span style="display:flex"><span>            <span style="color:#66d9ef">break</span>
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">if</span> z[k] <span style="color:#f92672">&gt;=</span> efficacy[k]:
+</span></span><span style="display:flex"><span>            status, stopped <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;StopEfficacy&#34;</span>, <span style="color:#66d9ef">True</span>
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">elif</span> k <span style="color:#f92672">==</span> len(z) <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>:
+</span></span><span style="display:flex"><span>            status, stopped <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;StopFutility&#34;</span>, <span style="color:#66d9ef">True</span>
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">elif</span> z[k] <span style="color:#f92672">&lt;=</span> futility[k]:
+</span></span><span style="display:flex"><span>            status, stopped <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;PendingAction&#34;</span>, <span style="color:#66d9ef">True</span>  <span style="color:#75715e"># non-binding futility: a human decides</span>
+</span></span><span style="display:flex"><span>        <span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex"><span>            status <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;ContinueSampling&#34;</span>
+</span></span><span style="display:flex"><span>        rows<span style="color:#f92672">.</span>append({
+</span></span><span style="display:flex"><span>            <span style="color:#e6db74">&#34;analysis&#34;</span>: k <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;users per arm&#34;</span>: users_a[k], <span style="color:#e6db74">&#34;control&#34;</span>: p_a[k], <span style="color:#e6db74">&#34;treatment&#34;</span>: p_b[k],
+</span></span><span style="display:flex"><span>            <span style="color:#e6db74">&#34;lift&#34;</span>: p_b[k] <span style="color:#f92672">/</span> p_a[k] <span style="color:#f92672">-</span> <span style="color:#ae81ff">1</span>, <span style="color:#e6db74">&#34;z&#34;</span>: z[k], <span style="color:#e6db74">&#34;futility&#34;</span>: futility[k], <span style="color:#e6db74">&#34;efficacy&#34;</span>: efficacy[k],
+</span></span><span style="display:flex"><span>            <span style="color:#e6db74">&#34;repeated lower bound&#34;</span>: p_b[k] <span style="color:#f92672">-</span> p_a[k] <span style="color:#f92672">-</span> efficacy[k] <span style="color:#f92672">*</span> se[k], <span style="color:#e6db74">&#34;status&#34;</span>: status,
+</span></span><span style="display:flex"><span>        })
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> pd<span style="color:#f92672">.</span>DataFrame(rows)<span style="color:#f92672">.</span>set_index(<span style="color:#e6db74">&#34;analysis&#34;</span>)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>rng <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>default_rng(<span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex"><span>looks <span style="color:#f92672">=</span> (information <span style="color:#f92672">*</span> N_MAX)<span style="color:#f92672">.</span>astype(int)
+</span></span><span style="display:flex"><span>increments <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>diff(looks, prepend<span style="color:#f92672">=</span><span style="color:#ae81ff">0</span>)
+</span></span><span style="display:flex"><span>conv_a <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>cumsum(rng<span style="color:#f92672">.</span>binomial(increments, P_CONTROL))
+</span></span><span style="display:flex"><span>conv_b <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>cumsum(rng<span style="color:#f92672">.</span>binomial(increments, P_CONTROL <span style="color:#f92672">*</span> <span style="color:#ae81ff">1.12</span>))
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>report <span style="color:#f92672">=</span> monitor(looks, conv_a, looks, conv_b)
+</span></span><span style="display:flex"><span>report<span style="color:#f92672">.</span>style<span style="color:#f92672">.</span>format({
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;users per arm&#34;</span>: <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:,}</span><span style="color:#e6db74">&#34;</span>, <span style="color:#e6db74">&#34;control&#34;</span>: <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:.2%}</span><span style="color:#e6db74">&#34;</span>, <span style="color:#e6db74">&#34;treatment&#34;</span>: <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:.2%}</span><span style="color:#e6db74">&#34;</span>, <span style="color:#e6db74">&#34;lift&#34;</span>: <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:+.1%}</span><span style="color:#e6db74">&#34;</span>,
+</span></span><span style="display:flex"><span>    <span style="color:#e6db74">&#34;z&#34;</span>: <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:.2f}</span><span style="color:#e6db74">&#34;</span>, <span style="color:#e6db74">&#34;futility&#34;</span>: <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:.2f}</span><span style="color:#e6db74">&#34;</span>, <span style="color:#e6db74">&#34;efficacy&#34;</span>: <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:.2f}</span><span style="color:#e6db74">&#34;</span>, <span style="color:#e6db74">&#34;repeated lower bound&#34;</span>: <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:+.2%}</span><span style="color:#e6db74">&#34;</span>,
+</span></span><span style="display:flex"><span>})
+</span></span></code></pre></div><style type="text/css">
+</style>
+<table>
+	<thead>
+			<tr>
+					<th> </th>
+					<th>users per arm</th>
+					<th>control</th>
+					<th>treatment</th>
+					<th>lift</th>
+					<th>z</th>
+					<th>futility</th>
+					<th>efficacy</th>
+					<th>repeated lower bound</th>
+					<th>status</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>analysis</td>
+					<td> </td>
+					<td> </td>
+					<td> </td>
+					<td> </td>
+					<td> </td>
+					<td> </td>
+					<td> </td>
+					<td> </td>
+					<td> </td>
+			</tr>
+			<tr>
+					<td>1</td>
+					<td>2,739</td>
+					<td>9.82%</td>
+					<td>10.77%</td>
+					<td>+9.7%</td>
+					<td>1.16</td>
+					<td>-1.43</td>
+					<td>4.23</td>
+					<td>-2.52%</td>
+					<td>ContinueSampling</td>
+			</tr>
+			<tr>
+					<td>2</td>
+					<td>5,478</td>
+					<td>9.51%</td>
+					<td>10.79%</td>
+					<td>+13.4%</td>
+					<td>2.21</td>
+					<td>-0.03</td>
+					<td>2.89</td>
+					<td>-0.39%</td>
+					<td>ContinueSampling</td>
+			</tr>
+			<tr>
+					<td>3</td>
+					<td>8,217</td>
+					<td>9.70%</td>
+					<td>10.92%</td>
+					<td>+12.5%</td>
+					<td>2.57</td>
+					<td>0.72</td>
+					<td>2.30</td>
+					<td>+0.13%</td>
+					<td>StopEfficacy</td>
+			</tr>
+	</tbody>
+</table>
+<details class="code-fold">
+<summary>График: z-статистика и границы</summary>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>analyses <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>arange(<span style="color:#ae81ff">1</span>, N_ANALYSES <span style="color:#f92672">+</span> <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex"><span>fig <span style="color:#f92672">=</span> go<span style="color:#f92672">.</span>Figure()
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">for</span> values, name, color <span style="color:#f92672">in</span> [(efficacy, <span style="color:#e6db74">&#34;Efficacy boundary&#34;</span>, <span style="color:#e6db74">&#34;#00CC96&#34;</span>), (futility, <span style="color:#e6db74">&#34;Futility boundary&#34;</span>, <span style="color:#e6db74">&#34;#EF553B&#34;</span>)]:
+</span></span><span style="display:flex"><span>    fig<span style="color:#f92672">.</span>add_trace(go<span style="color:#f92672">.</span>Scatter(
+</span></span><span style="display:flex"><span>        x<span style="color:#f92672">=</span>analyses, y<span style="color:#f92672">=</span>values, name<span style="color:#f92672">=</span>name, mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;lines+markers&#34;</span>,
+</span></span><span style="display:flex"><span>        line<span style="color:#f92672">=</span>dict(color<span style="color:#f92672">=</span>color, width<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>, dash<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;dash&#34;</span>), marker<span style="color:#f92672">=</span>dict(size<span style="color:#f92672">=</span><span style="color:#ae81ff">8</span>),
+</span></span><span style="display:flex"><span>        hovertemplate<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;analysis %</span><span style="color:#e6db74">{x}</span><span style="color:#e6db74">&lt;br&gt;z = %</span><span style="color:#e6db74">{y:.2f}</span><span style="color:#e6db74">&lt;extra&gt;&#34;</span> <span style="color:#f92672">+</span> name <span style="color:#f92672">+</span> <span style="color:#e6db74">&#34;&lt;/extra&gt;&#34;</span>,
+</span></span><span style="display:flex"><span>    ))
+</span></span><span style="display:flex"><span>fig<span style="color:#f92672">.</span>add_trace(go<span style="color:#f92672">.</span>Scatter(
+</span></span><span style="display:flex"><span>    x<span style="color:#f92672">=</span>report<span style="color:#f92672">.</span>index, y<span style="color:#f92672">=</span>report[<span style="color:#e6db74">&#34;z&#34;</span>], name<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;Observed z&#34;</span>, mode<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;lines+markers&#34;</span>,
+</span></span><span style="display:flex"><span>    line<span style="color:#f92672">=</span>dict(color<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;#636EFA&#34;</span>, width<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span>), marker<span style="color:#f92672">=</span>dict(size<span style="color:#f92672">=</span><span style="color:#ae81ff">10</span>),
+</span></span><span style="display:flex"><span>    customdata<span style="color:#f92672">=</span>report[[<span style="color:#e6db74">&#34;lift&#34;</span>, <span style="color:#e6db74">&#34;status&#34;</span>]],
+</span></span><span style="display:flex"><span>    hovertemplate<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;analysis %</span><span style="color:#e6db74">{x}</span><span style="color:#e6db74">&lt;br&gt;z = %</span><span style="color:#e6db74">{y:.2f}</span><span style="color:#e6db74">&lt;br&gt;lift = %</span><span style="color:#e6db74">{customdata[0]:+.1%}</span><span style="color:#e6db74">&lt;br&gt;%</span><span style="color:#e6db74">{customdata[1]}</span><span style="color:#e6db74">&lt;extra&gt;&lt;/extra&gt;&#34;</span>,
+</span></span><span style="display:flex"><span>))
+</span></span><span style="display:flex"><span>fig<span style="color:#f92672">.</span>update_xaxes(title_text<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;Analysis&#34;</span>, dtick<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex"><span>fig<span style="color:#f92672">.</span>update_yaxes(title_text<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;z-statistic&#34;</span>)
+</span></span><span style="display:flex"><span>fig<span style="color:#f92672">.</span>update_layout(
+</span></span><span style="display:flex"><span>    title<span style="color:#f92672">=</span>{<span style="color:#e6db74">&#34;x&#34;</span>: <span style="color:#ae81ff">0.5</span>, <span style="color:#e6db74">&#34;text&#34;</span>: <span style="color:#e6db74">&#34;The decision and the numbers behind it&#34;</span>},
+</span></span><span style="display:flex"><span>    template<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;plotly_dark&#34;</span>,
+</span></span><span style="display:flex"><span>    legend<span style="color:#f92672">=</span>dict(orientation<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;h&#34;</span>, yanchor<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;bottom&#34;</span>, y<span style="color:#f92672">=-</span><span style="color:#ae81ff">0.3</span>, xanchor<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;center&#34;</span>, x<span style="color:#f92672">=</span><span style="color:#ae81ff">0.5</span>),
+</span></span><span style="display:flex"><span>);
+</span></span></code></pre></div></details>
+
+
+<div id="plotly-001"></div>
+
+<script>
+  Plotly.newPlot(document.getElementById("plotly-001"), {"data":[{"hovertemplate":"analysis %{x}\u003cbr\u003ez = %{y:.2f}\u003cextra\u003eEfficacy boundary\u003c/extra\u003e","line":{"color":"#00CC96","dash":"dash","width":2},"marker":{"size":8},"mode":"lines+markers","name":"Efficacy boundary","type":"scatter","x":{"bdata":"AQAAAAIAAAADAAAABAAAAAUAAAA=","dtype":"i4"},"y":{"bdata":"A2sQHLLqEED4mKpV5xoHQCvheHd/YgJACBln06Fj/z+KPhuJ09X7Pw==","dtype":"f8"}},{"hovertemplate":"analysis %{x}\u003cbr\u003ez = %{y:.2f}\u003cextra\u003eFutility boundary\u003c/extra\u003e","line":{"color":"#EF553B","dash":"dash","width":2},"marker":{"size":8},"mode":"lines+markers","name":"Futility boundary","type":"scatter","x":{"bdata":"AQAAAAIAAAADAAAABAAAAAUAAAA=","dtype":"i4"},"y":{"bdata":"AuBw5qvm9r98nnGm3cKbv4b+OaUtFuc/7KqMASH18z+KPhuJ09X7Pw==","dtype":"f8"}},{"customdata":[[0.09665427509293667,"ContinueSampling"],[0.13435700575815734,"ContinueSampling"],[0.12547051442910928,"StopEfficacy"]],"hovertemplate":"analysis %{x}\u003cbr\u003ez = %{y:.2f}\u003cbr\u003elift = %{customdata[0]:+.1%}\u003cbr\u003e%{customdata[1]}\u003cextra\u003e\u003c/extra\u003e","line":{"color":"#636EFA","width":2},"marker":{"size":10},"mode":"lines+markers","name":"Observed z","type":"scatter","x":{"bdata":"AQID","dtype":"i1"},"y":{"bdata":"0+l8c6R+8j9YSKn3ZrcBQBCX1NQShgRA","dtype":"f8"}}],"layout":{"legend":{"orientation":"h","x":0.5,"xanchor":"center","y":-0.3,"yanchor":"bottom"},"template":{"data":{"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]],"type":"contour"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]],"type":"heatmap"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]],"type":"histogram2d"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]],"type":"histogram2dcontour"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]],"sequentialminus":[[0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"title":{"text":"The decision and the numbers behind it","x":0.5},"xaxis":{"dtick":1,"title":{"text":"Analysis"}},"yaxis":{"title":{"text":"z-statistic"}}}});
+</script>
+<p>На первом просмотре прирост уже почти +10%, но $z = 1.16$ намного ниже границы эффективности 4.23.
+На втором просмотре $z = 2.21$ прошёл бы наивный односторонний тест на уровне 5% — именно в такие моменты ежедневный p-value на дашборде приводит к слишком ранней остановке теста, — но дизайн требует 2.89, поэтому API продолжает отвечать <code>ContinueSampling</code>.
+На третьем просмотре $z = 2.57$ пересекает 2.30, и ответ — <code>StopEfficacy</code>.</p>
+<p>Вот здесь таблица и оправдывает своё существование.
+Наблюдаемый прирост +12.5%, а повторная нижняя граница для разницы — всего +0.13 процентного пункта: изменение лучше контроля, но истинный эффект может оказаться намного меньше наблюдаемого.
+Именно это число стоит поставить рядом со словом «победитель» в отчёте, и в ответе API его нет.
+И помните, что эффект, наблюдаемый при ранней остановке, смещён вверх: тесту, который остановился рано, скорее всего, ещё и повезло сверх истинного эффекта.</p>
+<h3 id="работает-ли-это">Работает ли это<a hidden class="anchor" aria-hidden="true" href="#работает-ли-это">#</a></h3>
+<p>Дизайн хорош ровно настолько, насколько хороши его уровни ошибок, поэтому, прежде чем доверять собственным цифрам, проверим их симуляцией: 100,000 A/A-тестов и 100,000 тестов с истинным приростом 10%, с остановкой на первой пересечённой границе.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">simulate</span>(p_b, n_tests<span style="color:#f92672">=</span><span style="color:#ae81ff">100_000</span>, follow_futility<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>, seed<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>):
+</span></span><span style="display:flex"><span>    rng <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>random<span style="color:#f92672">.</span>default_rng(seed)
+</span></span><span style="display:flex"><span>    xa <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>cumsum(rng<span style="color:#f92672">.</span>binomial(increments, P_CONTROL, (n_tests, N_ANALYSES)), axis<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex"><span>    xb <span style="color:#f92672">=</span> np<span style="color:#f92672">.</span>cumsum(rng<span style="color:#f92672">.</span>binomial(increments, p_b, (n_tests, N_ANALYSES)), axis<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex"><span>    pooled <span style="color:#f92672">=</span> (xa <span style="color:#f92672">+</span> xb) <span style="color:#f92672">/</span> (<span style="color:#ae81ff">2</span> <span style="color:#f92672">*</span> looks)
+</span></span><span style="display:flex"><span>    z <span style="color:#f92672">=</span> (xb <span style="color:#f92672">-</span> xa) <span style="color:#f92672">/</span> looks <span style="color:#f92672">/</span> np<span style="color:#f92672">.</span>sqrt(pooled <span style="color:#f92672">*</span> (<span style="color:#ae81ff">1</span> <span style="color:#f92672">-</span> pooled) <span style="color:#f92672">*</span> <span style="color:#ae81ff">2</span> <span style="color:#f92672">/</span> looks)
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>    crossed_efficacy <span style="color:#f92672">=</span> z <span style="color:#f92672">&gt;=</span> efficacy
+</span></span><span style="display:flex"><span>    crossed <span style="color:#f92672">=</span> crossed_efficacy <span style="color:#f92672">|</span> (z <span style="color:#f92672">&lt;=</span> futility) <span style="color:#66d9ef">if</span> follow_futility <span style="color:#66d9ef">else</span> crossed_efficacy<span style="color:#f92672">.</span>copy()
+</span></span><span style="display:flex"><span>    crossed[:, <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>] <span style="color:#f92672">=</span> <span style="color:#66d9ef">True</span>  <span style="color:#75715e"># the last analysis always ends the test</span>
+</span></span><span style="display:flex"><span>    first <span style="color:#f92672">=</span> crossed<span style="color:#f92672">.</span>argmax(axis<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex"><span>    rejected <span style="color:#f92672">=</span> crossed_efficacy[np<span style="color:#f92672">.</span>arange(n_tests), first]
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">return</span> rejected<span style="color:#f92672">.</span>mean(), looks[first]<span style="color:#f92672">.</span>mean()
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>rows <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex"><span><span style="color:#66d9ef">for</span> label, p_b <span style="color:#f92672">in</span> [(<span style="color:#e6db74">&#34;A/A test&#34;</span>, P_CONTROL), (<span style="color:#e6db74">&#34;10</span><span style="color:#e6db74">% li</span><span style="color:#e6db74">ft&#34;</span>, p_treatment)]:
+</span></span><span style="display:flex"><span>    <span style="color:#66d9ef">for</span> follow <span style="color:#f92672">in</span> (<span style="color:#66d9ef">True</span>, <span style="color:#66d9ef">False</span>):
+</span></span><span style="display:flex"><span>        rate, avg_n <span style="color:#f92672">=</span> simulate(p_b, follow_futility<span style="color:#f92672">=</span>follow)
+</span></span><span style="display:flex"><span>        rows<span style="color:#f92672">.</span>append({<span style="color:#e6db74">&#34;scenario&#34;</span>: label, <span style="color:#e6db74">&#34;futility&#34;</span>: <span style="color:#e6db74">&#34;followed&#34;</span> <span style="color:#66d9ef">if</span> follow <span style="color:#66d9ef">else</span> <span style="color:#e6db74">&#34;ignored&#34;</span>,
+</span></span><span style="display:flex"><span>                     <span style="color:#e6db74">&#34;share of significant tests&#34;</span>: rate, <span style="color:#e6db74">&#34;average users per arm&#34;</span>: avg_n})
+</span></span><span style="display:flex"><span>
+</span></span><span style="display:flex"><span>pd<span style="color:#f92672">.</span>DataFrame(rows)<span style="color:#f92672">.</span>set_index([<span style="color:#e6db74">&#34;scenario&#34;</span>, <span style="color:#e6db74">&#34;futility&#34;</span>])<span style="color:#f92672">.</span>style<span style="color:#f92672">.</span>format(
+</span></span><span style="display:flex"><span>    {<span style="color:#e6db74">&#34;share of significant tests&#34;</span>: <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:.1%}</span><span style="color:#e6db74">&#34;</span>, <span style="color:#e6db74">&#34;average users per arm&#34;</span>: <span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{:,.0f}</span><span style="color:#e6db74">&#34;</span>}
+</span></span><span style="display:flex"><span>)
+</span></span></code></pre></div><style type="text/css">
+</style>
+<table id="T_919e7" data-quarto-postprocess="true">
+<thead>
+<tr>
+<th class="blank" data-quarto-table-cell-role="th"> </th>
+<th class="blank level0" data-quarto-table-cell-role="th"> </th>
+<th id="T_919e7_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">share of significant tests</th>
+<th id="T_919e7_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">average users per arm</th>
+</tr>
+<tr>
+<th class="index_name level0" data-quarto-table-cell-role="th">scenario</th>
+<th class="index_name level1" data-quarto-table-cell-role="th">futility</th>
+<th class="blank col0" data-quarto-table-cell-role="th"> </th>
+<th class="blank col1" data-quarto-table-cell-role="th"> </th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td rowspan="2" id="T_919e7_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">A/A test</td>
+<td id="T_919e7_level1_row0" class="row_heading level1 row0" data-quarto-table-cell-role="th">followed</td>
+<td id="T_919e7_row0_col0" class="data row0 col0">4.4%</td>
+<td id="T_919e7_row0_col1" class="data row0 col1">7,403</td>
+</tr>
+<tr>
+<td id="T_919e7_level1_row1" class="row_heading level1 row1" data-quarto-table-cell-role="th">ignored</td>
+<td id="T_919e7_row1_col0" class="data row1 col0">5.0%</td>
+<td id="T_919e7_row1_col1" class="data row1 col1">13,581</td>
+</tr>
+<tr>
+<td rowspan="2" id="T_919e7_level0_row2" class="row_heading level0 row2" data-quarto-table-cell-role="th">10% lift</td>
+<td id="T_919e7_level1_row2" class="row_heading level1 row2" data-quarto-table-cell-role="th">followed</td>
+<td id="T_919e7_row2_col0" class="data row2 col0">80.1%</td>
+<td id="T_919e7_row2_col1" class="data row2 col1">9,539</td>
+</tr>
+<tr>
+<td id="T_919e7_level1_row3" class="row_heading level1 row3" data-quarto-table-cell-role="th">ignored</td>
+<td id="T_919e7_row3_col0" class="data row3 col0">84.5%</td>
+<td id="T_919e7_row3_col1" class="data row3 col1">10,329</td>
+</tr>
+</tbody>
+</table>
+<p>Оба уровня ошибок там, где их обещал дизайн: 5% ложноположительных результатов, если игнорировать границу бесперспективности, чуть меньше, если ей следовать, и 80% мощности.
+И та самая причина вообще связываться с последовательным тестированием: если следовать обеим границам, A/A-тест в среднем заканчивается после 7,400 пользователей на группу, а тест с реальным эффектом — после 9,500, против 11,618 у теста с фиксированным горизонтом и той же мощностью.</p>
+<h3 id="несколько-расширений">Несколько расширений<a hidden class="anchor" aria-hidden="true" href="#несколько-расширений">#</a></h3>
+<ul>
+<li><strong>Больше двух групп.</strong> API принимает любое число пар <code>ss</code>/<code>e</code>, а статистика должна учитывать множественные сравнения с контролем — самый мощный способ это сделать даёт <a href="../dunnett-correction/">поправка Даннета</a>.</li>
+<li><strong>Интервал для относительного прироста.</strong> Повторная граница выше — для абсолютной разницы, а для относительной стандартную ошибку даёт <a href="../delta-method/">дельта-метод</a>.</li>
+<li><strong>Тесты «не навреди».</strong> Если цель — показать, что изменение не хуже, сдвиньте нулевую гипотезу на допустимый порог (margin), как описано в <a href="../non-inferiority-test/">посте про тест на не меньшую эффективность</a>; границы при этом не меняются.</li>
+<li><strong>Дашборды.</strong> z-статистика и границы — это простая арифметика, так что они легко переносятся в BI-инструмент, а в <a href="../bi-significance/">посте о значимости в BI-инструментах</a> показано, как получить там p-value без функции нормального распределения (normal CDF).</li>
+</ul>
+<h2 id="заключение">Заключение<a hidden class="anchor" aria-hidden="true" href="#заключение">#</a></h2>
+<p>Analytics Toolkit Data API хорошо подходит для одной задачи: по расписанию подавать данные из хранилища в AGILE-тесты и присылать алерт, когда принято решение.
+Это не статистический движок для остального стека: ответ — вердикт без цифр, а на тарифе Agency каждый тест по-прежнему проектируется вручную.</p>
+<p>Если этого достаточно, двадцать строк на Python избавят от еженедельной копипасты.
+Если нужны цифры, то границы и размер выборки группового последовательного дизайна — это несколько вызовов open-source библиотеки, а у самостоятельного расчёта есть бонус: вы видите и можете проверить каждое число, стоящее за решением.</p>
+<h2 id="источники">Источники<a hidden class="anchor" aria-hidden="true" href="#источники">#</a></h2>
+<ol>
+<li><a href="https://www.analytics-toolkit.com/learning-center/how-to/custom-api-ab-test-data/">Analytics Toolkit: API для загрузки данных A/B-тестов</a></li>
+<li><a href="https://www.analytics-toolkit.com/learning-center/how-to/ab-test-setup-api/">Analytics Toolkit: API для настройки A/B-тестов</a> и <a href="https://www.analytics-toolkit.com/learning-center/how-to/ab-test-reporting-api/">API для отчётов</a></li>
+<li>Georgiev, G. Z. (2017). <a href="https://www.analytics-toolkit.com/pdf/Efficient_AB_Testing_in_Conversion_Rate_Optimization_-_The_AGILE_Statistical_Method_2017.pdf">Efficient A/B Testing in Conversion Rate Optimization: The AGILE Statistical Method</a></li>
+<li>Jennison, C., Turnbull, B. W. (2000). Group Sequential Methods with Applications to Clinical Trials. Chapman and Hall/CRC.</li>
+</ol>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="https://npodlozhniy.github.io/ru/tags/ab-testing/">ab-testing</a></li>
+      <li><a href="https://npodlozhniy.github.io/ru/tags/sequential-testing/">sequential-testing</a></li>
+      <li><a href="https://npodlozhniy.github.io/ru/tags/experimentation-platform/">experimentation-platform</a></li>
+    </ul>
+
+<ul class="share-buttons">
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Автоматизация AGILE A/B-тестов через Analytics Toolkit API on x"
+            href="https://x.com/intent/tweet/?text=%d0%90%d0%b2%d1%82%d0%be%d0%bc%d0%b0%d1%82%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f%20AGILE%20A%2fB-%d1%82%d0%b5%d1%81%d1%82%d0%be%d0%b2%20%d1%87%d0%b5%d1%80%d0%b5%d0%b7%20Analytics%20Toolkit%20API&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fanalytics-toolkit-api%2f&amp;hashtags=ab-testing%2csequential-testing%2cexperimentation-platform">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M512 62.554 L 512 449.446 C 512 483.97 483.97 512 449.446 512 L 62.554 512 C 28.03 512 0 483.97 0 449.446 L 0 62.554 C 0 28.03 28.029 0 62.554 0 L 449.446 0 C 483.971 0 512 28.03 512 62.554 Z M 269.951 190.75 L 182.567 75.216 L 56 75.216 L 207.216 272.95 L 63.9 436.783 L 125.266 436.783 L 235.9 310.383 L 332.567 436.783 L 456 436.783 L 298.367 228.367 L 432.367 75.216 L 371.033 75.216 Z M 127.633 110 L 164.101 110 L 383.481 400.065 L 349.5 400.065 Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Автоматизация AGILE A/B-тестов через Analytics Toolkit API on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fanalytics-toolkit-api%2f&amp;title=%d0%90%d0%b2%d1%82%d0%be%d0%bc%d0%b0%d1%82%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f%20AGILE%20A%2fB-%d1%82%d0%b5%d1%81%d1%82%d0%be%d0%b2%20%d1%87%d0%b5%d1%80%d0%b5%d0%b7%20Analytics%20Toolkit%20API&amp;summary=%d0%90%d0%b2%d1%82%d0%be%d0%bc%d0%b0%d1%82%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f%20AGILE%20A%2fB-%d1%82%d0%b5%d1%81%d1%82%d0%be%d0%b2%20%d1%87%d0%b5%d1%80%d0%b5%d0%b7%20Analytics%20Toolkit%20API&amp;source=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fanalytics-toolkit-api%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Автоматизация AGILE A/B-тестов через Analytics Toolkit API on facebook"
+            href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fanalytics-toolkit-api%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-106.468,0l0,-192.915l66.6,0l12.672,-82.621l-79.272,0l0,-53.617c0,-22.603 11.073,-44.636 46.58,-44.636l36.042,0l0,-70.34c0,0 -32.71,-5.582 -63.982,-5.582c-65.288,0 -107.96,39.569 -107.96,111.204l0,62.971l-72.573,0l0,82.621l72.573,0l0,192.915l-191.104,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Автоматизация AGILE A/B-тестов через Analytics Toolkit API on telegram"
+            href="https://telegram.me/share/url?text=%d0%90%d0%b2%d1%82%d0%be%d0%bc%d0%b0%d1%82%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d1%8f%20AGILE%20A%2fB-%d1%82%d0%b5%d1%81%d1%82%d0%be%d0%b2%20%d1%87%d0%b5%d1%80%d0%b5%d0%b7%20Analytics%20Toolkit%20API&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fru%2fposts%2fanalytics-toolkit-api%2f">
+            <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
+            </svg>
+        </a>
+    </li>
+</ul>
+
+  </footer><div id="disqus_thread"></div>
+<script>
+	
+    var disqus_config = function () {
+    this.page.url = 'https:\/\/npodlozhniy.github.io\/ru\/posts\/analytics-toolkit-api\/';  
+    this.page.identifier = ''; 
+	this.language = document.documentElement.lang; 
+	};
+ 
+    (function() { 
+    var d = document, s = d.createElement('script');
+    s.src = 'https://https-npodlozhniy-github-io-2.disqus.com/embed.js';
+    s.setAttribute('data-timestamp', +new Date());
+    (d.head || d.body).appendChild(s);
+    })();
+	
+    document.addEventListener('theme-change', function(e) { 
+		if (document.readyState == 'complete') {
+			DISQUS.reset({ reload: true, config: disqus_config });
+		}
+	});
+
+</script>
+<noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://npodlozhniy.github.io/ru/">Подложный Никита</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+<script>
+    new MutationObserver(function () {
+        document.dispatchEvent(new Event('theme-change'));
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        
+        let menuScrollTimeout;
+        menu.addEventListener("scroll", function () {
+            clearTimeout(menuScrollTimeout);
+            menuScrollTimeout = setTimeout(function () {
+                localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+            }, 150);
+        }, { passive: true });
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            var id = this.getAttribute("href").substr(1);
+            const target = document.querySelector(`[id='${decodeURIComponent(id)}']`);
+            
+            if (!target) {
+                return;
+            }
+            e.preventDefault();
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                target.scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                target.scrollIntoView();
+            }
+            
+            
+            if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
+                target.setAttribute("tabindex", "-1");
+            }
+            target.focus({ preventScroll: true });
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    var scrollTicking = false;
+    
+    window.addEventListener("scroll", function () {
+        if (scrollTicking) {
+            return;
+        }
+        scrollTicking = true;
+        requestAnimationFrame(function () {
+            const scrollThreshold = window.innerHeight;
+            const shown = document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold;
+            toplink.classList.toggle("hidden", !shown);
+            scrollTicking = false;
+        });
+    }, { passive: true });
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = 'копировать';
+
+        function copyingDone() {
+            copybutton.innerHTML = 'скопировано!';
+            setTimeout(() => {
+                copybutton.innerHTML = 'копировать';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>
