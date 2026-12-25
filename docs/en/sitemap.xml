@@ -2,22 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://npodlozhniy.github.io/tags/bayesian-inference/</loc>
-    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/categories/</loc>
-    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
-    <xhtml:link
-                rel="alternate"
-                hreflang="ru-RU"
-                href="https://npodlozhniy.github.io/ru/categories/"
-                />
-    <xhtml:link
-                rel="alternate"
-                hreflang="en-GB"
-                href="https://npodlozhniy.github.io/categories/"
-                />
-  </url><url>
     <loc>https://npodlozhniy.github.io/</loc>
     <lastmod>2026-10-13T00:00:00+00:00</lastmod>
     <xhtml:link
@@ -30,9 +14,6 @@
                 hreflang="en-GB"
                 href="https://npodlozhniy.github.io/"
                 />
-  </url><url>
-    <loc>https://npodlozhniy.github.io/categories/posts/</loc>
-    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/posts/</loc>
     <lastmod>2026-10-13T00:00:00+00:00</lastmod>
@@ -50,59 +31,16 @@
     <loc>https://npodlozhniy.github.io/posts/small-segments/</loc>
     <lastmod>2026-10-13T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://npodlozhniy.github.io/tags/small-samples/</loc>
-    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/statistics/</loc>
-    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/</loc>
-    <lastmod>2026-10-13T00:00:00+00:00</lastmod>
-    <xhtml:link
-                rel="alternate"
-                hreflang="ru-RU"
-                href="https://npodlozhniy.github.io/ru/tags/"
-                />
-    <xhtml:link
-                rel="alternate"
-                hreflang="en-GB"
-                href="https://npodlozhniy.github.io/tags/"
-                />
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/ab-testing/</loc>
-    <lastmod>2026-06-16T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://npodlozhniy.github.io/posts/analytics-toolkit-api/</loc>
-    <lastmod>2026-06-16T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/experimentation-platform/</loc>
-    <lastmod>2026-06-16T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/sequential-testing/</loc>
     <lastmod>2026-06-16T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/posts/bi-significance/</loc>
     <lastmod>2026-02-24T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://npodlozhniy.github.io/tags/bi/</loc>
-    <lastmod>2026-02-24T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/hypothesis-testing/</loc>
-    <lastmod>2026-02-24T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/sample-size/</loc>
-    <lastmod>2025-12-11T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://npodlozhniy.github.io/posts/non-inferiority-test/</loc>
     <lastmod>2025-12-11T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/posts/bayesian-test/</loc>
-    <lastmod>2025-11-30T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/monte-carlo/</loc>
-    <lastmod>2025-11-30T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/pymc/</loc>
     <lastmod>2025-11-30T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/posts/sequential-testing/</loc>
@@ -114,12 +52,6 @@
     <loc>https://npodlozhniy.github.io/posts/linearization/</loc>
     <lastmod>2024-10-01T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://npodlozhniy.github.io/tags/ratio-metrics/</loc>
-    <lastmod>2024-10-01T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/variance-reduction/</loc>
-    <lastmod>2024-10-01T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://npodlozhniy.github.io/posts/maturing-conversions/</loc>
     <lastmod>2024-08-20T00:00:00+00:00</lastmod>
   </url><url>
@@ -128,9 +60,6 @@
   </url><url>
     <loc>https://npodlozhniy.github.io/posts/dunnett-correction/</loc>
     <lastmod>2024-07-28T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/cuped/</loc>
-    <lastmod>2024-04-18T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/posts/cuped/</loc>
     <lastmod>2024-04-18T00:00:00+00:00</lastmod>
@@ -144,22 +73,10 @@
     <loc>https://npodlozhniy.github.io/posts/ab-salts/</loc>
     <lastmod>2022-09-13T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://npodlozhniy.github.io/tags/traffic-splitting/</loc>
-    <lastmod>2022-09-13T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/bootstrap/</loc>
-    <lastmod>2022-08-16T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://npodlozhniy.github.io/posts/bootstrap/</loc>
     <lastmod>2022-08-16T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://npodlozhniy.github.io/tags/bucketing/</loc>
-    <lastmod>2022-08-16T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://npodlozhniy.github.io/posts/bucketing/</loc>
-    <lastmod>2022-08-16T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://npodlozhniy.github.io/tags/non-parametric/</loc>
     <lastmod>2022-08-16T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://npodlozhniy.github.io/archives/</loc>
@@ -172,30 +89,6 @@
                 rel="alternate"
                 hreflang="en-GB"
                 href="https://npodlozhniy.github.io/archives/"
-                />
-  </url><url>
-    <loc>https://npodlozhniy.github.io/search/</loc>
-    <xhtml:link
-                rel="alternate"
-                hreflang="ru-RU"
-                href="https://npodlozhniy.github.io/ru/search/"
-                />
-    <xhtml:link
-                rel="alternate"
-                hreflang="en-GB"
-                href="https://npodlozhniy.github.io/search/"
-                />
-  </url><url>
-    <loc>https://npodlozhniy.github.io/social/</loc>
-    <xhtml:link
-                rel="alternate"
-                hreflang="ru-RU"
-                href="https://npodlozhniy.github.io/ru/social/"
-                />
-    <xhtml:link
-                rel="alternate"
-                hreflang="en-GB"
-                href="https://npodlozhniy.github.io/social/"
                 />
   </url>
 </urlset>
