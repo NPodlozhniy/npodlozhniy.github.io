@@ -1,0 +1,13 @@
+{{- /*
+  Fire a `theme-change` event whenever the light/dark theme switches, so the
+  Disqus embed (layouts/_partials/comments.html) can reload in matching colours.
+  PaperMod stores the theme in <html data-theme="...">; observing that attribute
+  fires after the theme's own toggle handler, regardless of script order.
+*/ -}}
+{{- if not site.Params.disableThemeToggle }}
+<script>
+    new MutationObserver(function () {
+        document.dispatchEvent(new Event('theme-change'));
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+{{- end }}

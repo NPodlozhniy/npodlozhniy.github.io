@@ -4,136 +4,121 @@
     <title>Tags on Nikita Podlozhniy</title>
     <link>https://npodlozhniy.github.io/tags/</link>
     <description>Recent content in Tags on Nikita Podlozhniy</description>
-    <generator>Hugo -- gohugo.io</generator>
+    <generator>Hugo</generator>
     <language>en-GB</language>
-    <lastBuildDate>Thu, 11 Dec 2025 00:00:00 +0000</lastBuildDate><atom:link href="https://npodlozhniy.github.io/tags/index.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Thu, 11 Dec 2025 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://npodlozhniy.github.io/tags/index.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Ab-Testing</title>
+      <title>ab-testing</title>
       <link>https://npodlozhniy.github.io/tags/ab-testing/</link>
       <pubDate>Thu, 11 Dec 2025 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/ab-testing/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Hypothesis-Testing</title>
+      <title>hypothesis-testing</title>
       <link>https://npodlozhniy.github.io/tags/hypothesis-testing/</link>
       <pubDate>Thu, 11 Dec 2025 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/hypothesis-testing/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Sample-Size</title>
+      <title>sample-size</title>
       <link>https://npodlozhniy.github.io/tags/sample-size/</link>
       <pubDate>Thu, 11 Dec 2025 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/sample-size/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Bayesian-Inference</title>
+      <title>bayesian-inference</title>
       <link>https://npodlozhniy.github.io/tags/bayesian-inference/</link>
       <pubDate>Sun, 30 Nov 2025 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/bayesian-inference/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Monte-Carlo</title>
+      <title>monte-carlo</title>
       <link>https://npodlozhniy.github.io/tags/monte-carlo/</link>
       <pubDate>Sun, 30 Nov 2025 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/monte-carlo/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Pymc</title>
+      <title>pymc</title>
       <link>https://npodlozhniy.github.io/tags/pymc/</link>
       <pubDate>Sun, 30 Nov 2025 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/pymc/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Sequential-Testing</title>
+      <title>sequential-testing</title>
       <link>https://npodlozhniy.github.io/tags/sequential-testing/</link>
       <pubDate>Sun, 30 Nov 2025 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/sequential-testing/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Ratio-Metrics</title>
+      <title>ratio-metrics</title>
       <link>https://npodlozhniy.github.io/tags/ratio-metrics/</link>
       <pubDate>Tue, 01 Oct 2024 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/ratio-metrics/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Statistics</title>
+      <title>statistics</title>
       <link>https://npodlozhniy.github.io/tags/statistics/</link>
       <pubDate>Tue, 01 Oct 2024 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/statistics/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Variance-Reduction</title>
+      <title>variance-reduction</title>
       <link>https://npodlozhniy.github.io/tags/variance-reduction/</link>
       <pubDate>Tue, 01 Oct 2024 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/variance-reduction/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Cuped</title>
+      <title>cuped</title>
       <link>https://npodlozhniy.github.io/tags/cuped/</link>
       <pubDate>Thu, 18 Apr 2024 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/cuped/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Experimentation-Platform</title>
+      <title>experimentation-platform</title>
       <link>https://npodlozhniy.github.io/tags/experimentation-platform/</link>
       <pubDate>Tue, 13 Sep 2022 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/experimentation-platform/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Traffic-Splitting</title>
+      <title>traffic-splitting</title>
       <link>https://npodlozhniy.github.io/tags/traffic-splitting/</link>
       <pubDate>Tue, 13 Sep 2022 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/traffic-splitting/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Bootstrap</title>
+      <title>bootstrap</title>
       <link>https://npodlozhniy.github.io/tags/bootstrap/</link>
       <pubDate>Tue, 16 Aug 2022 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/bootstrap/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Bucketing</title>
+      <title>bucketing</title>
       <link>https://npodlozhniy.github.io/tags/bucketing/</link>
       <pubDate>Tue, 16 Aug 2022 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/bucketing/</guid>
       <description></description>
     </item>
-    
     <item>
-      <title>Non-Parametric</title>
+      <title>non-parametric</title>
       <link>https://npodlozhniy.github.io/tags/non-parametric/</link>
       <pubDate>Tue, 16 Aug 2022 00:00:00 +0000</pubDate>
       <guid>https://npodlozhniy.github.io/tags/non-parametric/</guid>
       <description></description>
     </item>
-    
   </channel>
 </rss>

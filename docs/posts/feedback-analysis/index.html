@@ -1,12 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" dir="auto">
+<html lang="en" dir="auto" data-theme="dark">
 
 <head><meta charset="utf-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <title>Customer Feedback Analysis in Python | Nikita Podlozhniy</title>
-<meta name="keywords" content="">
 <meta name="description" content="
 Background
 Every company has always taken pride in providing excellent customer service, therefore it&rsquo;s crucial as part of ongoing improvements for product to collect and analyse feedback after each customer interaction on support channels
@@ -14,14 +12,11 @@ A top-notch analyst in Hi-Tech industry should be in capable of handle at least 
 <meta name="author" content="Nikita Podlozhniy">
 <link rel="canonical" href="https://npodlozhniy.github.io/posts/feedback-analysis/">
 <link crossorigin="anonymous" href="/assets/css/stylesheet.css" rel="preload stylesheet" as="style">
-<script defer crossorigin="anonymous" src="/assets/js/highlight.js" onload="hljs.initHighlightingOnLoad();"></script>
 <link rel="icon" href="https://npodlozhniy.github.io/favicons/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://npodlozhniy.github.io/favicons/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://npodlozhniy.github.io/favicons/favicon-32x32.png">
 <link rel="apple-touch-icon" href="https://npodlozhniy.github.io/favicons/apple-touch-icon.png">
-<link rel="mask-icon" href="https://npodlozhniy.github.io/safari-pinned-tab.svg">
 <meta name="theme-color" content="#2e2e33">
-<meta name="msapplication-TileColor" content="#2e2e33">
 <link rel="alternate" hreflang="en" href="https://npodlozhniy.github.io/posts/feedback-analysis/">
 <noscript>
     <style>
@@ -32,6 +27,12 @@ A top-notch analyst in Hi-Tech industry should be in capable of handle at least 
 
     </style>
 </noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "light") {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
@@ -61,22 +62,21 @@ A top-notch analyst in Hi-Tech industry should be in capable of handle at least 
           gtag('js', new Date());
           gtag('config', 'G-ESWD18X008');
         }
-      </script><meta property="og:title" content="Customer Feedback Analysis in Python" />
-<meta property="og:description" content="
-Background
-Every company has always taken pride in providing excellent customer service, therefore it&rsquo;s crucial as part of ongoing improvements for product to collect and analyse feedback after each customer interaction on support channels
-A top-notch analyst in Hi-Tech industry should be in capable of handle at least base feedback analysis quickly and efficiently and going through this article you will be introduced with the necessary concepts and eventually given the base guide on how to unlock the true power of text data" />
-<meta property="og:type" content="article" />
-<meta property="og:url" content="https://npodlozhniy.github.io/posts/feedback-analysis/" /><meta property="article:section" content="posts" />
-<meta property="article:published_time" content="2023-10-29T00:00:00+00:00" />
-<meta property="article:modified_time" content="2023-10-29T00:00:00+00:00" />
+      </script><meta property="og:url" content="https://npodlozhniy.github.io/posts/feedback-analysis/">
+  <meta property="og:site_name" content="Nikita Podlozhniy">
+  <meta property="og:title" content="Customer Feedback Analysis in Python">
+  <meta property="og:description" content="Background Every company has always taken pride in providing excellent customer service, therefore it’s crucial as part of ongoing improvements for product to collect and analyse feedback after each customer interaction on support channels
+A top-notch analyst in Hi-Tech industry should be in capable of handle at least base feedback analysis quickly and efficiently and going through this article you will be introduced with the necessary concepts and eventually given the base guide on how to unlock the true power of text data">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2023-10-29T00:00:00+00:00">
+    <meta property="article:modified_time" content="2023-10-29T00:00:00+00:00">
 
-<meta name="twitter:card" content="summary"/>
-<meta name="twitter:title" content="Customer Feedback Analysis in Python"/>
-<meta name="twitter:description" content="
-Background
-Every company has always taken pride in providing excellent customer service, therefore it&rsquo;s crucial as part of ongoing improvements for product to collect and analyse feedback after each customer interaction on support channels
-A top-notch analyst in Hi-Tech industry should be in capable of handle at least base feedback analysis quickly and efficiently and going through this article you will be introduced with the necessary concepts and eventually given the base guide on how to unlock the true power of text data"/>
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Customer Feedback Analysis in Python">
+  <meta name="twitter:description" content="Background Every company has always taken pride in providing excellent customer service, therefore it’s crucial as part of ongoing improvements for product to collect and analyse feedback after each customer interaction on support channels
+A top-notch analyst in Hi-Tech industry should be in capable of handle at least base feedback analysis quickly and efficiently and going through this article you will be introduced with the necessary concepts and eventually given the base guide on how to unlock the true power of text data">
 
 
 <script type="application/ld+json">
@@ -133,27 +133,19 @@ A top-notch analyst in Hi-Tech industry should be in capable of handle at least 
 }
 </script>
 </head>
-
-<body class=" dark" id="top">
-<script>
-    if (localStorage.getItem("pref-theme") === "light") {
-        document.body.classList.remove('dark')
-    }
-
-</script>
-
-<header class="header">
-    <nav class="nav">
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
         <div class="logo">
             <a href="https://npodlozhniy.github.io/" accesskey="h" title="Nikita Podlozhniy (Alt + H)">Nikita Podlozhniy</a>
             <div class="logo-switches">
-                <button id="theme-toggle" accesskey="t" title="(Alt + T)">
-                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round">
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                     </svg>
-                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round">
                         <circle cx="12" cy="12" r="5"></circle>
@@ -166,16 +158,16 @@ A top-notch analyst in Hi-Tech industry should be in capable of handle at least 
                         <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
                         <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
                     </svg>
-                </button>
-                <ul class="lang-switch"><li>|</li>
-                    <li>
-                        <a href="https://npodlozhniy.github.io/ru/" title="Russian"
-                            aria-label=":ru:">Ru</a>
-                    </li>
-                </ul>
+                </button><span class="nav-sep">|</span>
+                    <ul class="lang-menu">
+                        <li>
+                            <a href="https://npodlozhniy.github.io/ru/" title="Russian"
+                                aria-label=":ru:">Ru</a>
+                        </li>
+                    </ul>
             </div>
         </div>
-        <ul id="menu">
+        <ul id="menu" class="menu">
             <li>
                 <a href="https://npodlozhniy.github.io/" title="Home">
                     <span>Home</span>
@@ -203,65 +195,76 @@ A top-notch analyst in Hi-Tech industry should be in capable of handle at least 
 
 <article class="post-single">
   <header class="post-header">
-    <div class="breadcrumbs"><a href="https://npodlozhniy.github.io/">Home</a>&nbsp;»&nbsp;<a href="https://npodlozhniy.github.io/posts/">Posts</a></div>
-    <h1 class="post-title">
+    <nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <a href="/posts/">Posts</a>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
+        <polyline points="9 18 15 12 9 6"></polyline>
+    </svg>
+</nav>
+    <h1 class="post-title entry-hint-parent">
       Customer Feedback Analysis in Python
     </h1>
-    <div class="post-meta"><span title='2023-10-29 00:00:00 +0000 UTC'>October 29, 2023</span>&nbsp;·&nbsp;30 min&nbsp;·&nbsp;Nikita Podlozhniy
+    <div class="post-meta">
+
+<span title='2023-10-29T00:00:00+00:00'>October 29, 2023</span>&nbsp;·&nbsp;<span>30 min</span>&nbsp;·&nbsp;<span>Nikita Podlozhniy</span>
 
 </div>
-  </header> <div class="toc">
-    <details  open>
-        <summary accesskey="c" title="(Alt + C)">
-            <span class="details">Table of Contents</span>
-        </summary>
+  </header> <details class="toc"  open>
+    <summary accesskey="c" title="(Alt + C)">
+        <span class="title">Table of Contents</span>
+    </summary>
 
-        <div class="inner"><ul>
-                <li>
-                    <a href="#background" aria-label="Background">Background</a><ul>
-                        
-                <li>
-                    <a href="#prerequisites" aria-label="Prerequisites">Prerequisites</a></li>
-                <li>
-                    <a href="#methodology" aria-label="Methodology">Methodology</a></li></ul>
-                </li>
-                <li>
-                    <a href="#analysis-process" aria-label="Analysis Process">Analysis Process</a><ul>
-                        
-                <li>
-                    <a href="#data-mining" aria-label="Data Mining">Data Mining</a><ul>
-                        
-                <li>
-                    <a href="#basic-eda" aria-label="Basic EDA">Basic EDA</a></li>
-                <li>
-                    <a href="#text-cleaning" aria-label="Text cleaning">Text cleaning</a></li>
-                <li>
-                    <a href="#words-frequency" aria-label="Words Frequency">Words Frequency</a></li>
-                <li>
-                    <a href="#unsupervised-tf-idf" aria-label="Unsupervised TF-IDF">Unsupervised TF-IDF</a></li></ul>
-                </li>
-                <li>
-                    <a href="#sentiment-analysis" aria-label="Sentiment Analysis">Sentiment Analysis</a><ul>
-                        
-                <li>
-                    <a href="#custom-regression-model" aria-label="Custom Regression Model">Custom Regression Model</a></li>
-                <li>
-                    <a href="#pretrained-neural-network" aria-label="Pretrained neural network">Pretrained neural network</a></li></ul>
-                </li>
-                <li>
-                    <a href="#topic-modelling" aria-label="Topic Modelling">Topic Modelling</a></li></ul>
-                </li>
-                <li>
-                    <a href="#conclusion" aria-label="Conclusion">Conclusion</a></li>
-                <li>
-                    <a href="#additional-information" aria-label="Additional Information">Additional Information</a>
-                </li>
-            </ul>
-        </div>
-    </details>
-</div>
+    <div class="inner"><ul>
+            <li>
+                <a href="#background" aria-label="Background">Background</a><ul>
+                    
+            <li>
+                <a href="#prerequisites" aria-label="Prerequisites">Prerequisites</a></li>
+            <li>
+                <a href="#methodology" aria-label="Methodology">Methodology</a></li></ul>
+            </li>
+            <li>
+                <a href="#analysis-process" aria-label="Analysis Process">Analysis Process</a><ul>
+                    
+            <li>
+                <a href="#data-mining" aria-label="Data Mining">Data Mining</a><ul>
+                    
+            <li>
+                <a href="#basic-eda" aria-label="Basic EDA">Basic EDA</a></li>
+            <li>
+                <a href="#text-cleaning" aria-label="Text cleaning">Text cleaning</a></li>
+            <li>
+                <a href="#words-frequency" aria-label="Words Frequency">Words Frequency</a></li>
+            <li>
+                <a href="#unsupervised-tf-idf" aria-label="Unsupervised TF-IDF">Unsupervised TF-IDF</a></li></ul>
+            </li>
+            <li>
+                <a href="#sentiment-analysis" aria-label="Sentiment Analysis">Sentiment Analysis</a><ul>
+                    
+            <li>
+                <a href="#custom-regression-model" aria-label="Custom Regression Model">Custom Regression Model</a></li>
+            <li>
+                <a href="#pretrained-neural-network" aria-label="Pretrained neural network">Pretrained neural network</a></li></ul>
+            </li>
+            <li>
+                <a href="#topic-modelling" aria-label="Topic Modelling">Topic Modelling</a></li></ul>
+            </li>
+            <li>
+                <a href="#conclusion" aria-label="Conclusion">Conclusion</a></li>
+            <li>
+                <a href="#additional-information" aria-label="Additional Information">Additional Information</a>
+            </li>
+        </ul>
+    </div>
+</details>
 
-  <div class="post-content"><!-- comment it out
+  <div class="post-content md-content"><!-- comment it out
 <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script>
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
@@ -527,14 +530,12 @@ Name: comments, dtype: object
 <summary>Code</summary>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>make_word_cloud(frequent_ngrams(X_train[<span style="color:#e6db74">&#34;stem_text&#34;</span>], <span style="color:#ae81ff">1</span>))
 </span></span></code></pre></div></details>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-10-output-1.png" alt=""  />
-</p>
+<p><img decoding="async" height="391" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-10-output-1.png" width="683"></p>
 <details>
 <summary>Code</summary>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>make_word_cloud(frequent_ngrams(X_train[<span style="color:#e6db74">&#34;lemma_text&#34;</span>], <span style="color:#ae81ff">1</span>))
 </span></span></code></pre></div></details>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-11-output-1.png" alt=""  />
-</p>
+<p><img decoding="async" height="391" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-11-output-1.png" width="683"></p>
 <p>Well, at first glance it looks like both tokenizers work very similarly, one noticeable difference is that stemmer treats word pairs like <code>help</code> and <code>helpful</code> or <code>quick</code> and <code>quickly</code> as one token and actually it might be wrong, imagine if we encounter <code>helpful</code> more in positive sentence and <code>help</code> in negative, then they shouldn&rsquo;t be united</p>
 <details>
 <summary>Code</summary>
@@ -554,27 +555,23 @@ for `helpful` average sentiment score = 0.95
 <summary>Code</summary>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>make_word_cloud(frequent_ngrams(X_train<span style="color:#f92672">.</span>loc[y_train <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0</span>, <span style="color:#e6db74">&#34;lemma_text&#34;</span>], <span style="color:#ae81ff">1</span>))
 </span></span></code></pre></div></details>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-13-output-1.png" alt=""  />
-</p>
+<p><img decoding="async" height="391" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-13-output-1.png" width="683"></p>
 <details>
 <summary>Code</summary>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>make_word_cloud(frequent_ngrams(X_train<span style="color:#f92672">.</span>loc[y_train <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>, <span style="color:#e6db74">&#34;lemma_text&#34;</span>], <span style="color:#ae81ff">1</span>))
 </span></span></code></pre></div></details>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-14-output-1.png" alt=""  />
-</p>
+<p><img decoding="async" height="391" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-14-output-1.png" width="683"></p>
 <p>Good news, they are very different in essence, in positive reviews customers use gratitude words more like <code>thank</code> and <code>helpful</code> on the other hand in negative sentences customer highlight that the <code>issue</code> <code>still</code> <code>not</code> <code>resolved</code>. In addition it might be useful to take a look at popular collocations</p>
 <details>
 <summary>Code</summary>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>make_word_cloud(frequent_ngrams(X_train<span style="color:#f92672">.</span>loc[y_train <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>, <span style="color:#e6db74">&#34;lemma_text&#34;</span>], <span style="color:#ae81ff">2</span>))
 </span></span></code></pre></div></details>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-15-output-1.png" alt=""  />
-</p>
+<p><img decoding="async" height="391" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-15-output-1.png" width="683"></p>
 <details>
 <summary>Code</summary>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>make_word_cloud(frequent_ngrams(X_train<span style="color:#f92672">.</span>loc[y_train <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">0</span>, <span style="color:#e6db74">&#34;lemma_text&#34;</span>], <span style="color:#ae81ff">3</span>))
 </span></span></code></pre></div></details>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-16-output-1.png" alt=""  />
-</p>
+<p><img decoding="async" height="391" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-16-output-1.png" width="683"></p>
 <p>N-grams appear to be very informative:</p>
 <ul>
 <li>in positive sentences, based on bigrams, customers say that the <code>response</code> was <code>quick</code>, <code>problem</code> was <code>solved</code> and the support was <code>very helpful</code></li>
@@ -620,8 +617,7 @@ for `helpful` average sentiment score = 0.95
 </span></span><span style="display:flex"><span>plt<span style="color:#f92672">.</span>title(<span style="color:#e6db74">&#39;K-Means Clusterization&#39;</span>)
 </span></span><span style="display:flex"><span>plt<span style="color:#f92672">.</span>show()
 </span></span></code></pre></div></details>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-17-output-1.png" alt=""  />
-</p>
+<p><img decoding="async" height="391" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-17-output-1.png" width="779"></p>
 <p>From the chart is clear that the larger number of features doesn&rsquo;t lead to the Accuracy increase, from the principal of maximum Accuracy the optimal number of features might be 69 for example, let&rsquo;s fix it and track which features the model decided to consider</p>
 <details>
 <summary>Code</summary>
@@ -902,8 +898,7 @@ weighted avg       0.89      0.89      0.89       276
 </span></span><span style="display:flex"><span>
 </span></span><span style="display:flex"><span>shap<span style="color:#f92672">.</span>plots<span style="color:#f92672">.</span>beeswarm(shap_values, max_display<span style="color:#f92672">=</span><span style="color:#ae81ff">30</span>, plot_size<span style="color:#f92672">=</span>(<span style="color:#ae81ff">12</span>, <span style="color:#ae81ff">8</span>))
 </span></span></code></pre></div></details>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-28-output-1.png" alt=""  />
-</p>
+<p><img decoding="async" height="487" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-28-output-1.png" width="835"></p>
 <p>Well, the results almost don&rsquo;t reveal any new pattens:</p>
 <ul>
 <li>clients like quick and clear answered questions, they are thankful for fast and friendly support and of course solved problem is everything</li>
@@ -935,8 +930,7 @@ sonja 826 943 190
 <pre><code>Negative
 Text: my email account is still not connected and it does not work. tried a couple of times to reconnect
 </code></pre>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-30-output-2.png" alt=""  />
-</p>
+<p><img decoding="async" height="256" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-30-output-2.png" width="1130"></p>
 <details>
 <summary>Code</summary>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>idx <span style="color:#f92672">=</span> <span style="color:#ae81ff">242</span>
@@ -952,8 +946,7 @@ Text: my email account is still not connected and it does not work. tried a coup
 <pre><code>Positive
 Text: Fast answer and a perfect answer because the function I was looking for was in Pleo :D
 </code></pre>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-31-output-2.png" alt=""  />
-</p>
+<p><img decoding="async" height="256" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-31-output-2.png" width="1134"></p>
 <details>
 <summary>Code</summary>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;tab-size:4;-webkit-text-size-adjust:none"><code class="language-python" data-lang="python"><span style="display:flex"><span>idx <span style="color:#f92672">=</span> <span style="color:#ae81ff">826</span>
@@ -969,8 +962,7 @@ Text: Fast answer and a perfect answer because the function I was looking for wa
 <pre><code>Positive
 Text: Quick and thorough answer by support agent Sonja!
 </code></pre>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-32-output-2.png" alt=""  />
-</p>
+<p><img decoding="async" height="256" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-32-output-2.png" width="1130"></p>
 <p>From several examples it comes that:</p>
 <ul>
 <li><code>account</code> word usually means a general problem with account</li>
@@ -5906,8 +5898,7 @@ function _output_onmouseover_tlgfrsmwqcykupamtzmr(i, el) {
 </span></span><span style="display:flex"><span>    <span style="color:#75715e"># order=shap.Explanation.argsort,</span>
 </span></span><span style="display:flex"><span>)
 </span></span></code></pre></div></details>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-36-output-1.png" alt=""  />
-</p>
+<p><img decoding="async" height="401" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-36-output-1.png" width="634"></p>
 <p>The shap library is a very powerful tool to analyze text data, the logic which is hidden by many layers of the neural network might be easily and explicitly reflected, just wait</p>
 <p>Given that the model isn&rsquo;t very precise, there isn&rsquo;t much sense in detailed analysis of its work, let&rsquo;s go to the next step and keep in mind that the neural network altogether with shap is a very convenient tool to analyze texts in case of large datasets</p>
 <h3 id="topic-modelling">Topic Modelling<a hidden class="anchor" aria-hidden="true" href="#topic-modelling">#</a></h3>
@@ -5958,8 +5949,7 @@ Topic Num = 7 Coherence = -5.01
 </span></span><span style="display:flex"><span>plt<span style="color:#f92672">.</span>xlabel(<span style="color:#e6db74">&#34;Topics Num&#34;</span>)
 </span></span><span style="display:flex"><span>plt<span style="color:#f92672">.</span>show()
 </span></span></code></pre></div></details>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-39-output-1.png" alt=""  />
-</p>
+<p><img decoding="async" height="282" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-39-output-1.png" width="397"></p>
 <p>Well, let&rsquo;s build the model for 3 topics then as it provides the highest value of coherence</p>
 <details>
 <summary>Code</summary>
@@ -6045,8 +6035,7 @@ $$<details>
 </span></span><span style="display:flex"><span>plt<span style="color:#f92672">.</span>axis(<span style="color:#e6db74">&#34;off&#34;</span>)
 </span></span><span style="display:flex"><span>plt<span style="color:#f92672">.</span>show()
 </span></span></code></pre></div></details>
-<p><img loading="lazy" src="PleoText_files/figure-markdown_strict/cell-43-output-1.png" alt=""  />
-</p>
+<p><img decoding="async" height="391" loading="lazy" src="/posts/feedback-analysis/PleoText_files/figure-markdown_strict/cell-43-output-1.png" width="683"></p>
 <p>The three extracted theme makes sense at first glance:</p>
 <ul>
 <li><span style="color: #FFFF00">Yellow</span> general one with the feedback from customers whose issue was not solved</li>
@@ -6181,36 +6170,44 @@ figured it out myself before anyone got back to me
     <ul class="post-tags">
     </ul>
 
-<div class="share-buttons">
-    <a target="_blank" rel="noopener noreferrer" aria-label="share Customer Feedback Analysis in Python on twitter"
-        href="https://twitter.com/intent/tweet/?text=Customer%20Feedback%20Analysis%20in%20Python&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2ffeedback-analysis%2f&amp;hashtags=">
-        <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
-            <path
-                d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-253.927,424.544c135.939,0 210.268,-112.643 210.268,-210.268c0,-3.218 0,-6.437 -0.153,-9.502c14.406,-10.421 26.973,-23.448 36.935,-38.314c-13.18,5.824 -27.433,9.809 -42.452,11.648c15.326,-9.196 26.973,-23.602 32.49,-40.92c-14.252,8.429 -30.038,14.56 -46.896,17.931c-13.487,-14.406 -32.644,-23.295 -53.946,-23.295c-40.767,0 -73.87,33.104 -73.87,73.87c0,5.824 0.613,11.494 1.992,16.858c-61.456,-3.065 -115.862,-32.49 -152.337,-77.241c-6.284,10.881 -9.962,23.601 -9.962,37.088c0,25.594 13.027,48.276 32.95,61.456c-12.107,-0.307 -23.448,-3.678 -33.41,-9.196l0,0.92c0,35.862 25.441,65.594 59.311,72.49c-6.13,1.686 -12.72,2.606 -19.464,2.606c-4.751,0 -9.348,-0.46 -13.946,-1.38c9.349,29.426 36.628,50.728 68.965,51.341c-25.287,19.771 -57.164,31.571 -91.8,31.571c-5.977,0 -11.801,-0.306 -17.625,-1.073c32.337,21.15 71.264,33.41 112.95,33.41Z" />
-        </svg>
-    </a>
-    <a target="_blank" rel="noopener noreferrer" aria-label="share Customer Feedback Analysis in Python on linkedin"
-        href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2ffeedback-analysis%2f&amp;title=Customer%20Feedback%20Analysis%20in%20Python&amp;summary=Customer%20Feedback%20Analysis%20in%20Python&amp;source=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2ffeedback-analysis%2f">
-        <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
-            <path
-                d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
-        </svg>
-    </a>
-    <a target="_blank" rel="noopener noreferrer" aria-label="share Customer Feedback Analysis in Python on facebook"
-        href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2ffeedback-analysis%2f">
-        <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
-            <path
-                d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-106.468,0l0,-192.915l66.6,0l12.672,-82.621l-79.272,0l0,-53.617c0,-22.603 11.073,-44.636 46.58,-44.636l36.042,0l0,-70.34c0,0 -32.71,-5.582 -63.982,-5.582c-65.288,0 -107.96,39.569 -107.96,111.204l0,62.971l-72.573,0l0,82.621l72.573,0l0,192.915l-191.104,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Z" />
-        </svg>
-    </a>
-    <a target="_blank" rel="noopener noreferrer" aria-label="share Customer Feedback Analysis in Python on telegram"
-        href="https://telegram.me/share/url?text=Customer%20Feedback%20Analysis%20in%20Python&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2ffeedback-analysis%2f">
-        <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
-            <path
-                d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
-        </svg>
-    </a>
-</div>
+<ul class="share-buttons">
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Customer Feedback Analysis in Python on x"
+            href="https://x.com/intent/tweet/?text=Customer%20Feedback%20Analysis%20in%20Python&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2ffeedback-analysis%2f&amp;hashtags=">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M512 62.554 L 512 449.446 C 512 483.97 483.97 512 449.446 512 L 62.554 512 C 28.03 512 0 483.97 0 449.446 L 0 62.554 C 0 28.03 28.029 0 62.554 0 L 449.446 0 C 483.971 0 512 28.03 512 62.554 Z M 269.951 190.75 L 182.567 75.216 L 56 75.216 L 207.216 272.95 L 63.9 436.783 L 125.266 436.783 L 235.9 310.383 L 332.567 436.783 L 456 436.783 L 298.367 228.367 L 432.367 75.216 L 371.033 75.216 Z M 127.633 110 L 164.101 110 L 383.481 400.065 L 349.5 400.065 Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Customer Feedback Analysis in Python on linkedin"
+            href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2ffeedback-analysis%2f&amp;title=Customer%20Feedback%20Analysis%20in%20Python&amp;summary=Customer%20Feedback%20Analysis%20in%20Python&amp;source=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2ffeedback-analysis%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-386.892,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Zm-288.985,423.278l0,-225.717l-75.04,0l0,225.717l75.04,0Zm270.539,0l0,-129.439c0,-69.333 -37.018,-101.586 -86.381,-101.586c-39.804,0 -57.634,21.891 -67.617,37.266l0,-31.958l-75.021,0c0.995,21.181 0,225.717 0,225.717l75.02,0l0,-126.056c0,-6.748 0.486,-13.492 2.474,-18.315c5.414,-13.475 17.767,-27.434 38.494,-27.434c27.135,0 38.007,20.707 38.007,51.037l0,120.768l75.024,0Zm-307.552,-334.556c-25.674,0 -42.448,16.879 -42.448,39.002c0,21.658 16.264,39.002 41.455,39.002l0.484,0c26.165,0 42.452,-17.344 42.452,-39.002c-0.485,-22.092 -16.241,-38.954 -41.943,-39.002Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Customer Feedback Analysis in Python on facebook"
+            href="https://facebook.com/sharer/sharer.php?u=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2ffeedback-analysis%2f">
+            <svg version="1.1" viewBox="0 0 512 512" xml:space="preserve" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M449.446,0c34.525,0 62.554,28.03 62.554,62.554l0,386.892c0,34.524 -28.03,62.554 -62.554,62.554l-106.468,0l0,-192.915l66.6,0l12.672,-82.621l-79.272,0l0,-53.617c0,-22.603 11.073,-44.636 46.58,-44.636l36.042,0l0,-70.34c0,0 -32.71,-5.582 -63.982,-5.582c-65.288,0 -107.96,39.569 -107.96,111.204l0,62.971l-72.573,0l0,82.621l72.573,0l0,192.915l-191.104,0c-34.524,0 -62.554,-28.03 -62.554,-62.554l0,-386.892c0,-34.524 28.029,-62.554 62.554,-62.554l386.892,0Z" />
+            </svg>
+        </a>
+    </li>
+    <li>
+        <a target="_blank" rel="noopener noreferrer" aria-label="share Customer Feedback Analysis in Python on telegram"
+            href="https://telegram.me/share/url?text=Customer%20Feedback%20Analysis%20in%20Python&amp;url=https%3a%2f%2fnpodlozhniy.github.io%2fposts%2ffeedback-analysis%2f">
+            <svg version="1.1" xml:space="preserve" viewBox="2 2 28 28" height="30px" width="30px" fill="currentColor">
+                <path
+                    d="M26.49,29.86H5.5a3.37,3.37,0,0,1-2.47-1,3.35,3.35,0,0,1-1-2.47V5.48A3.36,3.36,0,0,1,3,3,3.37,3.37,0,0,1,5.5,2h21A3.38,3.38,0,0,1,29,3a3.36,3.36,0,0,1,1,2.46V26.37a3.35,3.35,0,0,1-1,2.47A3.38,3.38,0,0,1,26.49,29.86Zm-5.38-6.71a.79.79,0,0,0,.85-.66L24.73,9.24a.55.55,0,0,0-.18-.46.62.62,0,0,0-.41-.17q-.08,0-16.53,6.11a.59.59,0,0,0-.41.59.57.57,0,0,0,.43.52l4,1.24,1.61,4.83a.62.62,0,0,0,.63.43.56.56,0,0,0,.4-.17L16.54,20l4.09,3A.9.9,0,0,0,21.11,23.15ZM13.8,20.71l-1.21-4q8.72-5.55,8.78-5.55c.15,0,.23,0,.23.16a.18.18,0,0,1,0,.06s-2.51,2.3-7.52,6.8Z" />
+            </svg>
+        </a>
+    </li>
+</ul>
 
   </footer><div id="disqus_thread"></div>
 <script>
@@ -6240,39 +6237,71 @@ figured it out myself before anyone got back to me
     </main>
     
 <footer class="footer">
-    <span>&copy; 2026 <a href="https://npodlozhniy.github.io/">Nikita Podlozhniy</a></span>
+        <span>&copy; 2026 <a href="https://npodlozhniy.github.io/">Nikita Podlozhniy</a></span> · 
+
+    
+    
     <span>
         Powered by
-        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
         <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
     </span>
 </footer>
-<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
-        <path d="M12 6H0l6-6z" />
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
     </svg>
 </a>
+<script>
+    new MutationObserver(function () {
+        document.dispatchEvent(new Event('theme-change'));
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+</script>
+
 
 <script>
-    let menu = document.getElementById('menu')
+    let menu = document.getElementById('menu');
     if (menu) {
-        menu.scrollLeft = localStorage.getItem("menu-scroll-position");
-        menu.onscroll = function () {
-            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
         }
+        
+        
+        let menuScrollTimeout;
+        menu.addEventListener("scroll", function () {
+            clearTimeout(menuScrollTimeout);
+            menuScrollTimeout = setTimeout(function () {
+                localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+            }, 150);
+        }, { passive: true });
     }
 
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener("click", function (e) {
-            e.preventDefault();
             var id = this.getAttribute("href").substr(1);
+            const target = document.querySelector(`[id='${decodeURIComponent(id)}']`);
+            
+            if (!target) {
+                return;
+            }
+            e.preventDefault();
             if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                target.scrollIntoView({
                     behavior: "smooth"
                 });
             } else {
-                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+                target.scrollIntoView();
             }
+            
+            
+            if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) {
+                target.setAttribute("tabindex", "-1");
+            }
+            target.focus({ preventScroll: true });
             if (id === "top") {
                 history.replaceState(null, null, " ");
             } else {
@@ -6283,31 +6312,33 @@ figured it out myself before anyone got back to me
 
 </script>
 <script>
-    var mybutton = document.getElementById("top-link");
-    window.onscroll = function () {
-        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
-            mybutton.style.visibility = "visible";
-            mybutton.style.opacity = "1";
-        } else {
-            mybutton.style.visibility = "hidden";
-            mybutton.style.opacity = "0";
+    var toplink = document.getElementById("top-link");
+    var scrollTicking = false;
+    
+    window.addEventListener("scroll", function () {
+        if (scrollTicking) {
+            return;
         }
-    };
+        scrollTicking = true;
+        requestAnimationFrame(function () {
+            const scrollThreshold = window.innerHeight;
+            const shown = document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold;
+            toplink.classList.toggle("hidden", !shown);
+            scrollTicking = false;
+        });
+    }, { passive: true });
 
 </script>
 <script>
     document.getElementById("theme-toggle").addEventListener("click", () => {
-        if (document.body.className.includes("dark")) {
-            document.body.classList.remove('dark');
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
             localStorage.setItem("pref-theme", 'light');
         } else {
-            document.body.classList.add('dark');
+            html.dataset.theme = 'dark';
             localStorage.setItem("pref-theme", 'dark');
         }
-
-		
-		const event = new Event('theme-change');
-		document.dispatchEvent(event)
     })
 
 </script>

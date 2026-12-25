@@ -4,7 +4,8 @@
     <title>Social on Подложный Никита</title>
     <link>https://npodlozhniy.github.io/ru/social/</link>
     <description>Recent content in Social on Подложный Никита</description>
-    <generator>Hugo -- gohugo.io</generator>
-    <language>ru-RU</language><atom:link href="https://npodlozhniy.github.io/ru/social/index.xml" rel="self" type="application/rss+xml" />
+    <generator>Hugo</generator>
+    <language>ru-RU</language>
+    <atom:link href="https://npodlozhniy.github.io/ru/social/index.xml" rel="self" type="application/rss+xml" />
   </channel>
 </rss>

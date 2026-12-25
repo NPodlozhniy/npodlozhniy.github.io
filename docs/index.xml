@@ -4,9 +4,10 @@
     <title>Nikita Podlozhniy</title>
     <link>https://npodlozhniy.github.io/</link>
     <description>Recent content on Nikita Podlozhniy</description>
-    <generator>Hugo -- gohugo.io</generator>
+    <generator>Hugo</generator>
     <language>en-GB</language>
-    <lastBuildDate>Thu, 11 Dec 2025 00:00:00 +0000</lastBuildDate><atom:link href="https://npodlozhniy.github.io/index.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Thu, 11 Dec 2025 00:00:00 +0000</lastBuildDate>
+    <atom:link href="https://npodlozhniy.github.io/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Superiority vs Non-Inferiority Trials in AB Testing</title>
       <link>https://npodlozhniy.github.io/posts/non-inferiority-test/</link>
@@ -14,7 +15,6 @@
       <guid>https://npodlozhniy.github.io/posts/non-inferiority-test/</guid>
       <description>Not every experiment needs to show improvement — sometimes proving you haven&amp;rsquo;t made things worse is enough. A practical guide to non-inferiority trial design.</description>
     </item>
-    
     <item>
       <title>Bayesian A/B Test is NOT immune to peeking</title>
       <link>https://npodlozhniy.github.io/posts/bayesian-test/</link>
@@ -22,7 +22,6 @@
       <guid>https://npodlozhniy.github.io/posts/bayesian-test/</guid>
       <description>Practical guide: PyMC examples, hierarchical models, loss functions, HDI, and safe stopping rules</description>
     </item>
-    
     <item>
       <title>Sequential Testing Guide</title>
       <link>https://npodlozhniy.github.io/posts/sequential-testing/</link>
@@ -30,7 +29,6 @@
       <guid>https://npodlozhniy.github.io/posts/sequential-testing/</guid>
       <description>How GST is often misinterpreted and why its genuine version is way better than AVI?</description>
     </item>
-    
     <item>
       <title>Mastering Homogeneity Hypothesis testing</title>
       <link>https://npodlozhniy.github.io/posts/contingency-test/</link>
@@ -38,7 +36,6 @@
       <guid>https://npodlozhniy.github.io/posts/contingency-test/</guid>
       <description>Why Fisher&amp;rsquo;s Exact test is the relic of the past and Chi-squared is all the way</description>
     </item>
-    
     <item>
       <title>Linearization: Turning Ratio Metrics into Per-User Metrics</title>
       <link>https://npodlozhniy.github.io/posts/linearization/</link>
@@ -46,7 +43,6 @@
       <guid>https://npodlozhniy.github.io/posts/linearization/</guid>
       <description>A simple algebraic transformation that converts ratio metrics into independent per-user values, making T-tests and sensitivity techniques directly applicable</description>
     </item>
-    
     <item>
       <title>Maturing Conversions in AB-experiment</title>
       <link>https://npodlozhniy.github.io/posts/maturing-conversions/</link>
@@ -54,7 +50,6 @@
       <guid>https://npodlozhniy.github.io/posts/maturing-conversions/</guid>
       <description>Why you need to be patient and when cohort-wise approach is a flaw</description>
     </item>
-    
     <item>
       <title>Delta Method for Ratio Metrics in AB Testing</title>
       <link>https://npodlozhniy.github.io/posts/delta-method/</link>
@@ -62,7 +57,6 @@
       <guid>https://npodlozhniy.github.io/posts/delta-method/</guid>
       <description>Correct variance estimation for ratio metrics using the Delta Method — and why naive approaches quietly break your confidence intervals</description>
     </item>
-    
     <item>
       <title>Dunnett&#39;s Correction for ABC testing</title>
       <link>https://npodlozhniy.github.io/posts/dunnett-correction/</link>
@@ -70,7 +64,6 @@
       <guid>https://npodlozhniy.github.io/posts/dunnett-correction/</guid>
       <description>Improve your multivariate testing framework power and roll out the experiments much faster</description>
     </item>
-    
     <item>
       <title>CUPED: Reducing Metric Variance with Pre-Experiment Data</title>
       <link>https://npodlozhniy.github.io/posts/cuped/</link>
@@ -78,7 +71,6 @@
       <guid>https://npodlozhniy.github.io/posts/cuped/</guid>
       <description>How CUPED uses pre-experiment covariates to cut metric variance and boost AB test sensitivity — with a rigorous proof of what works and what silently breaks</description>
     </item>
-    
     <item>
       <title>Customer Feedback Analysis in Python</title>
       <link>https://npodlozhniy.github.io/posts/feedback-analysis/</link>
@@ -94,7 +86,6 @@
 &lt;p&gt;Every company has always taken pride in providing excellent customer service, therefore it&amp;rsquo;s crucial as part of ongoing improvements for product to collect and analyse feedback after each customer interaction on support channels&lt;/p&gt;
 &lt;p&gt;A top-notch analyst in Hi-Tech industry should be in capable of handle at least base feedback analysis quickly and efficiently and going through this article you will be introduced with the necessary concepts and eventually given the base guide on how to unlock the true power of text data&lt;/p&gt;</description>
     </item>
-    
     <item>
       <title>Time Series Analysis in Python</title>
       <link>https://npodlozhniy.github.io/posts/timeseries-analysis/</link>
@@ -193,7 +184,6 @@ require([&#39;plotly&#39;], function(Plotly) {
 &lt;h2 id=&#34;are-there-any-discernible-patterns-or-seasonality-present&#34;&gt;Are there any discernible patterns or seasonality present?&lt;/h2&gt;
 &lt;p&gt;Usually it&amp;rsquo;s good to start any time series analysis with tackling four key questions:&lt;/p&gt;</description>
     </item>
-    
     <item>
       <title>Salts and Layers: Running Multiple AB Tests Simultaneously</title>
       <link>https://npodlozhniy.github.io/posts/ab-salts/</link>
@@ -201,7 +191,6 @@ require([&#39;plotly&#39;], function(Plotly) {
       <guid>https://npodlozhniy.github.io/posts/ab-salts/</guid>
       <description>How MD5-based traffic splitting with salts and a layer system lets you run dozens of orthogonal experiments without conflicts</description>
     </item>
-    
     <item>
       <title>Bootstrap Methods for AB Testing</title>
       <link>https://npodlozhniy.github.io/posts/bootstrap/</link>
@@ -209,7 +198,6 @@ require([&#39;plotly&#39;], function(Plotly) {
       <guid>https://npodlozhniy.github.io/posts/bootstrap/</guid>
       <description>Classical and Poisson bootstrap as non-parametric tools for normalizing skewed metrics and enabling valid T-tests on small samples</description>
     </item>
-    
     <item>
       <title>Bucketing: Variance Reduction and Faster AB Tests</title>
       <link>https://npodlozhniy.github.io/posts/bucketing/</link>
@@ -217,8 +205,5 @@ require([&#39;plotly&#39;], function(Plotly) {
       <guid>https://npodlozhniy.github.io/posts/bucketing/</guid>
       <description>How aggregating observations into buckets normalises skewed metrics, reduces variance, and cuts computation — with a probability proof for choosing the right bucket count</description>
     </item>
-    
-    
-    
   </channel>
 </rss>
