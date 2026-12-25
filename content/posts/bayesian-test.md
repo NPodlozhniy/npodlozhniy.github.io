@@ -96,7 +96,7 @@ Quick sanity check: plug-in estimates (observed proportions). These will be comp
 
 ### Define the Bayesian model
 
-We treat success probabilities as independent random variables. Since we don't know much yet, we use a uniform prior (weakly informative - go to for proportions). The observed data (Bernoulli trials) are the likelihood. We also track *deterministic* difference \$= A - B \$ , - because that's what we actually care about!
+We treat success probabilities as independent random variables. Since we don't know much yet, we use a uniform prior (weakly informative - go to for proportions). The observed data (Bernoulli trials) are the likelihood. We also track *deterministic* difference $\Delta = A - B$ , - because that's what we actually care about!
 
 ``` python
 with pm.Model() as my_model:
@@ -392,13 +392,13 @@ Say we have 10 heads from ten coin flips, what is the probability to get a head 
 
 Using Bayesian approach, where
 
-\$ \$ - hypothesis, $\mathcal{D}$ - data
+$\mathcal{H}$ - hypothesis, $\mathcal{D}$ - data
 
-$P(\mathcal{H}) - prior$
+$P(\mathcal{H})$ - prior
 
-\$P( \| ) - likelihood \$
+$P(\mathcal{D} | \mathcal{H})$ - likelihood
 
-\$P( \| ) - posterior \$
+$P(\mathcal{H} | \mathcal{D})$ - posterior
 
 $$ P(\mathcal{H} | \mathcal{D}) \propto P(\mathcal{D} | \mathcal{H}) P(\mathcal{H}) $$
 
@@ -409,6 +409,8 @@ $$ P(\mathcal{H}) = {Beta}(p; \alpha, \beta) = \frac{\Gamma(\alpha + \beta)}{\Ga
 $$ P(\mathcal{D} | \mathcal{H}) = {Binom}(p; k, n) = C_{n}^{k} p^{k} (1-p)^{n-k} $$
 
 Then
+
+$$ P(\mathcal{H} | \mathcal{D}) = P(p | k, n) = {Beta}(p; \alpha + k, \beta + n - k) $$
 
 Proof
 $$ P(\mathcal{H} | \mathcal{D}) = \frac{P(\mathcal{D} | \mathcal{H}) P(\mathcal{H})}{P(\mathcal{D})} $$
@@ -423,17 +425,17 @@ $$ P(\mathcal{H} | \mathcal{D}) = \frac{1}{B(\alpha+k, \beta+n-k)} p^{\alpha+k-1
 
 End of Proof
 
-In case of non-informative prior \$Beta(p; 1, 1) \$ what basically given Uniform distribution of the prior - Beta function may be presented with a short binomial coefficient formula
+In case of non-informative prior $Beta(p; 1, 1)$ what basically given Uniform distribution of the prior - Beta function may be presented with a short binomial coefficient formula
 
 $$ B(k+1, n-k+1) = \frac{\Gamma(k+1)\Gamma(n-k+1)}{\Gamma(n+2)} = \frac{k!(n-k)!}{(n+1)!} = \frac{1}{(n+1) C_{n}^{k}} $$
 
-In our case the posterior distribution is \$ {Beta}(p; k + 1, n - k + 1) \$
+In our case the posterior distribution is ${Beta}(p; k + 1, n - k + 1)$
 
 Hence we can build the predictive interval using this Beta distribution moments:
 
 $$ \mu = \frac{\alpha}{\alpha + \beta} = \frac{k+1}{n+2} $$
 
-This formula for \$ \$ is also used as Laplace's rule of succession, which requires adding one positive and one negative observation to estimate the posterior probability distribution for a random sample.
+This formula for $\mu$ is also used as Laplace's rule of succession, which requires adding one positive and one negative observation to estimate the posterior probability distribution for a random sample.
 
 Adding second moment
 
@@ -479,7 +481,7 @@ The formula is the result of applying a well-known mathematical identity that al
 
 ### Rule of three: when no successes are observed 💡
 
-The rule of three is used to provide a simple way of stating an approximate 95% confidence interval in the special case that no successes have been observed - $(0, 3/n)$, alternatively by symmetry, in case of only successes \$(1 - 3/n, 1) \$.
+The rule of three is used to provide a simple way of stating an approximate 95% confidence interval in the special case that no successes have been observed - $(0, 3/n)$, alternatively by symmetry, in case of only successes $(1 - 3/n, 1)$.
 
 On the other hand mathematically, if all conversions are zero, then we simply may build an equation for upper bound
 
