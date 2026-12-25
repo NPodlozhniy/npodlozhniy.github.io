@@ -46,7 +46,7 @@ Python 3.11.4 with NumPy, SciPy, pandas, and Plotly.
 
 ## Synthetic Data
 
-We reuse the same lognormal simulation from the [Delta Method](../delta-method) post: 1 000 unique users, 10 000 rows per group, metric sampled from $\mathrm{LogNormal}(3, 100)$.
+We reuse the same lognormal simulation from the [Delta Method](../delta-method) post: 1 000 unique users, 10 000 rows per group, metric sampled from $100 + e^{3Z}$ with $Z \sim N(0, 1)$ (`lognorm(3, loc=100)` in scipy).
 
 <details class="code-fold">
 <summary>Data generation</summary>
@@ -190,23 +190,22 @@ A critical constraint: **the number of users must substantially exceed the numbe
 If $n \approx b$, many buckets will be empty, making the statistic meaningless.
 
 Let $P(n, b)$ be the probability that all $b$ buckets contain at least one of $n$ users.
-Counting **successful arrangements** as inserting $b-1$ dividers in $n-1$ positions yields $\binom{n-1}{b-1}$.
-Counting **all arrangements** (dividers can repeat) gives $(n+1)^{b-1}$.
-Therefore:
+Each user lands in a given bucket with probability $1/b$, independently of the others, so by inclusion--exclusion
 
-$$ P(n, b) = \frac{\binom{n-1}{b-1}}{(n + 1)^{b - 1}} $$
+$$ P(n, b) = \sum_{k=0}^{b} (-1)^k \binom{b}{k} \left(1 - \frac{k}{b}\right)^n \approx \exp\left(-b e^{-n/b}\right) $$
 
-Applying Stirling's approximation $n! \approx \sqrt{2\pi n}(n/e)^n$:
+A more practical number is the expected share of empty buckets, where $N_0$ is the number of empty ones:
 
-$$ P(n, b) \approx \frac{n!}{(n-b)!\cdot b! \cdot n^b} \xrightarrow{n \to \infty} 0 $$
+$$ \frac{\mathbb{E}[N_0]}{b} = \left(1 - \frac{1}{b}\right)^n \approx e^{-n/b} $$
 
-Two particularly informative regimes:
+Three informative regimes:
 
-- $b \sim n$: $P \sim 1/n^n \to 0$ (vanishingly small probability)
-- $b \sim n/2$: $P \sim \sqrt{2/(\pi n)}(4/n)^{n/2} \to 0$ (also zero)
+- $b = n$: about $e^{-1} \approx 37\%$ of buckets are empty
+- $b = n/2$: about $e^{-2} \approx 14\%$ are empty
+- $b = n/5$: $e^{-5} < 1\%$ are empty
 
-**Practical rule of thumb:** keep $b \ll n$, typically $b \leq n/10$.
-With 1 000 users, use at most 100 buckets; with 10 000 users, 200--500 buckets is reasonable.
+**Practical rule of thumb:** keep at least five users per bucket, $b \leq n/5$, so that less than 1% of buckets stay empty.
+With 500 users per group, as here, that means at most 100 buckets; with 10 000 users per group, 200--500 buckets leave plenty of room.
 
 <details class="code-fold">
 <summary>Empty bucket rate vs bucket count</summary>

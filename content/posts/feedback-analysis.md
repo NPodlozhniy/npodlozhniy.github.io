@@ -479,7 +479,7 @@ plt.show()
 
 ![](PleoText_files/figure-markdown_strict/cell-17-output-1.png)
 
-From the chart it is clear that the larger number of features doesn't lead to the Accuracy increase, from the principle of maximum Accuracy the optimal number of features might be 69 for example, let's fix it and track which features the model decided to consider
+From the chart it is clear that the larger number of features doesn't lead to the Accuracy increase, from the principle of maximum Accuracy the optimal `min_df` might be 69 for example (a word has to appear in at least 69 reviews), let's fix it and track which features the model decided to consider
 
 <details>
 <summary>Code</summary>

@@ -50,7 +50,7 @@ If you are not familiar with the concept of a maturation let me provide you with
 
 What all these deep actions usually have in common is that they are revenue-generating events which makes them a good proxy to measure the success of the experiment, from the other flip they take time to happen, depending on the specifics of the business, this could be even days or weeks.
 
-In the context of HomeBuddy this might be an appointment or a deal that is our north star, as this is the reaper point where both sides (lead and contractor) reached their primary goal.
+In the context of HomeBuddy this might be an appointment or a deal that is our north star, as this is the reference point where both sides (lead and contractor) reached their primary goal.
 
 In order to avoid revealing the cards, I suggest we use an arbitrary maturation curve that is not inherited from our data, however it's a pretty true-to-life example of how metric adds up to the final value.
 

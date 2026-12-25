@@ -34,9 +34,9 @@ $$\mathcal{R} = \frac{\sum_{u \in A} X(u)}{\sum_{u \in A} Y(u)}$$
 The problem: $\mathcal{R}$ is **not** a simple average of independent observations.
 Each user $u$ contributes $Y(u)$ observations to the denominator, creating dependence between rows.
 Naively applying a T-test to the raw rows yields invalid p-values.
-Collapsing to a per-user mean loses the weighting — a user with 100 sessions gets the same weight as one with 1 session, which distorts the direction of the test.
+Collapsing to a per-user mean loses the weighting — a user with 100 sessions gets the same weight as one with 1 session, which distorts the estimate and can even flip the direction of the test.
 
-**Linearization** resolves this with an elegant algebraic trick: it produces a **per-user scalar** that is both unbiased for $\mathcal{R}$ and fully compatible with standard T-tests and sensitivity methods.
+**Linearization** resolves this with an elegant algebraic trick: it produces a **per-user scalar** whose mean matches $\mathcal{R}$ up to a slight bias (α is estimated from the control group only) and that is fully compatible with standard T-tests and sensitivity methods.
 
 ## Four Approaches to Ratio Metrics
 

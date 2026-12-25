@@ -42,7 +42,7 @@ The **Delta Method** provides the correct asymptotic variance for any continuous
 ### Prerequisites
 
 The reader is expected to be comfortable with Python and standard data-science libraries.
-The notebook was written on Python 3.11.4; below is the minimal set of packages required.
+The notebook was written on Python 3.11.4 and needs only `numpy`, `scipy`, `pandas` and `plotly`.
 
 ## Problem Definition
 
@@ -197,7 +197,7 @@ df.sample(3)
 ## Variance Estimation: Three Approaches
 
 Each approach estimates a 95% confidence interval for the **control group mean**.
-The true population mean is approximately 180.5 (lognormal with `s=3, loc=100`).
+The true population mean is $100 + e^{4.5} \approx 190$ (lognormal with `s=3, loc=100`, whose mean is $100 + e^{s^2/2}$).
 We compare how wide --- and how correct --- each CI is.
 
 <details class="code-fold">

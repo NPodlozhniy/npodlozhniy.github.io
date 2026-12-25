@@ -325,7 +325,7 @@ avi.StatSig_SPRT()
 
     array([False,  True,  True,  True,  True,  True,  True,  True,  True])
 
-The last and, this time, indeed least heavily criticized `statsig_alpha_corrected_v1` approach, which was their first attempt to furnish their platform with a sequential testing framework. It's mainly added for the reference to show how sequential testing must not work like
+The last, and this time indeed the most heavily criticized, approach is `statsig_alpha_corrected_v1`, which was their first attempt to furnish their platform with a sequential testing framework. It's mainly added for the reference to show how sequential testing must not work like
 
 ``` python
 avi.statsig_alpha_corrected_v1(100)

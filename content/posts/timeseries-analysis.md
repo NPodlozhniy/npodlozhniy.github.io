@@ -1136,7 +1136,7 @@ Several Notes:
     1.  **Valentine's Day**: Feb 14 was unusual day, my initial idea seems to be right based upon the cuisine which was specific to this date. The burgers which is the main cuisine were not so popular this day, but there were spikes for the meals for the group of people and "romantic" food, namely Japanese (Sushi) & Italian (Pizza) as well as Breakfast, Ice Cream, Desserts
     2.  **Average Check**: During the top weekdays in addition to orders number the average order value grows, not only more people order, but each person orders more
 2.  Accra:
-    1.  **Delivered Percentage**: first of all the delivered percentage for Accra is less than for Lisbon in general (statistical significance is checked below) and the second point is more accurate look at the dynamic, indeed there were some problems on Feb 7 (driver: ios failed) & Feb 28 (driver: android rejected)
+    1.  **Delivered Percentage**: first of all the delivered percentage for Accra is less than for Lisbon in general (I didn't test the gap for significance here) and the second point is more accurate look at the dynamic, indeed there were some problems on Feb 7 (driver: ios failed) & Feb 28 (driver: android rejected)
     2.  **Delivery Time**: there is a positive trend in delivery time, one of the reasons can be the launch of the new suppliers, but it's impossible to check precisely using the given time frame only
 
 ### Conclusion

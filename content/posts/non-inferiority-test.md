@@ -86,7 +86,7 @@ $$ n \approx \frac{\left(Z_{1-\alpha} + Z_{1-\beta}\right)^2 \cdot 2\sigma^2}{(\
 Typically $\delta_{\text{ant}} = 0$ is assumed (no true difference), which simplifies the denominator to $\Delta^2$.
 
 **Key insight:** the non-inferiority formula uses the **one-sided** critical value $Z_{1-\alpha}$ (not $Z_{1-\alpha/2}$), and the effect in the denominator is the margin $\Delta$, not the MDE $\delta$.
-For a tight margin (small $\Delta$), non-inferiority tests require **more** users than an equivalent superiority test.
+With the same effect size ($\Delta = \delta$), a non-inferiority test therefore needs **fewer** users: about 21% fewer at $\alpha = 0.05$ and 80% power, as the calculator below shows. The catch is that the margin is usually set tighter than the MDE, and since $n \propto 1/\Delta^2$, halving the margin quadruples the sample size.
 
 <details class="code-fold">
 <summary>Sample size calculator</summary>
@@ -236,7 +236,7 @@ pd.DataFrame(rows).set_index(['Baseline p', 'Margin'])
 
 **Use a superiority trial when:**
 - You expect the new variant to improve a metric and want to prove it.
-- The cost of a false positive (shipping a harmful change) is high.
+- Shipping a change that doesn't actually help is costly, so you need proof of improvement, not just proof of no harm.
 
 **Use a non-inferiority trial when:**
 - You are shipping a change for non-metric reasons (performance, cost, tech debt) and need to confirm no regression.

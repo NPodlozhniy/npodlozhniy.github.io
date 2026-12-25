@@ -425,7 +425,7 @@ $$ P(\mathcal{H} | \mathcal{D}) = \frac{1}{B(\alpha+k, \beta+n-k)} p^{\alpha+k-1
 
 End of Proof
 
-In case of non-informative prior $Beta(p; 1, 1)$ what basically given Uniform distribution of the prior - Beta function may be presented with a short binomial coefficient formula
+In case of non-informative prior $Beta(p; 1, 1)$ which is basically a uniform prior, the Beta function may be presented with a short binomial coefficient formula
 
 $$ B(k+1, n-k+1) = \frac{\Gamma(k+1)\Gamma(n-k+1)}{\Gamma(n+2)} = \frac{k!(n-k)!}{(n+1)!} = \frac{1}{(n+1) C_{n}^{k}} $$
 
@@ -681,7 +681,7 @@ The Myth: The common claim that "Bayesian testing is immune to peeking" is overs
 To safely peek and stop early in a Bayesian framework, you need to base your decision on a metric that incorporates the cost of a wrong decision, not just the probability of a difference.
 
 The correct Bayesian decision procedure is to stop when:
-- Expected Loss (EL) is Minimized: You stop the test when the Expected Loss of choosing the suboptimal variant falls below a commercially acceptable threshold $\epsilon$. This naturally accounts for uncertainty.13 If the posterior distributions are still wide (high uncertainty), the loss will be high, and you won't stop.
+- Expected Loss (EL) is Minimized: You stop the test when the Expected Loss of choosing the suboptimal variant falls below a commercially acceptable threshold $\epsilon$. This naturally accounts for uncertainty. If the posterior distributions are still wide (high uncertainty), the loss will be high, and you won't stop.
 
 $$ E[L](p_a > p_b) = \int_0^1\int_0^1L(p_a,p_b, p_a > p_b)P(p_a|a,b,n_a,k_a)P(p_b|a,b,n_b,k_b)dp_adp_b $$
 
