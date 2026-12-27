@@ -1,0 +1,2 @@
+# Keep post sources LF on every OS: with CRLF, Hugo leaks "\r" into the search index and page metadata.
+content/** text=auto eol=lf
